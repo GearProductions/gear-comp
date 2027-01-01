@@ -1,0 +1,50 @@
+# Signs the files tools/sign_windows.ps1 listed: with the publisher's certificate, which stays with the
+# signing service (azure/login comes first), or with a throwaway one in a rehearsal.
+name: Sign Windows files
+description: Signs the files listed in to-sign.txt
+inputs:
+  folder:
+    description: The folder that holds to-sign.txt
+    required: true
+  rehearsal:
+    description: "'true' signs with a certificate made on the spot"
+    required: true
+  endpoint:
+    description: The signing service's address
+  account:
+    description: The signing account
+  profile:
+    description: The certificate profile
+runs:
+  using: composite
+  steps:
+    - if: ${{ inputs.rehearsal == 'true' }}
+      shell: pwsh
+      env:
+        FOLDER: ${{ inputs.folder }}
+      run: |
+        powershell -ExecutionPolicy Bypass -File tools\sign_windows.ps1 -Step rehearse -Out $env:FOLDER
+        exit $LASTEXITCODE
+    - if: ${{ inputs.rehearsal != 'true' }}
+      uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+      with:
+        endpoint: ${{ inputs.endpoint }}
+        signing-account-name: ${{ inputs.account }}
+        certificate-profile-name: ${{ inputs.profile }}
+        files-catalog: ${{ inputs.folder }}\to-sign.txt
+        file-digest: SHA256
+        timestamp-rfc3161: http://timestamp.acs.microsoft.com
+        timestamp-digest: SHA256
+        # nothing another run left is used here
+        cache-dependencies: false
+        # only the sign-in azure/login just made
+        exclude-environment-credential: true
+        exclude-workload-identity-credential: true
+        exclude-managed-identity-credential: true
+        exclude-shared-token-cache-credential: true
+        exclude-visual-studio-credential: true
+        exclude-visual-studio-code-credential: true
+        exclude-azure-cli-credential: false
+        exclude-azure-powershell-credential: true
+        exclude-azure-developer-cli-credential: true
+        exclude-interactive-browser-credential: true

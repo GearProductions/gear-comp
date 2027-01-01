@@ -6,13 +6,22 @@
 #
 # By hand (Actions > Packages > Run workflow), for a version tag, and for a pull request that
 # changes how packages are made. A pull request leaves nothing that could pass for Gear Comp's own
-# packages: only the Linux archives, which one job hands to the next, under another name and for a day.
+# packages: only the archives one job hands to the next, under another name and for a day.
+#
+# A version tag, or a run by hand that asks for it on main, signs the Windows packages once the repository
+# has a signing account (BUILDING.md, Signing the Windows packages). A pull request rehearses it with a
+# throwaway certificate.
 #
 # The actions are named by their commit: a name such as v7 can be moved to other code.
 name: Packages
 
 on:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign the Windows packages (on main; someone approves it)
+        type: boolean
+        default: false
   push:
     tags: ['v*']
   pull_request:
@@ -21,6 +30,9 @@ on:
       - installer/**
       - tools/check_package.py
       - tools/package_*
+      - tools/sign_windows.ps1
+      - tools/ci_vulkan_windows.ps1
+      - .github/actions/sign-windows/**
       - tools/setup_dev.*
 
 permissions:
@@ -46,7 +58,21 @@ jobs:
     runs-on: windows-2022
     env:
       CARGO_TARGET_DIR: C:\adam-target
+    outputs:
+      signing: ${{ steps.signing.outputs.signing }}
     steps:
+      # release: the next job signs with the publisher's certificate; rehearsal: with a throwaway one;
+      # none: nothing is signed (nobody asked, or this repository has no signing account)
+      - name: Signed or not
+        id: signing
+        shell: pwsh
+        env:
+          PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+          ASKED: ${{ startsWith(github.ref, 'refs/tags/v') || (inputs.sign && github.ref == 'refs/heads/main') }}
+          ACCOUNT: ${{ vars.SIGNING_ACCOUNT }}
+        run: |
+          $signing = if ($env:PULL_REQUEST -eq "true") { "rehearsal" } elseif ($env:ASKED -eq "true" -and $env:ACCOUNT) { "release" } else { "none" }
+          "signing=$signing" | Tee-Object -Append $env:GITHUB_OUTPUT
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
       - name: Build
@@ -64,25 +90,13 @@ jobs:
         run: |
           powershell -ExecutionPolicy Bypass -File tools\package_windows.ps1 -Out "$env:RUNNER_TEMP\pkg" -Python "$env:RUNNER_TEMP\python" -Installer
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      # every graphics driver brings it; this machine has none, and the render on the processor needs it
       - name: Vulkan loader, and the portable folder's driver
         shell: pwsh
         run: |
-          $v = "1.4.370.0"
-          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$v/windows/VulkanRT-X64-$v-Components.zip" -OutFile "$env:RUNNER_TEMP\vulkan.zip"
-          if ((Get-FileHash "$env:RUNNER_TEMP\vulkan.zip").Hash -ne "C6DA9E9A9CD77302E93FA4D1C5E1BBE7587ABAD80108D5DBEBEBE0D9EE9DD82F") { throw "not the Vulkan runtime expected" }
-          Expand-Archive "$env:RUNNER_TEMP\vulkan.zip" "$env:RUNNER_TEMP\vulkan"
-          Copy-Item "$env:RUNNER_TEMP\vulkan\*\x64\vulkan-1.dll" "$env:SystemRoot\System32"
           New-Item -ItemType Directory "$env:RUNNER_TEMP\un packed" | Out-Null
           tar -xf (Get-Item "$env:RUNNER_TEMP\pkg\*.zip") -C "$env:RUNNER_TEMP\un packed"
-          # the jobs run as administrator, for whom the loader only takes the drivers of the registry
-          $dll = (Get-Item "$env:RUNNER_TEMP\un packed\*\runtime\lavapipe\vulkan_lvp.dll").FullName
-          $json = "$env:RUNNER_TEMP\lavapipe.json"
-          @{ file_format_version = "1.0.1"; ICD = @{ library_path = $dll; api_version = "1.4.0" } } | ConvertTo-Json | Set-Content $json
-          New-Item -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers | Out-Null
-          New-ItemProperty -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers -Name $json -PropertyType DWord -Value 0 | Out-Null
-          & (Get-Item "$env:RUNNER_TEMP\vulkan\*\x64\vulkaninfo.exe") --summary
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          powershell -ExecutionPolicy Bypass -File tools\ci_vulkan_windows.ps1 -Folder (Get-Item "$env:RUNNER_TEMP\un packed\*").FullName
+          exit $LASTEXITCODE
       - name: Try the portable folder
         shell: pwsh
         run: |
@@ -92,14 +106,21 @@ jobs:
         run: |
           Start-Process -Wait "$env:RUNNER_TEMP\pkg\GearComp-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
           python tools/check_package.py "$env:LOCALAPPDATA\Adam\gear-comp.exe" --gpu cpu
+      # what the next job signs says so in its name: only the signed files are called Gear Comp's own
+      - name: Names of the files
+        shell: pwsh
+        env:
+          SIGNING: ${{ steps.signing.outputs.signing }}
+        run: |
+          $before = @{ release = "unsigned-"; rehearsal = "pull-request-"; none = "" }[$env:SIGNING]
+          if ($before) { Get-Item "$env:RUNNER_TEMP\pkg\*.zip" | Rename-Item -NewName { "$before$($_.Name)" } }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ github.event_name != 'pull_request' }}
         with:
           path: ${{ runner.temp }}\pkg\*.zip
           archive: false
-          retention-days: ${{ env.DAYS }}
+          retention-days: ${{ steps.signing.outputs.signing == 'none' && env.DAYS || 1 }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ steps.signing.outputs.signing == 'none' }}
         with:
           path: ${{ runner.temp }}\pkg\GearComp-Setup.exe
           archive: false
@@ -111,6 +132,123 @@ jobs:
           archive: false
           if-no-files-found: ignore
           retention-days: ${{ env.DAYS }}
+
+  # The signed files of a release. Nothing is compiled or started here: the machine that may ask for a
+  # signature runs none of Gear Comp's code. The certificate stays with the signing service, and GitHub
+  # vouches for this job, in the environment "signing" only: no key and no password is kept anywhere.
+  # That environment belongs to main and the version tags, and waits for someone's approval.
+  windows-signed:
+    name: Windows x86_64, ${{ needs.windows.outputs.signing == 'release' && 'signed' || 'signing rehearsed' }}
+    needs: windows
+    if: ${{ needs.windows.outputs.signing != 'none' }}
+    runs-on: windows-2022
+    environment: ${{ needs.windows.outputs.signing == 'release' && 'signing' || '' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      OUT: C:\signed
+      REHEARSAL: ${{ needs.windows.outputs.signing != 'release' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: '*-GearComp-*-windows-x86_64.zip'
+          path: C:\unsigned
+          merge-multiple: true
+          # (a zip file as it is, not unpacked)
+          skip-decompress: true
+      - name: The programs to sign
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory $env:OUT | Out-Null
+          tar -xf (Get-Item C:\unsigned\*.zip) -C $env:OUT
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          powershell -ExecutionPolicy Bypass -File tools\sign_windows.ps1 -Step programs -Out $env:OUT
+          exit $LASTEXITCODE
+      - name: Sign in to the signing service
+        if: ${{ env.REHEARSAL != 'true' }}
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - &sign
+        name: Sign
+        uses: ./.github/actions/sign-windows
+        with:
+          folder: ${{ env.OUT }}
+          rehearsal: ${{ env.REHEARSAL }}
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          account: ${{ vars.SIGNING_ACCOUNT }}
+          profile: ${{ vars.SIGNING_PROFILE }}
+      - name: The uninstaller to sign
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\sign_windows.ps1 -Step uninstaller -Out $env:OUT
+          exit $LASTEXITCODE
+      - *sign
+      - name: The archive, and the installer to sign
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\sign_windows.ps1 -Step installer -Out $env:OUT
+          exit $LASTEXITCODE
+      - *sign
+      - name: Everything is signed
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\sign_windows.ps1 -Step check -Out $env:OUT
+          exit $LASTEXITCODE
+      - name: Names of a rehearsal
+        if: ${{ env.REHEARSAL == 'true' }}
+        shell: pwsh
+        run: Get-Item "$env:OUT\*.zip", "$env:OUT\GearComp-Setup.exe" | Rename-Item -NewName { "rehearsal-$($_.Name)" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ env.OUT }}\*GearComp-*.zip
+          archive: false
+          retention-days: ${{ env.REHEARSAL == 'true' && 1 || env.DAYS }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ env.OUT }}\*GearComp-Setup.exe
+          archive: false
+          retention-days: ${{ env.REHEARSAL == 'true' && 1 || env.DAYS }}
+
+  # on another machine, which cannot ask for a signature: this one runs the program
+  windows-signed-try:
+    name: Windows x86_64, signed files tried
+    needs: [windows, windows-signed]
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ${{ needs.windows.outputs.signing == 'release' && 'GearComp-*' || 'rehearsal-GearComp-*' }}
+          path: C:\signed
+          merge-multiple: true
+          # (a zip file as it is, not unpacked)
+          skip-decompress: true
+      - name: Try the signed files
+        shell: pwsh
+        env:
+          REHEARSAL: ${{ needs.windows.outputs.signing != 'release' }}
+        run: |
+          # a rehearsal's certificate is known to the machine that made it only
+          $accepted = if ($env:REHEARSAL -eq "true") { "UnknownError", "NotTrusted" } else { "Valid" }
+          $publisher = (Get-AuthenticodeSignature (Get-Item C:\signed\*GearComp-Setup.exe)).SignerCertificate.Subject
+          New-Item -ItemType Directory "$env:RUNNER_TEMP\un packed" | Out-Null
+          tar -xf (Get-Item C:\signed\*.zip) -C "$env:RUNNER_TEMP\un packed"
+          powershell -ExecutionPolicy Bypass -File tools\ci_vulkan_windows.ps1 -Folder (Get-Item "$env:RUNNER_TEMP\un packed\*").FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/check_package.py (Get-Item "$env:RUNNER_TEMP\un packed\*\gear-comp.exe") --gpu cpu
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process -Wait (Get-Item C:\signed\*GearComp-Setup.exe) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          foreach ($f in "gear-comp.exe", "unins000.exe") {
+            $s = Get-AuthenticodeSignature "$env:LOCALAPPDATA\Adam\$f"
+            "installed $f`: $($s.Status), $($s.SignerCertificate.Subject)"
+            if ($s.Status -notin $accepted -or $s.SignerCertificate.Subject -ne $publisher) { exit 1 }
+          }
+          python tools/check_package.py "$env:LOCALAPPDATA\Adam\gear-comp.exe" --gpu cpu
 
   linux:
     name: Linux ${{ matrix.arch }}

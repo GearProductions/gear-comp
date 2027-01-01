@@ -14,7 +14,7 @@
 AppId={{6B0C2B53-3F7E-4E0B-9C1D-ADA4C0A0E001}
 AppName=Gear Comp
 AppVersion={#AppVersion}
-AppPublisher=Studio
+AppPublisher=Gear Productions
 DefaultDirName={localappdata}\Adam
 DefaultGroupName=Gear Comp
 DisableProgramGroupPage=yes
@@ -33,6 +33,12 @@ SetupIconFile=..\crates\adam-view\assets\icon.ico
 UninstallDisplayName=Gear Comp
 ChangesAssociations=yes
 WizardStyle=modern
+; a signed release (tools\sign_windows.ps1): the uninstaller, which Inno Setup makes itself, is taken
+; signed from this folder
+#ifdef SignedUninstallerDir
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerDir}
+#endif
 
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
