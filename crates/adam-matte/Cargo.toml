@@ -1,0 +1,35 @@
+[package]
+name = "adam-matte"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Matte node's segmentation model (SAM 2.1 by Meta, Apache 2.0), exported to ONNX and run by
+# ONNX Runtime on the graphics card through DirectML (Windows; DirectML.dll ships beside the
+# exe). Elsewhere the crate builds and says the model is not available.
+[dependencies]
+anyhow.workspace = true
+rayon.workspace = true
+# helper programs (helper.rs): a model run in a process of its own, given by an add-on. The
+# shared add-on crate's protocol, the calls as JSON, the arrays as bytes
+gear-addon = { workspace = true, features = ["helper"] }
+serde_json.workspace = true
+bytemuck.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+ort = { version = "=2.0.0-rc.10", features = ["directml"], optional = true }
+
+# onnx: ONNX Runtime, which runs the models. Without it the crate keeps everything that is not
+# a model (the mattes' edges, the Cryptomatte files, the display transform) and its models say
+# they are not installed (`no_runtime`): the core of Gear Comp builds that way, the models being
+# on their way to an add-on.
+# serve: the helper program's side (serve.rs), which answers the calls of a build without ONNX
+# Runtime, with the models or with a stand-in for tests. Only `gear-comp-masks` turns it on.
+[features]
+default = ["onnx"]
+onnx = ["dep:ort"]
+serve = []
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+adam-exr = { path = "../adam-exr" }

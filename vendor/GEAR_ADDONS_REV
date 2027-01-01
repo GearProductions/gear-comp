@@ -1,0 +1,15 @@
+gear-addon (finds, checks, installs and describes add-ons) and gear-addon-live (add-ons that are
+programs: nodes, panels, commands, jobs) are copied from the gear-addons repository
+(crates/gear-addon, crates/gear-addon-live) at its tag v0.7.0, revision
+
+82439093c1d67cad9b3860a9dfa4ca8379560cca
+
+with that repository's LICENSE and NOTICE in each folder. Left out: the tests folders, which read
+that repository's documentation and examples (they run there); the tests inside the sources are
+here. Changed: two addresses in the tests of gear-addon-live/src/job.rs, now ones kept for examples;
+the two guides (gear-addon/docs/ADDONS.md, gear-addon-live/docs/JOBS.md), where they named examples,
+tools and pages that are not in this repository; three comments that pointed to those pages.
+
+They are not members of this workspace: their tests run on their own (cargo test --manifest-path
+vendor/gear-addon/Cargo.toml --all-features). To refresh them, copy both folders again from a
+newer tag and write that tag and its revision here. A change is made in gear-addons first.

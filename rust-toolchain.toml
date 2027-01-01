@@ -1,0 +1,7 @@
+# Rust 1.99 for every machine (CI and the team's): from 1.100 the build scripts' folders are one
+# level deeper (target/release/build/<crate>/<hash>/out), and ort-sys 2.0.0-rc.10, which climbs three
+# folders to put DirectML.dll next to the executables, fails on Windows. Move on when ort follows.
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,34 @@
+[package]
+name = "adam-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+adam-core = { path = "../adam-core" }
+adam-engine = { path = "../adam-engine" }
+adam-ocio = { path = "../adam-ocio" }
+adam-exr = { path = "../adam-exr" }
+# video outputs (ProRes, DNxHR, H.264) through FFmpeg
+adam-video = { path = "../adam-video" }
+wgpu.workspace = true
+half.workspace = true
+bytemuck.workspace = true
+anyhow.workspace = true
+rayon.workspace = true
+exr.workspace = true
+png = "0.18"
+tiff = "0.11"
+# JPEG writing (already shipped through other crates; its own encoder, no extra library)
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+# farm render: --json progress lines
+serde_json.workspace = true
+# --track-mattes uses the masks add-on's helper.
+adam-matte = { path = "../adam-matte", default-features = false }
+
+[dev-dependencies]
+# the add-on of the Add-on Task node's test (examples/task_addon.rs)
+gear-addon-live = { workspace = true, features = ["program", "exr"] }
+# OFX node end-to-end test: the plug-ins' descriptions and host configuration
+adam-ofx = { path = "../adam-ofx" }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }

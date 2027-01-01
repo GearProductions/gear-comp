@@ -1,0 +1,17 @@
+[package]
+name = "adam-exr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+adam-core = { path = "../adam-core" }
+exr.workspace = true
+zune-inflate = "0.2"
+half.workspace = true
+rayon.workspace = true
+anyhow.workspace = true
+
+[[bin]]
+name = "gear-comp-exrinfo"
+path = "src/bin/exrinfo.rs"

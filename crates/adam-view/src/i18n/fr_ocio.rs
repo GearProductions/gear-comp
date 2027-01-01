@@ -1,0 +1,67 @@
+//! French of the OCIO texts: the OCIO node's panel, the Write's output colour space, and the
+//! messages of the OCIO transforms (with `{}` where the values go, for `t_dyn`).
+
+pub const PAIRS: &[(&str, &str)] = &[
+    // OCIO node panel
+    ("mode", "mode"),
+    ("Colour space", "Espace colorimétrique"),
+    ("LUT / CDL file", "Fichier LUT / CDL"),
+    ("CDL", "CDL"),
+    ("Display / view", "Affichage / vue"),
+    ("in", "entrée"),
+    ("out", "sortie"),
+    ("↔ Swap in / out", "↔ Échanger entrée / sortie"),
+    ("inverse (out → in)", "inverse (sortie → entrée)"),
+    ("inverse", "inverse"),
+    ("inverse (display → scene)", "inverse (affichage → scène)"),
+    ("Choose a LUT or CDL file", "Choisir un fichier LUT ou CDL"),
+    ("LUT or CDL file", "Fichier LUT ou CDL"),
+    ("LUT / CDL files", "Fichiers LUT / CDL"),
+    ("CCC id", "id CCC"),
+    ("The correction to take from the collection (empty: the first).", "La correction à prendre dans la collection (vide : la première)."),
+    ("interpolation", "interpolation"),
+    ("default", "par défaut"),
+    ("tetrahedral", "tétraédrique"),
+    ("slope", "pente"),
+    ("power", "puissance"),
+    ("Separate r, g, b values", "Valeurs r, g, b séparées"),
+    ("Load values from a .cc / .ccc / .cdl file…", "Charger les valeurs d'un fichier .cc / .ccc / .cdl…"),
+    ("CDL file", "Fichier CDL"),
+    ("ASC CDL without clamping: (in × slope + offset) ^ power, then saturation (Rec.709 luma).", "ASC CDL sans écrêtage : (entrée × pente + décalage) ^ puissance, puis saturation (luma Rec.709)."),
+    ("display", "affichage"),
+    (
+        "Baked into a 3D LUT on the graphics card (close to OCIO, not exact at the gamut edges): for a delivery, use the Write's output colour space or display transform, computed exactly.",
+        "Précalculé en LUT 3D sur la carte graphique (proche d'OCIO, pas exact aux bords du gamut) : pour une livraison, utiliser l'espace de sortie ou la transformation d'affichage du Write, calculés exactement.",
+    ),
+    ("identity: the image passes through", "identité : l'image passe telle quelle"),
+    ("on the graphics card: {}", "sur la carte graphique : {}"),
+    ("The image passes through unchanged until this is fixed.", "L'image passe sans changement tant que ce n'est pas corrigé."),
+    ("The colours are divided by the alpha (where it is above 0) before the transform and multiplied by it again after.", "Les couleurs sont divisées par l'alpha (là où il dépasse 0) avant la transformation et multipliées à nouveau par lui après."),
+    ("No OCIO config found.", "Aucune config OCIO trouvée."),
+    ("Aliases:", "Alias :"),
+    ("“{}” is not in this OCIO config", "« {} » n'est pas dans cette config OCIO"),
+    // Write: output colour space
+    ("Output colourspace", "Espace de sortie"),
+    ("none (display transform below)", "aucun (transformation d'affichage ci-dessous)"),
+    (
+        "The scene-linear image converted exactly into this colour space (unpremultiplied around the conversion), for log or linear deliveries. When set, the display transform below is not applied.",
+        "L'image scène linéaire convertie exactement dans cet espace (dé-prémultipliée autour de la conversion), pour des livraisons log ou linéaires. Quand il est choisi, la transformation d'affichage ci-dessous n'est pas appliquée.",
+    ),
+    ("Output colourspace set: the display transform below is not applied.", "Espace de sortie choisi : la transformation d'affichage ci-dessous n'est pas appliquée."),
+    // Read: OCIO input conversion
+    ("Convert from an OCIO colour space", "Convertir depuis un espace OCIO"),
+    (
+        "Adds an OCIOColorSpace node after this Read, its output in the graph's scene-linear space: choose the file's colour space in its “in” menu.",
+        "Ajoute un nœud OCIOColorSpace après ce Read, sa sortie dans l'espace scène linéaire du graphe : choisir l'espace du fichier dans son menu « entrée ».",
+    ),
+    ("OCIOColorSpace added after the Read: choose the file's colour space in its “in” menu.", "OCIOColorSpace ajouté après le Read : choisir l'espace du fichier dans son menu « entrée »."),
+    // messages of the OCIO transforms (t_dyn)
+    ("LUT file not found: {}", "fichier LUT introuvable : {}"),
+    ("no LUT file chosen", "aucun fichier LUT choisi"),
+    ("colour space \"{}\" not found", "espace « {} » absent de la config OCIO"),
+    ("display \"{}\" not found", "écran « {} » introuvable"),
+    ("display \"{}\" has no view \"{}\"", "vue « {} / {} » absente de la config OCIO"),
+    ("no OCIO config: colour space conversion unavailable", "pas de config OCIO : conversion d'espace indisponible"),
+    ("no OCIO config: display transform unavailable", "pas de config OCIO : transformation d'affichage indisponible"),
+    ("OCIO config not found: output colour space unavailable", "config OCIO introuvable : espace de sortie indisponible"),
+];

@@ -1,0 +1,13 @@
+iris-plugin (the interface between an application and a format plugin: the C ABI, the Rust
+side for writing a plugin, and the loading side for an application, feature `host`) is copied from the gear-view repository (crates/iris-plugin) at
+revision
+
+41a5a9530f330554eddce64ac9ba573a9501c138
+
+src/ and examples/ are unchanged. Cargo.toml is rewritten: the viewer's takes its version,
+edition and lints from its own workspace.
+
+To refresh it, copy src/ and examples/ again from a newer revision (git archive <rev>
+crates/iris-plugin) and write that revision here. The loading side (iris_plugin::host) finds the
+entry point of each interface version it knows; the host in
+crates/adam-engine/src/format_plugins.rs uses what a new version adds.

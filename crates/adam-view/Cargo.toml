@@ -1,0 +1,63 @@
+[package]
+name = "adam-view"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+adam-core = { path = "../adam-core" }
+adam-exr = { path = "../adam-exr" }
+# Downloads of the add-on's model files
+adam-engine = { path = "../adam-engine", features = ["downloads"] }
+adam-ocio = { path = "../adam-ocio" }
+adam-render = { path = "../adam-render" }
+# Matte, Auto Cryptomatte and the trackers use the add-on's helper.
+adam-matte = { path = "../adam-matte", default-features = false }
+adam-track = { path = "../adam-track", default-features = false, features = ["engine"] }
+# AI masks: the shot's frames read in the background (own decoder)
+adam-video = { path = "../adam-video" }
+# OpenFX plug-ins: the scan of the plug-in folders (the plug-ins run in gear-comp-ofx-host, never here)
+adam-ofx = { path = "../adam-ofx" }
+# Add-ons window: the index of published add-ons and its downloads (the rest of the crate comes
+# through adam-engine's addons module)
+gear-addon = { workspace = true, features = ["registry"] }
+gear-addon-live = { workspace = true, features = ["host-egui-036"] }
+eframe.workspace = true
+raw-window-handle = "0.6"
+egui.workspace = true
+gear-ui.workspace = true
+egui_dock = { version = "0.21", features = ["serde"] }
+kurbo = "0.13"
+wgpu.workspace = true
+half.workspace = true
+bytemuck.workspace = true
+anyhow.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+# Gear Photo documents (.sam, a zip)
+zip = { version = "8", default-features = false, features = ["deflate-flate2"] }
+ron.workspace = true
+rfd = "0.17"
+# assistant: the language model chosen by the user (HTTPS)
+ureq = { version = "3.3", default-features = false, features = ["json", "rustls"] }
+# updates: the downloaded installer's checksum
+sha2 = "0.10"
+png = "0.18"
+# AI masks: the mattes written as EXR
+exr.workspace = true
+adam-collab = { path = "../adam-collab", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# Mix auditions through the Windows sound device (Win32_Media_Audio).
+# the graphics card's memory (DXGI), to size the tile pool on each machine; what the other
+# programs take of it (performance counters, program names: gpu_use.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dxgi", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_Security", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_WinTrust", "Win32_System_Performance", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+
+[features]
+# Shared sessions
+corpo = ["dep:adam-collab"]
+
+[[bin]]
+name = "gear-comp-bench"
+path = "src/bin/bench.rs"

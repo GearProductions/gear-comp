@@ -1,0 +1,23 @@
+# The build goes to a folder of its own on a local disk, outside the sources.
+[build]
+target-dir = "C:/adam-target"
+
+
+# FFmpeg (video reading, crate adam-video): the LGPL "shared" libraries, and libclang to
+# generate the bindings. Both are in C:/adam-deps, put there by tools/setup_dev.ps1 (see
+# BUILDING.md). An environment variable of the same name wins over these values.
+[env]
+FFMPEG_DIR = "C:/adam-deps/ffmpeg-n9.0-latest-win64-lgpl-shared-9.0"
+LIBCLANG_PATH = "C:/adam-deps/libclang/clang/native"
+
+
+# Linux: the FFmpeg shared libraries are found next to the exe (lib/), as the packaged
+# folder ships them, then wherever FFMPEG_DIR put them at build time (LD_LIBRARY_PATH).
+# DT_RPATH (--disable-new-dtags), not RUNPATH: it also applies to the libraries FFmpeg's own
+# libraries load (libswresample...), which have no path of their own.
+[target.'cfg(target_os = "linux")']
+rustflags = ["-C", "link-arg=-Wl,--disable-new-dtags,-rpath,$ORIGIN/lib:$ORIGIN"]
+
+# macOS: the same from lib/ beside the exe (a build), and from the application's Frameworks folder
+[target.'cfg(target_os = "macos")']
+rustflags = ["-C", "link-arg=-Wl,-rpath,@executable_path/lib,-rpath,@executable_path/../Frameworks"]

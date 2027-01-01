@@ -1,0 +1,24 @@
+# Linux build environment of Gear Comp (Ubuntu 24.04): CI, and building or testing on a machine
+# without the dependencies installed. See BUILDING.md, "Linux".
+#
+#   podman build -t adam-linux -f tools/linux/Containerfile tools
+#   podman run --rm -v "$PWD:/src" -v adam-target:/target adam-linux \
+#       bash -c "cd /src && cargo build --release -p gear-comp"
+#
+# Tests that need a GPU run on Mesa's software Vulkan (lavapipe) inside the container.
+FROM docker.io/library/ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -q && apt-get install -y -q --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable -c clippy,rustfmt
+COPY setup_dev.sh /tmp/setup_dev.sh
+RUN CARGO_TARGET_DIR=/target bash /tmp/setup_dev.sh --system --deps /opt/adam-deps \
+    && rm -rf /var/lib/apt/lists/* /tmp/setup_dev.sh \
+    && chmod -R a+rwX /opt/cargo /opt/rustup
+# the variables of /opt/adam-deps/env.sh, for non-login shells
+ENV FFMPEG_DIR=/opt/adam-deps/ffmpeg CARGO_TARGET_DIR=/target ADAM_DEPS=/opt/adam-deps \
+    LD_LIBRARY_PATH=/opt/adam-deps/ffmpeg/lib
+# clang 18 of Ubuntu 24.04 (setup_dev.sh found the same folder)
+ENV LIBCLANG_PATH=/usr/lib/llvm-18/lib
+RUN test -f /usr/lib/llvm-18/lib/libclang.so || (ls /usr/lib/llvm-*/lib/libclang* && false)

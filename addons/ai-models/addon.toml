@@ -1,0 +1,62 @@
+manifest = 1
+
+# Gear Comp runs its local models through gear-comp-masks, one process per model.
+# pack.py builds the program and stages or packs the add-on. See BUILDING.md.
+
+[addon]
+id = "gear.ai-models"
+name = "Masks and tracking"
+category = "image"
+# the same as the workspace's version (Cargo.toml): pack.py refuses to pack otherwise
+version = "0.3.0-beta.6"
+publisher = "Gear Productions"
+description = "The learned models that run on this computer: masks (the Matte node, the Auto Cryptomatte and its edges) and the trackers' guide."
+license = "Apache-2.0"
+# Gear Comp's own repository: the program is crates/adam-ai-helper, with adam-matte and adam-track
+source = "https://github.com/GearProductions/gear-comp"
+
+# The program speaks the protocol of this Gear Comp and later ones.
+[requires]
+gear-comp = "0.3.0-beta.6"
+
+# One program for the four models. Gear Comp starts one process of it per model it loads.
+#
+# Windows only for now: the models run through DirectML (DirectML.dll ships beside the program).
+# On another system the add-on installs and Gear Comp says it has no file for that system.
+#
+# The model files are not in the package and are not fetched by it: they stay where Gear Comp
+# looks for them today (models\matte, models\aicrypto, models\birefnet and models\track, beside
+# Gear Comp or in its data folder). A model that is not there is downloaded by Gear Comp, from
+# its node's panel, once this add-on is installed.
+
+# The Matte node's model
+[[provides]]
+kind = "helper"
+apps = ["gear-comp"]
+slot = "matte.model"
+[provides.files]
+windows-x86_64 = "bin/gear-comp-masks.exe"
+
+# The Auto Cryptomatte's model and its HD edges
+[[provides]]
+kind = "helper"
+apps = ["gear-comp"]
+slot = "crypto.model"
+[provides.files]
+windows-x86_64 = "bin/gear-comp-masks.exe"
+
+# The subjects' edge model (the Auto Cryptomatte's high-quality edges drawn on this computer)
+[[provides]]
+kind = "helper"
+apps = ["gear-comp"]
+slot = "edges.model"
+[provides.files]
+windows-x86_64 = "bin/gear-comp-masks.exe"
+
+# The Tracker's and PlanarTracker's learned guide
+[[provides]]
+kind = "helper"
+apps = ["gear-comp"]
+slot = "tracker.guide"
+[provides.files]
+windows-x86_64 = "bin/gear-comp-masks.exe"

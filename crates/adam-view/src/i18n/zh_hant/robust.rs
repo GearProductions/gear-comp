@@ -1,0 +1,35 @@
+//! Traditional Chinese translations (English source text, Traditional Chinese text): the keys of fr_robust.rs.
+
+pub const PAIRS: &[(&str, &str)] = &[
+    ("Gear Comp cannot draw the window", "Gear Comp 無法繪製視窗"),
+    ("The window lost its software renderer during startup.", "啟動時，視窗的軟體算圖器停止運作。"),
+    ("The window lost its software renderer.", "視窗的軟體算圖器已停止運作。"),
+    (
+        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "如果有顯示卡，請設定 ADAM_GPU=0 並啟動 gear-comp。若要在不開啟視窗的情況下為 Write 節點算圖，請嘗試 gear-comp --gpu cpu。",
+    ),
+    (
+        "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",
+        "顯示卡驅動程式回報了非預期的錯誤。工作階段記錄中列出目前使用的裝置和驅動程式。",
+    ),
+    ("Gear Comp lost the graphics card", "Gear Comp 失去了顯示卡"),
+    ("A copy of your scene was saved to:\n{}", "場景的副本已儲存至：\n{}"),
+    ("none of note", "無值得注意者"),
+    ("The graphics card's memory was almost full ({} of {} GB in use; other programs: {}). When the card runs out of memory, the graphics driver can take it away from a program.", "顯示卡記憶體幾乎已滿（已使用 {} / {} GB；其他程式：{}）。顯示卡記憶體不足時，顯示卡驅動程式可能會將顯示卡從某個程式收回。"),
+    ("Another program was using the graphics card heavily at that moment: {}. Very heavy work in another program can make the graphics driver take the card away from Gear Comp.", "當時有其他程式正大量使用顯示卡：{}。其他程式的極重度工作可能使顯示卡驅動程式將顯示卡從 Gear Comp 收回。"),
+    ("The graphics driver stopped answering or was reset. This can follow a very long computation on the card (for example a Kernel node with a huge loop), a driver update, or a driver or hardware problem.", "顯示卡驅動程式停止回應或已重設。這可能發生在顯示卡上執行非常長的運算之後（例如含有巨大迴圈的 Kernel 節點）、驅動程式更新之後，或因驅動程式或硬體問題所致。"),
+    ("Gear Comp cannot use the card any more until it restarts.", "在重新啟動之前，Gear Comp 無法再使用顯示卡。"),
+    ("If you can, close or pause {} before restarting.", "如果可以，請在重新啟動前關閉或暫停 {}。"),
+    ("Technical details: {}", "技術細節：{}"),
+    ("Graphics card memory almost full ({} of {} GB). Save your scene.", "顯示卡記憶體幾乎已滿（{} / {} GB）。請儲存場景。"),
+    ("{} is using the graphics card heavily ({} %). Save your scene.", "{} 正大量使用顯示卡（{} %）。請儲存場景。"),
+    ("Other programs already use {} GB of the graphics card: Gear Comp keeps {} GB for its images this session instead of {} GB. Close them and restart Gear Comp to get it all back.", "其他程式已使用 {} GB 的顯示卡記憶體：本次工作階段 Gear Comp 保留 {} GB 給影像，而非 {} GB。請關閉這些程式並重新啟動 Gear Comp 以全部取回。"),
+    ("The emergency copy could not be written: {}", "無法寫入緊急副本：{}"),
+    ("Restart Gear Comp now? The scene opens again with its unsaved changes.", "要立即重新啟動 Gear Comp 嗎？場景會連同未儲存的變更重新開啟。"),
+    ("Restart Gear Comp now? The scene opens again.", "要立即重新啟動 Gear Comp 嗎？場景會重新開啟。"),
+    ("Restart Gear Comp", "重新啟動 Gear Comp"),
+    ("Yes restarts Gear Comp, No closes it.", "「是」會重新啟動 Gear Comp，「否」會關閉它。"),
+    ("Graphics card error: {}", "顯示卡錯誤：{}"),
+    ("Gear Comp could not be restarted: {}", "無法重新啟動 Gear Comp：{}"),
+    ("Scene recovered from the emergency copy {} after the graphics card was lost: save it to keep the changes.", "失去顯示卡後，已從緊急副本 {} 復原場景：請儲存以保留變更。"),
+];

@@ -1,0 +1,35 @@
+[package]
+name = "adam-ai-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The helper program of the AI models add-on: the Matte node's model, the Auto Cryptomatte's and
+# its HD edges, the subjects' edge model and the trackers' learned guide, run in a process of
+# their own for a Gear Comp built without ONNX Runtime. Gear Comp starts it and speaks to it
+# over its standard input and output (the shared add-on crate's helper protocol).
+#
+# Build it ALONE: `cargo build --release -p adam-ai-helper`. Cargo gives the crates of one build
+# command the union of the features asked for, so building it together with `-p gear-comp
+# --no-default-features --features window` would give the window ONNX Runtime too. BUILDING.md has the commands.
+[dependencies]
+adam-matte = { path = "../adam-matte", default-features = false, features = ["serve"] }
+# without the engine: only the model's step
+adam-track = { path = "../adam-track", default-features = false, features = ["serve"] }
+gear-addon = { workspace = true, features = ["helper"] }
+serde_json.workspace = true
+
+# onnx: ONNX Runtime, which runs the models (Windows, DirectML). Without it the program only
+# answers as a stand-in (`--stand-in`: small arithmetic with the models' shapes), which is how
+# the tests of the transport run with no model file and no graphics card:
+# `cargo test -p adam-ai-helper --no-default-features`.
+[features]
+default = ["onnx"]
+onnx = ["adam-matte/onnx", "adam-track/onnx"]
+
+[dev-dependencies]
+anyhow.workspace = true
+
+[[bin]]
+name = "gear-comp-masks"
+path = "src/main.rs"

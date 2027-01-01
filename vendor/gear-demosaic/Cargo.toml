@@ -1,0 +1,9 @@
+[package]
+name = "gear-demosaic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Demosaicing of camera sensors (Bayer, then X-Trans), written from the published methods: no UI, no engine, for any Gear application"
+
+[dependencies]
+rayon.workspace = true

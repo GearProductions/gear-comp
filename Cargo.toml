@@ -1,0 +1,67 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+# copies of other repositories' crates, which have a workspace of their own (vendor/GEAR_ADDONS_REV,
+# vendor/GEAR_UI_REV)
+exclude = ["vendor/gear-addon", "vendor/gear-addon-live", "vendor/gear-ui"]
+
+[workspace.package]
+version = "0.3.0-beta.6"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+exr = "1.74"
+half = "2.7"
+wgpu = "30"
+eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "x11", "wayland"] }
+egui = "0.36"
+rayon = "1"
+bytemuck = { version = "1", features = ["derive"] }
+anyhow = "1"
+blake3 = "1"
+serde = { version = "1", features = ["derive"] }
+ron = "0.10"
+lz4_flex = "0.11"
+serde_json = "1"
+# RAW demosaicing (classical, and the learnt "Deep Denoise" on the graphics card): the Gear
+# Photo repository's crates, copied into vendor/ at one revision (vendor/GEAR_PHOTO_REV)
+gear-demosaic = { path = "vendor/gear-demosaic" }
+gear-learnt = { path = "vendor/gear-learnt" }
+# Format plugins: the interface between the application and a decoder library, the viewer's
+# crate copied into vendor/ at one revision (vendor/GEAR_VIEW_REV)
+iris-plugin = { path = "vendor/iris-plugin" }
+# OpenColorIO configs, transforms and LUT files in Rust, from the gear-media repository at a tag
+gear-ocio = { git = "https://github.com/GearProductions/gear-media", tag = "v0.2.0" }
+# Add-ons: the crate every Gear application uses to find, check and install them, and the one of
+# add-ons that are programs (the messages between the two, their panels, their jobs), copied into
+# vendor/ at one tag (vendor/GEAR_ADDONS_REV)
+gear-addon = { path = "vendor/gear-addon" }
+gear-addon-live = { path = "vendor/gear-addon-live" }
+# What the Gear applications' interfaces share: here the graph's node shapes (a camera, a light, an
+# axis), on egui 0.36 and without its fonts, copied into vendor/ at one tag (vendor/GEAR_UI_REV)
+gear-ui = { path = "vendor/gear-ui", default-features = false, features = ["egui-0-36"] }
+
+[profile.release]
+debug = 1
+
+# rawler's X-Trans demosaic overflows integer arithmetic on purpose: no overflow checks for it in
+# debug builds (and optimised, it is too slow otherwise).
+[profile.dev.package.rawler]
+overflow-checks = false
+opt-level = 3
+
+# The camera solve's linear algebra: optimised in debug builds too (the tests solve whole shots).
+[profile.dev.package.adam-solve]
+opt-level = 3
+[profile.dev.package.nalgebra]
+opt-level = 3
+
+# egui-wgpu 0.36.2 patched (vendor/egui-wgpu): a skipped frame instead of a crash when the card
+# refuses the interface's upload buffer (remote desktop, video memory full).
+[patch.crates-io]
+egui-wgpu = { path = "vendor/egui-wgpu" }
+# wgpu-hal 30.0.1 patched (vendor/wgpu-hal, src/vulkan/swapchain/native.rs): on Windows, the
+# window image's acquire fence not signalled within the frame timeout (the card busy with a
+# heavy computation, an AI model) is a skipped frame, not a lost device.
+wgpu-hal = { path = "vendor/wgpu-hal" }

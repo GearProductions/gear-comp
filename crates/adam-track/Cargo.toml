@@ -1,0 +1,53 @@
+[package]
+name = "adam-track"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The trackers' learned guide (TAPNext++ by Google DeepMind, Apache 2.0), exported to ONNX and
+# run by ONNX Runtime on the graphics card through DirectML (Windows; DirectML.dll ships beside
+# the exe, as for the Matte node). Elsewhere the crate builds and says the model is not
+# available, and the trackers work as before.
+[dependencies]
+anyhow.workspace = true
+half.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# the display transform (adam_matte::image) and the helper programs' client (adam_matte::helper):
+# none of its models
+adam-matte = { path = "../adam-matte", default-features = false }
+# the guide as the trackers take it (Guide, feature engine); the helper program builds without
+adam-engine = { path = "../adam-engine", optional = true }
+# helper programs: the calls' protocol (the shared add-on crate), the arrays as bytes
+gear-addon = { workspace = true, features = ["helper"] }
+bytemuck.workspace = true
+
+# Only the engine examples need the renderer. Keep its video libraries out of model-only tests.
+adam-render = { path = "../adam-render", default-features = false, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+ort = { version = "=2.0.0-rc.10", features = ["directml", "half"], optional = true }
+
+# onnx: ONNX Runtime, which runs the model. Without it the crate builds and says the guide is
+# not installed (`no_runtime`): the trackers then work by correlation, as with no model.
+# engine: the guide as the engine's trackers take it (`Guide`); off for the helper program, which
+# only runs the model and must not carry the engine and its libraries.
+# serve: the helper program's side (serve.rs). Only `gear-comp-masks` turns it on.
+[features]
+default = ["onnx", "engine"]
+onnx = ["dep:ort"]
+engine = ["dep:adam-engine", "dep:adam-render"]
+serve = ["adam-matte/serve"]
+
+[[example]]
+name = "planar_scene"
+required-features = ["engine"]
+
+[[example]]
+name = "track_plate"
+required-features = ["engine"]
+
+[[example]]
+name = "model_bench"
+required-features = ["engine"]

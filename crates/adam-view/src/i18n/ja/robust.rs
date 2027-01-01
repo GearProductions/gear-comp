@@ -1,0 +1,35 @@
+//! Japanese translations (English source text, Japanese text): the keys of fr_robust.rs.
+
+pub const PAIRS: &[(&str, &str)] = &[
+    ("Gear Comp cannot draw the window", "Gear Comp でウィンドウを描画できません"),
+    ("The window lost its software renderer during startup.", "起動中にウィンドウのソフトウェアレンダラーが使えなくなりました。"),
+    ("The window lost its software renderer.", "ウィンドウのソフトウェアレンダラーが使えなくなりました。"),
+    (
+        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "グラフィックカードがある場合は、ADAM_GPU=0 を設定して gear-comp を起動してください。ウィンドウを開かずに Write ノードをレンダリングするには、gear-comp --gpu cpu をお試しください。",
+    ),
+    (
+        "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",
+        "グラフィックドライバーが予期しないエラーを報告しました。使用中のデバイスとドライバーはセッションログで確認できます。",
+    ),
+    ("Gear Comp lost the graphics card", "Gear Comp がグラフィックカードを失いました"),
+    ("A copy of your scene was saved to:\n{}", "シーンのコピーを次の場所に保存しました：\n{}"),
+    ("none of note", "特になし"),
+    ("The graphics card's memory was almost full ({} of {} GB in use; other programs: {}). When the card runs out of memory, the graphics driver can take it away from a program.", "グラフィックカードのメモリがほぼいっぱいでした（{} / {} GB 使用中、他のプログラム：{}）。カードのメモリが不足すると、グラフィックドライバーがプログラムからカードを取り上げることがあります。"),
+    ("Another program was using the graphics card heavily at that moment: {}. Very heavy work in another program can make the graphics driver take the card away from Gear Comp.", "その時点で別のプログラムがグラフィックカードを高負荷で使用していました：{}。別のプログラムで非常に重い処理を行うと、グラフィックドライバーが Gear Comp からカードを取り上げることがあります。"),
+    ("The graphics driver stopped answering or was reset. This can follow a very long computation on the card (for example a Kernel node with a huge loop), a driver update, or a driver or hardware problem.", "グラフィックドライバーが応答しなくなったか、リセットされました。カード上での非常に長い計算（巨大なループを含む Kernel ノードなど）、ドライバーの更新、ドライバーまたはハードウェアの問題が原因となることがあります。"),
+    ("Gear Comp cannot use the card any more until it restarts.", "Gear Comp は再起動するまでカードを使用できません。"),
+    ("If you can, close or pause {} before restarting.", "可能であれば、再起動する前に {} を終了または一時停止してください。"),
+    ("Technical details: {}", "技術的な詳細：{}"),
+    ("Graphics card memory almost full ({} of {} GB). Save your scene.", "グラフィックカードのメモリがほぼいっぱいです（{} / {} GB）。シーンを保存してください。"),
+    ("{} is using the graphics card heavily ({} %). Save your scene.", "{} がグラフィックカードを高負荷で使用しています（{} %）。シーンを保存してください。"),
+    ("Other programs already use {} GB of the graphics card: Gear Comp keeps {} GB for its images this session instead of {} GB. Close them and restart Gear Comp to get it all back.", "他のプログラムがすでにグラフィックカードの {} GB を使用しています。このセッションでは Gear Comp が画像用に確保するのは {} GB です（本来は {} GB）。それらを終了して Gear Comp を再起動すると、すべて取り戻せます。"),
+    ("The emergency copy could not be written: {}", "緊急コピーを書き込めませんでした：{}"),
+    ("Restart Gear Comp now? The scene opens again with its unsaved changes.", "Gear Comp を今すぐ再起動しますか？ シーンは未保存の変更を含めて再び開かれます。"),
+    ("Restart Gear Comp now? The scene opens again.", "Gear Comp を今すぐ再起動しますか？ シーンは再び開かれます。"),
+    ("Restart Gear Comp", "Gear Comp を再起動"),
+    ("Yes restarts Gear Comp, No closes it.", "［はい］で Gear Comp を再起動、［いいえ］で終了します。"),
+    ("Graphics card error: {}", "グラフィックカードのエラー：{}"),
+    ("Gear Comp could not be restarted: {}", "Gear Comp を再起動できませんでした：{}"),
+    ("Scene recovered from the emergency copy {} after the graphics card was lost: save it to keep the changes.", "グラフィックカードを失った後、緊急コピー {} からシーンを復元しました。変更を残すには保存してください。"),
+];

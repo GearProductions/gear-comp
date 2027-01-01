@@ -1,0 +1,13 @@
+[package]
+name = "adam-solve"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Camera solve (match-move): the camera's path, its focal length and lens distortion, and the
+# 3D points of a static scene, from 2D tracks. Pure Rust, on the processor (rayon).
+[dependencies]
+# linear algebra (SVD, eigen decompositions, LU): pure Rust, Apache 2.0
+nalgebra = { version = "0.34", features = ["serde-serialize"] }
+rayon.workspace = true
+serde.workspace = true

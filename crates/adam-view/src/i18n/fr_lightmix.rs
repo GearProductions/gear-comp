@@ -1,0 +1,58 @@
+//! French translations of the Light Mixer (English source text, French text).
+
+pub const PAIRS: &[(&str, &str)] = &[
+    ("Light Mixer", "Mixeur de lumières"),
+    ("Light on / off", "Lumière allumée / éteinte"),
+    ("Right-click: solo", "Clic droit : solo"),
+    ("Solo: only the soloed lights", "Solo : seulement les lumières en solo"),
+    ("Exposure in stops (+1: twice the light). Double-click: 0", "Exposition en diaphs (+1 : deux fois plus de lumière). Double-clic : 0"),
+    ("global exposure", "exposition globale"),
+    ("No light pass in the input.", "Aucune passe de lumière dans l'entrée."),
+    ("Reset all", "Tout réinitialiser"),
+    ("Every light on, white, 0 EV, no solo", "Toutes les lumières allumées, blanches, 0 EV, sans solo"),
+    ("Compare (\\)", "Comparer (\\)"),
+    (
+        "Shows the render as it came out (the input's beauty) instead of the mix. Shortcut: \\ over the viewer or this panel",
+        "Montre le rendu tel qu'il est sorti (la beauty de l'entrée) au lieu du mix. Raccourci : \\ sur le viewer ou ce panneau",
+    ),
+    ("Detect passes", "Détecter les passes"),
+    (
+        "Adds the light passes of the input not in the list yet; the others keep their settings",
+        "Ajoute les passes de lumière de l'entrée pas encore dans la liste ; les autres gardent leurs réglages",
+    ),
+    ("Light Mixer: no new pass", "Mixeur de lumières : aucune nouvelle passe"),
+    ("Light Mixer: {} new pass(es)", "Mixeur de lumières : {} nouvelle(s) passe(s)"),
+    ("rgba only", "rgba seul"),
+    ("all passes", "toutes les passes"),
+    ("The mix makes rgba; the other layers leave the node as they came.", "Le mix fait le rgba ; les autres calques sortent du nœud tels qu'ils sont entrés."),
+    (
+        "Each light pass also leaves relit (its colour and exposure; a light left out of the mix is black), and the passes that sum them (diffuse, direct…) are summed again, so a node reading a pass sees the same light as rgba.",
+        "Chaque passe de lumière sort aussi rééclairée (sa couleur et son exposition ; une lumière exclue du mix est noire), et les passes qui les additionnent (diffuse, direct…) sont refaites, pour qu'un nœud lisant une passe voie le même éclairage que le rgba.",
+    ),
+    ("Solo: only the soloed lights are shown", "Solo : seules les lumières en solo sont montrées"),
+    ("Compare: the original render is shown", "Comparer : le rendu d'origine est montré"),
+    ("compare with the original render", "comparer avec le rendu d'origine"),
+    ("solo", "solo"),
+    ("Workspace > Light Mixer: the same lights in a panel of their own.", "Espace de travail > Mixeur de lumières : les mêmes lumières dans un panneau à part."),
+    ("Select or view a Light Mix node.", "Sélectionner ou afficher un nœud Light Mix."),
+    (
+        "To make one: select a Read of a multi-layer render, then Alt+L (or right-click in the graph > Light Mixer).",
+        "Pour en créer un : sélectionner le Read d'un rendu multicouche, puis Alt+L (ou clic droit dans le graphe > Mixeur de lumières).",
+    ),
+    ("Light Mixer under the selected Read (Alt+L)", "Mixeur de lumières sous le Read sélectionné (Alt+L)"),
+    ("(disabled)", "(désactivé)"),
+    (
+        "Light Mixer: select a Read of a render with light passes (diffuse, specular, light groups…)",
+        "Mixeur de lumières : sélectionner le Read d'un rendu avec des passes de lumière (diffuse, specular, light groups…)",
+    ),
+    ("Light Mixer: {} light(s)", "Mixeur de lumières : {} lumière(s)"),
+    ("Light Mixer: loading the passes of {}", "Mixeur de lumières : chargement des passes de {}"),
+    ("Light Mixer: original render", "Mixeur de lumières : rendu d'origine"),
+    ("Light Mixer: mix", "Mixeur de lumières : mix"),
+    ("Light Mixer — Alt+L", "Mixeur de lumières — Alt+L"),
+    (
+        "Relights the render live: each light pass with its colour and exposure, in the Light Mixer panel.",
+        "Rééclaire le rendu en direct : chaque passe de lumière avec sa couleur et son exposition, dans le panneau Mixeur de lumières.",
+    ),
+    ("Light Mixer under the selected Read (\\ over the viewer: compare)", "Mixeur de lumières sous le Read sélectionné (\\ sur le viewer : comparer)"),
+];

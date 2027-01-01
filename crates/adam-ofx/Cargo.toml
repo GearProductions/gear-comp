@@ -1,0 +1,31 @@
+[package]
+name = "adam-ofx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# OpenFX plug-ins: the C API written in Rust (the names follow the public OpenFX specification,
+# BSD-3-Clause), the host that loads and describes a plug-in in its own process (gear-comp-ofx-host),
+# and the scan of the plug-in folders that the application runs, with its cache. The plug-ins
+# are never loaded in the application itself: a plug-in that crashes takes down its host
+# process only.
+[dependencies]
+libloading = "0.8"
+serde.workspace = true
+serde_json.workspace = true
+rayon.workspace = true
+# the frames exchanged with the render host (and the transport measurement, gear-comp-ofx-host
+# --bench-echo): a file mapped by both processes
+memmap2 = "0.9"
+
+# the user's id, for the frame folder's name and its owner check (not on Windows)
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# the host's C variadic suite functions (src/shim.c)
+[build-dependencies]
+cc = "1"
+
+[[bin]]
+name = "gear-comp-ofx-host"
+path = "src/bin/adam-ofx-host.rs"

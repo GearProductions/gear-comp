@@ -1,0 +1,10 @@
+[package]
+name = "adam-ocio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gear-ocio.workspace = true
+anyhow.workspace = true
+rayon.workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "gear-raw-loader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Loads gear_raw.dll (crates/gear-raw, LGPL-2.1) at runtime and exposes a safe Rust API.
+# On purpose this crate does not depend on rawler nor on gear-raw: the LGPL decoder stays a
+# separate, user-replaceable shared library.
+[dependencies]
+anyhow.workspace = true
+libloading = "0.8"

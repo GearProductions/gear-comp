@@ -1,0 +1,28 @@
+target/
+*.exr
+*.png
+# the program's window icon (made by tools/make_icon.py)
+!crates/adam-view/assets/icon.png
+*.adl
+*.part
+
+# exchange files, pictures and installers: never in the repository
+echanges/*.zip
+echanges/*.jfif
+Thumbs.db
+Adam-Setup*.exe
+GearComp-Setup*.exe
+GearComper-Setup*.exe
+Adam-install*/
+
+# the agents' instructions: kept outside the repository
+CLAUDE.md
+# working documents: kept on the local machine only
+JOURNAL.md
+FEUILLE_DE_ROUTE.md
+00_SYNTHESE_ET_PROPOSITION.md
+etudes/
+juridique/*.md
+
+# Python bytecode (converters and Caustics scripts run in place)
+__pycache__/

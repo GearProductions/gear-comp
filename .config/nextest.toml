@@ -1,0 +1,24 @@
+# cargo-nextest (CI's test runner): each test runs in its own process, many at once.
+# Tests that share something outside their process run one at a time in a group of their own.
+
+[test-groups]
+# they build a test plugin with a nested cargo, in a target folder shared by the binary's tests
+# (and rustup may install the toolchain's components at the same moment)
+nested-cargo = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(addons) | binary(format_plugins) | binary(format_plugin_read) | binary(ofx) | (package(adam-ofx) & kind(test))'
+test-group = 'nested-cargo'
+
+# They measure how long something takes: first (they would wait for the others at the end) and
+# alone, or a busy machine makes them fail.
+[[profile.default.overrides]]
+filter = 'test(=background_render_keeps_the_viewer_fast) | test(/::context_sizes_stay_fast$/) | test(/::grande_zone_de_recherche$/)'
+priority = 100
+threads-required = 'num-test-threads'
+
+[profile.ci]
+fail-fast = false
+# a test still running is reported each minute, and stopped after 10 (a hung GPU test
+# fails the run instead of blocking it)
+slow-timeout = { period = "60s", terminate-after = 10 }

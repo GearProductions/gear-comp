@@ -1,0 +1,44 @@
+cg-config-v4.0.0_aces-v2.0_ocio-v2.5 /
+sRGB - Display | Display | file-io | srgb_display, srgb_rec709_display | data false linear false display true
+Gamma 2.2 Rec.709 - Display | Display | file-io | g22_rec709_display | data false linear false display true
+Display P3 - Display | Display | file-io | displayp3_display, srgb_p3d65_display | data false linear false display true
+Display P3 HDR - Display | Display | file-io | displayp3_hdr_display, srgbe_p3d65_display | data false linear false display true
+P3-D65 - Display | Display | file-io | p3d65_display, g26_p3d65_display | data false linear false display true
+Rec.1886 Rec.709 - Display | Display | file-io | rec1886_rec709_display, g24_rec709_display | data false linear false display true
+Rec.2100-PQ - Display | Display | file-io | rec2100_pq_display, pq_rec2020_display | data false linear false display true
+ST2084-P3-D65 - Display | Display | file-io | st2084_p3d65_display, pq_p3d65_display | data false linear false display true
+ACES2065-1 | ACES | file-io, texture | aces2065_1, aces, ACES - ACES2065-1, lin_ap0, lin_ap0_scene | data false linear true display false
+ACEScc | ACES | file-io | ACES - ACEScc, acescc_ap1, ocio:acescc_ap1_scene | data false linear false display false
+ACEScct | ACES | file-io, working-space | ACES - ACEScct, acescct_ap1, ocio:acescct_ap1_scene | data false linear false display false
+ACEScg | ACES | file-io, working-space, texture | ACES - ACEScg, lin_ap1, lin_ap1_scene | data false linear true display false
+sRGB Encoded Rec.709 (sRGB) | Utility | file-io, texture | srgb_encoded_rec709_srgb, srgb_texture, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, sRGB - Texture, srgb_tx | data false linear false display false
+Gamma 1.8 Encoded Rec.709 | Utility | file-io, texture | g18_encoded_rec709, g18_rec709, Utility - Gamma 1.8 - Rec.709 - Texture, Gamma 1.8 Rec.709 - Texture, g18_rec709_tx, g18_rec709_scene | data false linear false display false
+Gamma 2.2 Encoded Rec.709 | Utility | file-io, texture | g22_encoded_rec709, g22_rec709, Utility - Gamma 2.2 - Rec.709 - Texture, Gamma 2.2 Rec.709 - Texture, g22_rec709_tx, g22_rec709_scene | data false linear false display false
+Gamma 2.4 Encoded Rec.709 | Utility | file-io, texture | g24_encoded_rec709, g24_rec709, rec709_display, Utility - Rec.709 - Display, Gamma 2.4 Rec.709 - Texture, g24_rec709_tx, ocio:g24_rec709_scene | data false linear false display false
+sRGB Encoded P3-D65 | Utility | file-io, texture | srgb_encoded_p3d65, srgb_p3d65, srgb_displayp3, srgb_p3d65_scene, sRGB Encoded P3-D65 - Texture, srgb_encoded_p3d65_tx | data false linear false display false
+Gamma 2.2 Encoded AdobeRGB | Utility | file-io, texture | g22_encoded_adobergb, adobergb, g22_adobergb_scene | data false linear false display false
+sRGB Encoded AP1 | Utility | file-io, texture | srgb_encoded_ap1, srgb_ap1, srgb_ap1_scene, sRGB Encoded AP1 - Texture, srgb_encoded_ap1_tx | data false linear false display false
+Gamma 2.2 Encoded AP1 | Utility | file-io, texture | g22_encoded_ap1, g22_ap1, Gamma 2.2 AP1 - Texture, g22_ap1_tx, g22_ap1_scene | data false linear false display false
+Linear AdobeRGB | Utility | file-io, texture | lin_adobergb, lin_adobergb_scene, Utility - Linear - Adobe RGB | data false linear true display false
+Linear P3-D65 | Utility | file-io, working-space, texture | lin_p3d65, lin_displayp3, lin_p3d65_scene, Utility - Linear - P3-D65, Linear Display P3 | data false linear true display false
+Linear Rec.2020 | Utility | file-io, texture | lin_rec2020, lin_rec2020_scene, Utility - Linear - Rec.2020 | data false linear true display false
+Linear Rec.709 (sRGB) | Utility | file-io, working-space, texture | lin_rec709_srgb, lin_rec709, lin_rec709_scene, lin_srgb, Utility - Linear - sRGB, Utility - Linear - Rec.709 | data false linear true display false
+Raw | Utility | file-io, texture | Utility - Raw, none | data true linear false display false
+role aces_interchange: ACES2065-1
+role cie_xyz_d65_interchange: CIE XYZ-D65 - Display-referred
+role color_picking: sRGB Encoded Rec.709 (sRGB)
+role color_timing: ACEScct
+role compositing_log: ACEScct
+role data: Raw
+role matte_paint: ACEScct
+role scene_linear: ACEScg
+role texture_paint: sRGB Encoded Rec.709 (sRGB)
+looks: ACES 1.3 Reference Gamut Compression
+display sRGB - Display: ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display Display P3 - Display: ACES 2.0 - SDR 100 nits (P3 D65), Un-tone-mapped, Video (colorimetric), Raw
+display Display P3 HDR - Display: ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display Gamma 2.2 Rec.709 - Display: ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display P3-D65 - Display: ACES 2.0 - SDR 100 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display Rec.1886 Rec.709 - Display: ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display Rec.2100-PQ - Display: ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - HDR 1000 nits (Rec.2020), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw
+display ST2084-P3-D65 - Display: ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped, Video (colorimetric), Raw

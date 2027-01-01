@@ -1,0 +1,15 @@
+Gear Comp
+Copyright 2026 Gear Productions
+
+This product includes software developed by Gear Productions.
+
+"Gear Comp", "Gear" and the Gear logos are names and marks of Gear Productions. The licence
+does not grant the right to use them, except to say where the software comes from.
+
+The names of film stocks, lenses, cameras and other products belong to their owners. They say what a setting
+was made to resemble or what a file comes from: Gear Productions is not affiliated with these owners, and they do
+not endorse Gear Comp.
+
+Third-party components and their licences: THIRD-PARTY-NOTICES.html.
+crates/gear-raw is under the LGPL-2.1-or-later (its own LICENSE file); it is built as a
+separate library that Gear Comp loads at run time.

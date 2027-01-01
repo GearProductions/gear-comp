@@ -1,0 +1,12 @@
+gear-ui (what the interfaces of the Gear applications share: here the shapes of the graph's nodes) is
+copied from the gear-ui repository at its tag v0.3.0, revision
+
+dc899e28e4d86a931cef212f8f9ff95abf15388e
+
+with its LICENSE and NOTICE. Left out: the README, the list of changes, and the two font files, which
+only its feature "fonts" reads (off here: Gear Comp embeds Inter and JetBrains Mono itself). Nothing
+is changed in the sources.
+
+It is not a member of this workspace, and its tests run in gear-ui (one of them needs the fonts left
+out here). To refresh it, copy the folder again from a newer tag and write that tag and its revision
+here. A change is made in gear-ui first.

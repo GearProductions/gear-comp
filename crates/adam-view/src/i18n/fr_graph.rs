@@ -1,0 +1,75 @@
+//! French translations (English source text, French text).
+
+pub const PAIRS: &[(&str, &str)] = &[
+    // graph_ui.rs
+    ("Input {} locked (right-click to unlock)", "Entrée {} verrouillée (clic droit pour déverrouiller)"),
+    ("{} node(s) cut", "{} nœud(s) coupé(s)"),
+    ("{} node(s) copied", "{} nœud(s) copié(s)"),
+    ("{} node(s) pasted", "{} nœud(s) collé(s)"),
+    ("That would make a loop: the node stays where it was", "Cela ferait une boucle : le nœud reste où il était"),
+    ("Ctrl+V: the clipboard holds no Gear Comp nodes", "Ctrl+V : le presse-papiers ne contient pas de nœuds Gear Comp"),
+    ("Y: {}", "Y : {}"),
+    ("Y: {} (not connected: {})", "Y : {} (pas branché : {})"),
+    ("Y: select the nodes to feed, then Shift+click the source", "Y : sélectionner les nœuds à alimenter, puis Maj+clic sur la source"),
+    ("Y: {} cannot take {} (no free input, or it would make a loop; Shift+Y replaces the main input)", "Y : {} ne peut pas recevoir {} (plus d'entrée libre, ou ça ferait une boucle ; Maj+Y remplace l'entrée principale)"),
+    ("{} wire(s) cut", "{} câble(s) coupé(s)"),
+    ("That would make a loop: the wire stays where it was", "Cela ferait une boucle : le câble reste où il était"),
+    (
+        "{} % · scroll: zoom · middle-drag / Alt: pan · middle-click: fit all · double-click: add node · Y + drag: cut wires · F: frame · left-drag: select · \
+         shake: detach · 1-4: viewer · Ctrl+click wire: Dot · T: thumbnail · Alt+H: hide inputs · ↑ / ↓: walk the tree · Ctrl+click: upstream · Alt+I: info · Q: file names · X: command",
+        "{} % · molette : zoom · clic molette glissé / Alt : déplacer · clic molette : tout voir · double-clic : ajouter un nœud · Y + glisser : couper des câbles · \
+         F : cadrer · clic gauche glissé : sélection · secouer : détacher · 1-4 : viewer · Ctrl+clic sur un câble : Dot · T : vignette · \
+         Alt+H : masquer les entrées · ↑ / ↓ : parcourir l'arbre · Ctrl+clic : amont · Alt+I : infos · Q : noms de fichier · X : commande",
+    ),
+    (
+        "Drop images to create Read nodes, a scene (.gcomp) to open it, or a ComfyUI workflow (.json) to make a node that runs it",
+        "Déposer des images pour créer des Read, une scène (.gcomp) pour l'ouvrir, ou un flux ComfyUI (.json) pour créer un nœud qui l'exécute",
+    ),
+    ("Workflow {} added to your workflows folder; set its input, output and settings in the node's panel", "Flux {} ajouté à votre dossier de flux ; réglez son entrée, sa sortie et ses réglages dans le panneau du nœud"),
+    ("Read: file replaced with {}", "Read : fichier remplacé par {}"),
+    ("{}: {}", "{} : {}"),
+    ("{}: only EXR files are supported for now", "{} : seuls les EXR sont pris en charge pour l'instant"),
+    ("{} Read node(s) created by drag and drop", "{} Read créé(s) par glisser-déposer"),
+    ("{} Read node(s) created; {}", "{} Read créé(s) ; {}"),
+    ("; ", " ; "),
+    ("node…", "nœud…"),
+    ("no nodes", "aucun nœud"),
+    ("Add node   (Tab: search)", "Ajouter un nœud   (Tab : rechercher)"),
+    // node catalog (display; the English key is used by the Node menu commands)
+    ("Light (lobe)", "Lumière (lobe)"),
+    ("Read (open file)", "Read (fichier ouvert)"),
+    // roto_ui.rs
+    (
+        "Bezier: click = point, click-drag = tangents, click first point or Enter = close",
+        "Bézier : clic = point, clic glissé = tangentes, clic sur le premier point ou Entrée = fermer",
+    ),
+    ("{} closed", "{} fermée"),
+    ("bypass", "bypass"),
+    // graph_ui/nav.rs: arrows, upstream, node info, file names, command box
+    ("Select upstream", "Sélectionner l'amont"),
+    ("Select connected nodes", "Sélectionner les nœuds reliés"),
+    ("Node info", "Infos du nœud"),
+    ("Show / hide file names", "Afficher / masquer les noms de fichier"),
+    ("Command…", "Commande…"),
+    ("{} node(s) selected upstream of {}", "{} nœud(s) sélectionné(s) en amont de {}"),
+    ("Select a node first", "Sélectionnez d'abord un nœud"),
+    ("{} connected node(s) selected", "{} nœud(s) relié(s) sélectionné(s)"),
+    ("File names shown under {} node(s)", "Noms de fichier affichés sous {} nœud(s)"),
+    ("File names hidden under {} node(s)", "Noms de fichier masqués sous {} nœud(s)"),
+    ("No Read or Write in the graph", "Aucun Read ni Write dans le graphe"),
+    ("↑ / ↓: select a node first", "↑ / ↓ : sélectionnez d'abord un nœud"),
+    ("input {} (right click: next)", "entrée {} (clic droit : suivante)"),
+    ("Node info: {}", "Infos du nœud : {}"),
+    ("Class", "Classe"),
+    ("Bounding box", "Boîte englobante"),
+    ("{} to {} ({} frames)", "{} à {} ({} images)"),
+    ("a single image (no sequence or clip upstream)", "une seule image (pas de séquence ni de clip en amont)"),
+    ("Files read", "Fichiers lus"),
+    ("Select this node", "Sélectionner ce nœud"),
+    ("File written", "Fichier écrit"),
+    ("node name or Python line…", "nom de nœud ou ligne Python…"),
+    ("Enter: create a {} node", "Entrée : créer un nœud {}"),
+    ("Enter: run this Python line (its output goes to the Script Editor)", "Entrée : exécuter cette ligne Python (sa sortie va dans l'Éditeur de scripts)"),
+    ("Type a node name to create it, or a Python line to run", "Tapez un nom de nœud pour le créer, ou une ligne Python à exécuter"),
+    ("Running in the Script Editor: {}", "Exécution dans l'Éditeur de scripts : {}"),
+];

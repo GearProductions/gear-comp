@@ -1,0 +1,31 @@
+[package]
+name = "gear-comp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["window"]
+window = ["dep:adam-view"]
+corpo = ["window", "adam-view?/corpo"]
+
+[dependencies]
+adam-render = { path = "../adam-render" }
+adam-view = { path = "../adam-view", optional = true }
+adam-ocio = { path = "../adam-ocio" }
+anyhow.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+adam-core = { path = "../adam-core" }
+adam-engine = { path = "../adam-engine" }
+adam-exr = { path = "../adam-exr" }
+png = "0.18"
+wgpu.workspace = true
+
+[[test]]
+name = "invariants"
+required-features = ["window"]

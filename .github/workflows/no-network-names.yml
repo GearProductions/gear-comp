@@ -1,0 +1,58 @@
+name: No network addresses
+
+# A pull request must not add a local network's address: a private IP, a machine's share
+# (\\host\share), or a person's e-mail. This repository is public; such names belong in
+# each studio's own settings (environment variables, Settings, a build's local config).
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Look for addresses in the added lines
+        id: scan
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          # added lines only, each with its file
+          git diff --unified=0 "$base"...HEAD -- . ':!*.lock' ':!*THIRD-PARTY*' ':!tools/notices/extra' ':!.github/workflows/no-network-names.yml' \
+            | awk '/^\+\+\+ b\//{f=substr($0,7)} /^\+[^+]/{print f": "substr($0,2)}' > added.txt
+          ip='(^|[^0-9A-Za-z.])(10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.[0-9]{1,3}\.[0-9]{1,3}([^0-9]|$)'
+          unc='(^|["`[:space:](=])(\\\\|\\\\\\\\)[A-Za-z0-9_-][.A-Za-z0-9_-]*\\'
+          neutral='(\\\\|\\\\\\\\)(server|host|nas|srv)\\'
+          mail='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
+          okmail='@(example\.(com|org|net)|users\.noreply\.github\.com)|noreply@'
+          : > hits.txt
+          grep -E "$ip" added.txt >> hits.txt || true
+          grep -E "$unc" added.txt | grep -vE "$neutral" >> hits.txt || true
+          grep -E "$mail" added.txt | grep -viE "$okmail" >> hits.txt || true
+          if [ -s hits.txt ]; then
+            echo "found=1" >> "$GITHUB_OUTPUT"
+            echo "Lines adding a network address, a machine's share or an e-mail:"
+            cat hits.txt
+            exit 1
+          fi
+      - name: Tell the author
+        if: failure() && steps.scan.outputs.found == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "This pull request adds a local network's address, a machine's share or an e-mail:"
+            echo
+            echo '```'
+            head -20 hits.txt
+            echo '```'
+            cat <<'TEXT'
+
+          Please remove them: no IP address, machine or share name, or personal e-mail in the code, tests or docs (this repository is public). In tests use neutral ones (`\\server\share`, `192.0.2.1`, `someone@example.com`); real ones are read from the settings or an environment variable.
+          TEXT
+          } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body-file comment.md

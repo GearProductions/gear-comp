@@ -1,0 +1,75 @@
+[package]
+name = "adam-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Files fetched over HTTPS, resumed and verified, with a token kept in the system's keychain
+# (downloads/): the models of the matte, the Auto Cryptomatte and the trackers, in the window.
+downloads = ["dep:ureq", "dep:sha2", "dep:hex", "dep:keyring"]
+
+[dependencies]
+adam-core = { path = "../adam-core" }
+adam-exr = { path = "../adam-exr" }
+adam-ocio = { path = "../adam-ocio" }
+adam-video = { path = "../adam-video" }
+anyhow.workspace = true
+# Exclusive publication of a completed new version, including shared folders.
+tempfile = "3.27"
+wgpu.workspace = true
+half.workspace = true
+bytemuck.workspace = true
+# Physical Flare (physical_flare/, from Gear Render)
+glam = { version = "0.34", features = ["bytemuck", "serde"] }
+blake3.workspace = true
+rayon.workspace = true
+serde.workspace = true
+ron.workspace = true
+lz4_flex.workspace = true
+serde_json.workspace = true
+# session codes and call tokens: the operating system's random source
+getrandom = "0.3"
+skrifa = "0.44"
+png = "0.18"
+tiff = "0.11"
+zune-jpeg = "0.5"
+# Camera RAW: decoded by gear_raw.dll (crates/gear-raw, LGPL-2.1), loaded at runtime
+gear-raw-loader = { path = "../gear-raw-loader" }
+# OFX node: OpenFX plug-ins rendered in their host processes (never in this one)
+adam-ofx = { path = "../adam-ofx" }
+# RAW: demosaiced when the file opens (gear-demosaic), or by the learnt network on the
+# graphics card when the Read asks for Deep Denoise (gear-learnt)
+gear-demosaic.workspace = true
+gear-learnt.workspace = true
+# Format plugins (format_plugins.rs): decoder libraries loaded at run time through the
+# interface they share with the viewer
+iris-plugin = { workspace = true, features = ["host"] }
+# Add-ons (addons.rs): found, checked and installed by the crate every Gear application shares
+gear-addon.workspace = true
+gear-addon-live = { workspace = true, features = ["host"] }
+# CameraTracker node: the camera solve
+adam-solve = { path = "../adam-solve" }
+# Matte tracking without a window uses the masks add-on's helper.
+adam-matte = { path = "../adam-matte", default-features = false }
+# Kernel node: user WGSL checked without the GPU (the same naga as wgpu's)
+naga = { version = "30.0.1", features = ["wgsl-in"] }
+# downloads: HTTPS, verified by sha256
+ureq = { version = "3.3", default-features = false, features = ["json", "rustls"], optional = true }
+sha2 = { version = "0.10", optional = true }
+hex = { version = "0.4", optional = true }
+# (flate2: also the PSD layers)
+flate2 = "1"
+
+# downloads: the Hugging Face token in the system's keychain (Credential Manager, Keychain,
+# the kernel keyring on Linux: no D-Bus)
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"], optional = true }
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"], optional = true }
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["linux-native"], optional = true }
+
+# the tests of exr_camera write synthetic renders with camera metadata
+[dev-dependencies]
+exr.workspace = true

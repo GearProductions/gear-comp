@@ -1,0 +1,19 @@
+gear-raw (gear_raw.dll)
+=======================
+
+This library is licensed under the GNU Lesser General Public License, version 2.1 or (at your
+option) any later version. The full text of the LGPL-2.1 is in the LICENSE file next to this
+notice (also at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
+
+It statically includes the `rawler` crate 0.8.0 (camera RAW decoding, LGPL-2.1,
+Copyright Daniel Vogelbacher and contributors, https://github.com/dnglab/dnglab) and its
+dependencies.
+
+The applications that use this library do not link it statically: they load gear_raw.dll at
+runtime through a small, versioned C ABI (see gear_raw.h). You may replace gear_raw.dll with your
+own build, from these sources or from a modified version of rawler, as long as it exports the
+same ABI version (gear_raw_abi_version).
+
+Rebuilding:
+    cargo build --release -p gear-raw
+    -> target/release/gear_raw.dll

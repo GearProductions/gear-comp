@@ -1,0 +1,16 @@
+[package]
+name = "adam-collab"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+adam-core = { path = "../adam-core" }
+adam-engine = { path = "../adam-engine" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "gear-comp-server"
+path = "src/bin/adam-server.rs"

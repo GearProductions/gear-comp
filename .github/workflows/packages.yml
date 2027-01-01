@@ -1,0 +1,238 @@
+# Packages of Gear Comp for every system, made on GitHub's own machines: a portable folder for
+# Windows, Linux and macOS, and the Windows installer. Each one is unpacked and tried
+# (tools/check_package.py): take the files of a run only when all its jobs are green. They are the
+# files of the run (Actions > Packages > the run > Artifacts): nothing is published, and no release is
+# made or changed.
+#
+# By hand (Actions > Packages > Run workflow), for a version tag, and for a pull request that
+# changes how packages are made. A pull request leaves nothing that could pass for Gear Comp's own
+# packages: only the Linux archives, which one job hands to the next, under another name and for a day.
+#
+# The actions are named by their commit: a name such as v7 can be moved to other code.
+name: Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/packages.yml
+      - installer/**
+      - tools/check_package.py
+      - tools/package_*
+      - tools/setup_dev.*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # the program names its commit, and forgets the folder it was built in (its files are looked for
+  # beside it only)
+  GEAR_PACKAGE_BUILD: 1
+  # the names of the functions stay (crash reports); full debug information fills the machine's disk
+  CARGO_PROFILE_RELEASE_DEBUG: 0
+  # how long the files of the run are kept
+  DAYS: ${{ github.event_name == 'pull_request' && 1 || 14 }}
+
+jobs:
+  windows:
+    name: Windows x86_64
+    runs-on: windows-2022
+    env:
+      CARGO_TARGET_DIR: C:\adam-target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
+      - name: Build
+        shell: pwsh
+        run: |
+          cargo fetch --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          powershell -ExecutionPolicy Bypass -File tools\setup_dev.ps1 -Build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --release -p gear-raw
+      - name: Python with USD
+        run: python tools/package_python.py "$env:RUNNER_TEMP\python"
+      - name: Package
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\package_windows.ps1 -Out "$env:RUNNER_TEMP\pkg" -Python "$env:RUNNER_TEMP\python" -Installer
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      # every graphics driver brings it; this machine has none, and the render on the processor needs it
+      - name: Vulkan loader, and the portable folder's driver
+        shell: pwsh
+        run: |
+          $v = "1.4.370.0"
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$v/windows/VulkanRT-X64-$v-Components.zip" -OutFile "$env:RUNNER_TEMP\vulkan.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\vulkan.zip").Hash -ne "C6DA9E9A9CD77302E93FA4D1C5E1BBE7587ABAD80108D5DBEBEBE0D9EE9DD82F") { throw "not the Vulkan runtime expected" }
+          Expand-Archive "$env:RUNNER_TEMP\vulkan.zip" "$env:RUNNER_TEMP\vulkan"
+          Copy-Item "$env:RUNNER_TEMP\vulkan\*\x64\vulkan-1.dll" "$env:SystemRoot\System32"
+          New-Item -ItemType Directory "$env:RUNNER_TEMP\un packed" | Out-Null
+          tar -xf (Get-Item "$env:RUNNER_TEMP\pkg\*.zip") -C "$env:RUNNER_TEMP\un packed"
+          # the jobs run as administrator, for whom the loader only takes the drivers of the registry
+          $dll = (Get-Item "$env:RUNNER_TEMP\un packed\*\runtime\lavapipe\vulkan_lvp.dll").FullName
+          $json = "$env:RUNNER_TEMP\lavapipe.json"
+          @{ file_format_version = "1.0.1"; ICD = @{ library_path = $dll; api_version = "1.4.0" } } | ConvertTo-Json | Set-Content $json
+          New-Item -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers | Out-Null
+          New-ItemProperty -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers -Name $json -PropertyType DWord -Value 0 | Out-Null
+          & (Get-Item "$env:RUNNER_TEMP\vulkan\*\x64\vulkaninfo.exe") --summary
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Try the portable folder
+        shell: pwsh
+        run: |
+          python tools/check_package.py (Get-Item "$env:RUNNER_TEMP\un packed\*\gear-comp.exe") --gpu cpu --window "$env:RUNNER_TEMP\window-windows-x86_64.png"
+      - name: Try the installer
+        shell: pwsh
+        run: |
+          Start-Process -Wait "$env:RUNNER_TEMP\pkg\GearComp-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          python tools/check_package.py "$env:LOCALAPPDATA\Adam\gear-comp.exe" --gpu cpu
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: ${{ runner.temp }}\pkg\*.zip
+          archive: false
+          retention-days: ${{ env.DAYS }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: ${{ runner.temp }}\pkg\GearComp-Setup.exe
+          archive: false
+          retention-days: ${{ env.DAYS }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          path: ${{ runner.temp }}\window-windows-x86_64.png
+          archive: false
+          if-no-files-found: ignore
+          retention-days: ${{ env.DAYS }}
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    # the oldest system the package runs on: Enterprise Linux 9 (glibc 2.34), so Ubuntu 22.04 and
+    # Debian 12 too
+    container: almalinux:9
+    env:
+      ADAM_DEPS: /opt/adam-deps
+      CARGO_TARGET_DIR: /opt/adam-target
+    steps:
+      - name: Tools of the container
+        run: dnf install -y -q git python3.12
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
+      - name: Build
+        shell: bash
+        run: |
+          # (the sources belong to another account than the container's)
+          git config --global --add safe.directory '*'
+          cargo fetch --locked
+          bash tools/setup_dev.sh --system --build
+          . "$ADAM_DEPS/env.sh"
+          cargo build --release -p gear-raw
+      - name: Python with USD
+        run: python3.12 tools/package_python.py /opt/python
+      - name: Package
+        shell: bash
+        run: |
+          . "$ADAM_DEPS/env.sh"
+          bash tools/package_linux.sh --python /opt/python --out /opt/pkg
+          for f in /opt/pkg/*.tar.gz; do mv "$f" "${{ github.event_name == 'pull_request' && 'pull-request-' || '' }}$(basename "$f")"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: '*GearComp-*.tar.gz'
+          archive: false
+          retention-days: ${{ env.DAYS }}
+
+  # on another system than the one that built it, which has nothing of the build (and a software
+  # Vulkan driver on ARM too, unlike Enterprise Linux 9)
+  linux-try:
+    name: Linux ${{ matrix.arch }}, tried on Ubuntu 22.04
+    needs: linux
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    container: ubuntu:22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: '*GearComp-*-linux-${{ matrix.arch }}.tar.gz'
+          path: /opt/package
+          merge-multiple: true
+      - name: A screen, and a graphics driver on the processor
+        run: apt-get -qq update && apt-get -qq -y install python3 xvfb xauth libvulkan1 mesa-vulkan-drivers libx11-6 libx11-xcb1 libxcursor1 libxi6 libxrandr2 libxkbcommon0 libxkbcommon-x11-0
+      - name: Try the portable folder
+        shell: bash
+        run: |
+          mkdir "/opt/un packed" && tar -xzf /opt/package/*.tar.gz -C "/opt/un packed"
+          xvfb-run -s '-screen 0 1600x900x24' python3 tools/check_package.py "/opt/un packed"/*/gear-comp --gpu cpu --window window-linux-${{ matrix.arch }}.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          path: window-linux-${{ matrix.arch }}.png
+          archive: false
+          if-no-files-found: ignore
+          retention-days: ${{ env.DAYS }}
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # (a pull request makes the Apple silicon one only: these machines' minutes cost the most)
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"arch":"aarch64","os":"macos-15"}]' || '[{"arch":"aarch64","os":"macos-15"},{"arch":"x86_64","os":"macos-15-intel"}]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
+      - name: Build
+        run: |
+          echo "ADAM_DEPS=$RUNNER_TEMP/deps" >> "$GITHUB_ENV"
+          export ADAM_DEPS="$RUNNER_TEMP/deps" CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+          cargo fetch --locked
+          bash tools/setup_dev.sh --system --build
+          . "$ADAM_DEPS/env.sh"
+          cargo build --release -p gear-raw
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - name: Python with USD
+        run: python3 tools/package_python.py "$RUNNER_TEMP/python"
+      - name: Package
+        run: |
+          . "$ADAM_DEPS/env.sh"
+          bash tools/package_macos.sh --python "$RUNNER_TEMP/python" --out "$RUNNER_TEMP/pkg"
+      - name: Try the application
+        run: |
+          mkdir "$RUNNER_TEMP/un packed" && ditto -x -k "$RUNNER_TEMP"/pkg/*.zip "$RUNNER_TEMP/un packed"
+          python3 tools/check_package.py "$RUNNER_TEMP/un packed/Gear Comp.app/Contents/MacOS/gear-comp" --window "$RUNNER_TEMP/window-macos-${{ matrix.arch }}.png"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: ${{ runner.temp }}/pkg/*.zip
+          archive: false
+          retention-days: ${{ env.DAYS }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          path: ${{ runner.temp }}/window-macos-${{ matrix.arch }}.png
+          archive: false
+          if-no-files-found: ignore
+          retention-days: ${{ env.DAYS }}

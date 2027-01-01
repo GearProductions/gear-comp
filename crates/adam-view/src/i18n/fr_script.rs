@@ -1,0 +1,123 @@
+//! French translations (English source text, French text): Python scripting (script_host.rs,
+//! the Scripts menu, the Script Editor, script panels, run_python).
+
+pub const PAIRS: &[(&str, &str)] = &[
+    // menus (menus.rs, script_host.rs)
+    ("Scripts", "Scripts"),
+    ("Let agents run Python scripts", "Laisser les agents exécuter des scripts Python"),
+    (
+        "Agents (the assistant, external agents) may then run Python code in Gear Comp's script host with the run_python tool: it runs with your rights on this computer (files, network). Each run shows in the Assistant panel with its first line. Your own scripts (Scripts menu, Script Editor) do not need it.",
+        "Les agents (l'assistant, les agents externes) peuvent alors exécuter du code Python dans l'hôte de scripts de Gear Comp avec l'outil run_python : il s'exécute avec vos droits sur cet ordinateur (fichiers, réseau). Chaque exécution s'affiche dans le panneau Assistant avec sa première ligne. Vos propres scripts (menu Scripts, éditeur de scripts) n'en ont pas besoin.",
+    ),
+    ("(no script entries yet)", "(aucune entrée de script pour l'instant)"),
+    ("Panels", "Panneaux"),
+    ("{} (not available)", "{} (indisponible)"),
+    ("Script Editor", "Éditeur de scripts"),
+    ("Reload scripts", "Recharger les scripts"),
+    (
+        "Starts the script host again and runs the startup scripts (startup.py of your scripts folder and of the ADAM_SCRIPTS folders).",
+        "Relance l'hôte de scripts et exécute les scripts de démarrage (startup.py de votre dossier de scripts et des dossiers ADAM_SCRIPTS).",
+    ),
+    ("Open scripts folder", "Ouvrir le dossier des scripts"),
+    ("Stop the script host", "Arrêter l'hôte de scripts"),
+    ("Script panel", "Panneau de script"),
+    // Script Editor
+    ("▶ Run", "▶ Exécuter"),
+    ("Runs the code (Ctrl+Enter); with a selection, only the selected lines.", "Exécute le code (Ctrl+Entrée) ; avec une sélection, seulement les lignes sélectionnées."),
+    ("Stops the script host at once: a running script ends, its variables are lost.", "Arrête aussitôt l'hôte de scripts : un script en cours s'interrompt, ses variables sont perdues."),
+    ("Clears the output", "Vide la sortie"),
+    ("Open a Python script", "Ouvrir un script Python"),
+    ("Recent scripts", "Scripts récents"),
+    ("Save as menu entry…", "Enregistrer comme entrée de menu…"),
+    ("Saves the code as a Scripts menu entry (a file in your scripts folder's menu folder).", "Enregistre le code comme entrée du menu Scripts (un fichier dans le dossier menu de votre dossier de scripts)."),
+    ("Menu entry:", "Entrée de menu :"),
+    ("Save entry", "Enregistrer l'entrée"),
+    ("Script host: running ({} waiting)", "Hôte de scripts : en cours ({} en attente)"),
+    ("Script host: ready", "Hôte de scripts : prêt"),
+    ("Script host: starts at the first run ({})", "Hôte de scripts : démarre à la première exécution ({})"),
+    ("(unsaved script)", "(script non enregistré)"),
+    (
+        "Output of the scripts: print, the value of the last line, errors with their line numbers. Scripts call Gear Comp's tools: adam.tools.<tool>(…), adam.Scene() (help: scripting_reference).",
+        "Sortie des scripts : print, la valeur de la dernière ligne, les erreurs avec leurs numéros de ligne. Les scripts appellent les outils de Gear Comp : adam.tools.<outil>(…), adam.Scene() (aide : scripting_reference).",
+    ),
+    ("Save the Python script", "Enregistrer le script Python"),
+    ("Saved: {}", "Enregistré : {}"),
+    ("Cannot open {}: {}", "Impossible d'ouvrir {} : {}"),
+    ("Cannot save {}: {}", "Impossible d'enregistrer {} : {}"),
+    ("Give the entry a name, with “/” for submenus (Pipeline/Publish shot).", "Donnez un nom à l'entrée, avec « / » pour les sous-menus (Pipeline/Publier le plan)."),
+    ("Saved as the menu entry Scripts > {} ({})", "Enregistré comme entrée de menu Scripts > {} ({})"),
+    // output lines
+    ("Script host started ({})", "Hôte de scripts démarré ({})"),
+    ("An agent runs Python: {}", "Un agent exécute du Python : {}"),
+    ("the script host was restarted (Reload scripts)", "l'hôte de scripts a été relancé (Recharger les scripts)"),
+    ("Reloading scripts…", "Rechargement des scripts…"),
+    ("Startup script: {}", "Script de démarrage : {}"),
+    ("panel_update: no panel “{}”", "panel_update : aucun panneau « {} »"),
+    (
+        "The script host {}: its variables, menus and panels are gone until it starts again (Scripts > Reload scripts).",
+        "L'hôte de scripts {} : ses variables, menus et panneaux ont disparu jusqu'à son redémarrage (Scripts > Recharger les scripts).",
+    ),
+    ("Unreadable line from the script host: {}", "Ligne illisible de l'hôte de scripts : {}"),
+    ("agent's script", "script de l'agent"),
+    ("panel “{}”", "panneau « {} »"),
+    ("event {}", "événement {}"),
+    ("the script host ended", "l'hôte de scripts s'est arrêté"),
+    ("Script host stopped.", "Hôte de scripts arrêté."),
+    // script panels
+    ("Panel not available", "Panneau indisponible"),
+    (
+        "The script that makes this panel has not registered it in this session: run it, or Scripts > Reload scripts if it is a startup script.",
+        "Le script qui crée ce panneau ne l'a pas enregistré dans cette session : exécutez-le, ou Scripts > Recharger les scripts s'il s'agit d'un script de démarrage.",
+    ),
+    (
+        "Panel not available: the script host stopped. Scripts > Reload scripts (or run its script again) brings it back.",
+        "Panneau indisponible : l'hôte de scripts s'est arrêté. Scripts > Recharger les scripts (ou exécuter à nouveau son script) le fait revenir.",
+    ),
+    // Assistant panel (assistant.rs)
+    (" (+{} lines)", " (+{} lignes)"),
+    ("“{}” can only be clicked by the user (it decides what agents may do): ask the user to do it", "« {} » ne peut être cliqué que par l'utilisateur (il décide de ce que les agents peuvent faire) : demandez-lui de le faire"),
+    // engine messages (adam_engine::script_host, assistant.rs), translated when shown
+    (
+        "Gear Comp's Python not found (runtime/python in Gear Comp's folder): reinstall Gear Comp, or set ADAM_PYTHON to a Python 3.9 or newer (python.exe / bin/python3)",
+        "Python de Gear Comp introuvable (runtime/python dans le dossier de Gear Comp) : réinstallez Gear Comp, ou définissez ADAM_PYTHON vers un Python 3.9 ou plus récent (python.exe / bin/python3)",
+    ),
+    ("Gear Comp's Python package not found (python/adam in Gear Comp's folder): reinstall Gear Comp", "Paquet Python de Gear Comp introuvable (python/adam dans le dossier de Gear Comp) : réinstallez Gear Comp"),
+    ("cannot start Python ({}): {}", "impossible de lancer Python ({}) : {}"),
+    ("timed out after {} s: the script host was stopped (its variables are lost)", "délai dépassé après {} s : l'hôte de scripts a été arrêté (ses variables sont perdues)"),
+    (
+        "run_python is off: the user must tick Assistant > Let agents run Python scripts in Gear Comp's menu (an agent cannot tick it), since the code runs with the user's rights on this computer. Until then, use the other tools.",
+        "run_python est désactivé : l'utilisateur doit cocher Assistant > Laisser les agents exécuter des scripts Python dans le menu de Gear Comp (un agent ne peut pas le cocher), car le code s'exécute avec les droits de l'utilisateur sur cet ordinateur. D'ici là, utilisez les autres outils.",
+    ),
+    (
+        "agents may no longer run Python (Assistant > Let agents run Python scripts unticked)",
+        "les agents ne peuvent plus exécuter de Python (Assistant > Laisser les agents exécuter des scripts Python décoché)",
+    ),
+    (
+        "Script host stopped: agents may no longer run Python, and what their code set up in it is gone. It starts again, with the startup scripts, at the next script run (or Scripts > Reload scripts).",
+        "Hôte de scripts arrêté : les agents ne peuvent plus exécuter de Python, et ce que leur code y avait mis en place a disparu. Il redémarre, avec les scripts de démarrage, à la prochaine exécution d'un script (ou Scripts > Recharger les scripts).",
+    ),
+    ("An agent put code in the editor (not run): {}", "Un agent a mis du code dans l'éditeur (non exécuté) : {}"),
+    (
+        "Agents may run Python scripts on this computer: a scene, a pasted node or a collaboration peer can carry text written to mislead them.",
+        "Les agents peuvent exécuter des scripts Python sur cet ordinateur : une scène, un nœud collé ou un pair de collaboration peut porter un texte écrit pour les tromper.",
+    ),
+    ("Untick", "Décocher"),
+    ("Agents may run Python", "Les agents peuvent exécuter du Python"),
+    (
+        "Scripts run on this computer, and a scene, a pasted node or a collaboration peer can carry text written to mislead the agents.",
+        "Les scripts s'exécutent sur cet ordinateur, et une scène, un nœud collé ou un pair de collaboration peut porter un texte écrit pour tromper les agents.",
+    ),
+    ("Restore previous code", "Rétablir le code précédent"),
+    (
+        "Puts back the code (and its file) the editor had before an agent replaced it.",
+        "Remet le code (et son fichier) que l'éditeur avait avant qu'un agent le remplace.",
+    ),
+    ("Previous script", "Script précédent"),
+    ("Next script", "Script suivant"),
+    ("Script history", "Historique des scripts"),
+    ("Indent", "Indenter"),
+    ("Dedent", "Désindenter"),
+    ("Comment / uncomment", "Commenter / décommenter"),
+    ("No script run yet: the history fills as you run scripts.", "Aucun script exécuté pour l'instant : l'historique se remplit à chaque exécution."),
+    ("This is the oldest script of the history.", "C'est le plus ancien script de l'historique."),
+];

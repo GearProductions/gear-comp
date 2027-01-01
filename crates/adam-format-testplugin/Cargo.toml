@@ -1,0 +1,20 @@
+[package]
+name = "adam-format-testplugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# A format plugin for adam-engine's tests: synthetic clips with known values, as a camera
+# mosaic and as RGB half floats, one file it refuses, and (feature `other-interface`) a library
+# that announces another interface version. Built by the tests themselves; never shipped.
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+other-interface = []
+
+[dependencies]
+iris-plugin.workspace = true
+anyhow.workspace = true
+half.workspace = true

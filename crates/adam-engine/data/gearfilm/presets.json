@@ -1,0 +1,2297 @@
+[
+ {
+  "group": "Cin+®ma",
+  "file": "Argent partiel ENR CCE.json",
+  "name": "Argent partiel (ENR / CCE)",
+  "name_en": "Partial silver (ENR / CCE)",
+  "category_en": "Cinema",
+  "description_en": "Partial silver retention: stronger contrast and blacks, slightly washed-out colors.",
+  "category": "Cinéma",
+  "description": "Rétention d'argent partielle : contraste et noirs renforcés, couleurs un peu lavées.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_500t",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak",
+    "silver": 55
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Double-X noir et blanc.json",
+  "name": "Double-X · noir et blanc",
+  "name_en": "Double-X · black & white",
+  "category_en": "Cinema",
+  "description_en": "The classic cinema black & white, printed on a type 2302 B&W positive.",
+  "category": "Cinéma",
+  "description": "Le N&B classique du cinéma, tiré sur positif N&B type 2302.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_double_x_5222",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_bw"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Eterna 500T int+®rieur.json",
+  "name": "Eterna 500T · intérieur",
+  "name_en": "Eterna 500T · interior",
+  "category_en": "Cinema",
+  "description_en": "Fuji tungsten, warm skin tones, slightly cyan shadows.",
+  "category": "Cinéma",
+  "description": "Tungstène Fuji, tons chair chauds, ombres légèrement cyan.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_eterna_500t",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_fuji",
+    "exposure": -0.1
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Eterna Vivid nuit.json",
+  "name": "Eterna Vivid · nuit",
+  "name_en": "Eterna Vivid · night",
+  "category_en": "Cinema",
+  "description_en": "Eterna Vivid 500 on type 3514DI: saturated colors, solid blacks.",
+  "category": "Cinéma",
+  "description": "Eterna Vivid 500 sur type 3514DI : couleurs saturées, noirs francs.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_eterna_vivid_500",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_fuji_3514"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Eterna douceur.json",
+  "name": "Eterna · douceur",
+  "name_en": "Eterna · softness",
+  "category_en": "Cinema",
+  "description_en": "Eterna 250D on type 3513DI: restrained palette, muted greens, soft gradation.",
+  "category": "Cinéma",
+  "description": "Eterna 250D sur type 3513DI : palette retenue, verts sourds, gradation douce.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_eterna_250d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_fuji"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Log Cineon +á +®talonner.json",
+  "name": "Log Cineon (à étalonner)",
+  "name_en": "Cineon log (to grade)",
+  "category_en": "Cinema",
+  "description_en": "Flat image encoded in Cineon log, for later grading.",
+  "category": "Cinéma",
+  "description": "Image plate codée en log Cineon, pour un étalonnage ultérieur.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_250d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cineon_log"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 60,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Reala 500D naturel.json",
+  "name": "Reala 500D · naturel",
+  "name_en": "Reala 500D · natural",
+  "category_en": "Cinema",
+  "description_en": "Fuji fourth layer: faithful greens and violets, neutral look.",
+  "category": "Cinéma",
+  "description": "Quatrième couche Fuji : verts et violets fidèles, rendu neutre.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_reala_500d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_fuji"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Sans blanchiment bleach bypass.json",
+  "name": "Sans blanchiment (bleach bypass)",
+  "name_en": "Bleach bypass",
+  "category_en": "Cinema",
+  "description_en": "Print without bleaching: the silver stays, very dense blacks, washed-out colors.",
+  "category": "Cinéma",
+  "description": "Tirage sans blanchiment : l'argent reste, noirs très denses, couleurs lavées.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_250d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak",
+    "silver": 100,
+    "exposure": 0.15
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Super 8 couleur.json",
+  "name": "Super 8 couleur",
+  "name_en": "Super 8 color",
+  "category_en": "Cinema",
+  "description_en": "Ektachrome 100D in Super 8: vivid colors, soft image, vignetting.",
+  "category": "Cinéma",
+  "description": "Ektachrome 100D en Super 8 : couleurs vives, image douce, vignettage.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_ektachrome_100d",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -40,
+    "midfield": 40,
+    "roundness": 70,
+    "transition": 60
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "vignette",
+    "radius": 20,
+    "size": 100,
+    "roundness": 70,
+    "transition": 60,
+    "blend": 70
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 95,
+    "size": 1.0,
+    "format": "super8",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Super 8 inversible NetB.json",
+  "name": "Super 8 inversible N&B",
+  "name_en": "Super 8 B&W reversal",
+  "category_en": "Cinema",
+  "description_en": "Tri-X Reversal 7266 in Super 8: strong contrast, marked grain, dark corners.",
+  "category": "Cinéma",
+  "description": "Tri-X Reversal 7266 en Super 8 : contraste fort, grain marqué, coins sombres.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_tri_x_reversal_7266",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -45,
+    "midfield": 40,
+    "roundness": 70,
+    "transition": 60
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "vignette",
+    "radius": 25,
+    "size": 100,
+    "roundness": 70,
+    "transition": 60,
+    "blend": 80
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "super8",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Vision3 250D jour.json",
+  "name": "Vision3 250D · jour",
+  "name_en": "Vision3 250D · day",
+  "category_en": "Cinema",
+  "description_en": "Daylight negative on type 2383: accurate skin, very soft highlights.",
+  "category": "Cinéma",
+  "description": "Négatif lumière du jour sur type 2383 : peaux justes, hautes lumières très douces.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_250d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak"
+   },
+   "compression": {
+    "enabled": true,
+    "impact": 35
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Vision3 500T nuit.json",
+  "name": "Vision3 500T · nuit",
+  "name_en": "Vision3 500T · night",
+  "category_en": "Cinema",
+  "description_en": "Night negative printed on type 2383 print film: cool, soft, grain in the blues.",
+  "category": "Cinéma",
+  "description": "Négatif de nuit tiré sur film de tirage type 2383 : froid, doux, grain dans les bleus.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_500t",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak",
+    "exposure": -0.15
+   },
+   "compression": {
+    "enabled": true,
+    "impact": 40
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Cin+®ma",
+  "file": "Vision3 50D ext+®rieur.json",
+  "name": "Vision3 50D · extérieur",
+  "name_en": "Vision3 50D · exterior",
+  "category_en": "Cinema",
+  "description_en": "The finest negative, printed on type 2393: sharp image, deep blacks.",
+  "category": "Cinéma",
+  "description": "Le négatif le plus fin, tiré sur type 2393 : image nette, noirs profonds.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_50d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak_premier"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "super35",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Carte postale ancienne.json",
+  "name": "Carte postale ancienne",
+  "name_en": "Old postcard",
+  "category_en": "Designer B&W",
+  "description_en": "Sepia bromide, aged paper, rounded corners.",
+  "category": "Designer N&B",
+  "description": "Bromure sépia, papier vieilli, coins arrondis.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ortho_plate_1900",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "sepia_light",
+    "intensity": 90
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "paper",
+    "opacity": 60,
+    "seed": 1
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 25
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "rounded",
+    "outside": false,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Charbon.json",
+  "name": "Charbon",
+  "name_en": "Charcoal",
+  "category_en": "Designer B&W",
+  "description_en": "Strong contrast and marked micro-contrast, solid blacks.",
+  "category": "Designer N&B",
+  "description": "Contraste fort et micro-contraste appuyé, noirs pleins.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_delta_400",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 40,
+    "shadows": 20,
+    "micro": 40
+   },
+   "bw_filter": {
+    "enabled": true,
+    "filter": "deep_yellow"
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Ciel dramatique.json",
+  "name": "Ciel dramatique",
+  "name_en": "Dramatic sky",
+  "category_en": "Designer B&W",
+  "description_en": "Red filter: nearly black skies, brilliant clouds.",
+  "category": "Designer N&B",
+  "description": "Filtre rouge : ciels presque noirs, nuages éclatants.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_tmax_100",
+    "intensity": 100
+   },
+   "bw_filter": {
+    "enabled": true,
+    "filter": "red",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 15
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Infrarouge r+¬veur.json",
+  "name": "Infrarouge rêveur",
+  "name_en": "Dreamy infrared",
+  "category_en": "Designer B&W",
+  "description_en": "Kodak HIE: white foliage, luminous halo.",
+  "category": "Designer N&B",
+  "description": "Kodak HIE : feuillages blancs, halo lumineux.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_hie",
+    "intensity": 100
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 30,
+    "blend": 45
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -25,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Nuit de concert.json",
+  "name": "Nuit de concert",
+  "name_en": "Concert night",
+  "category_en": "Designer B&W",
+  "description_en": "Pushed Delta 3200: huge grain, blocked blacks.",
+  "category": "Designer N&B",
+  "description": "Delta 3200 poussée : grain énorme, noirs bouchés.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_delta_3200",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 30,
+    "shadows": -20
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 150,
+    "size": 1.2,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Planche contact.json",
+  "name": "Planche contact",
+  "name_en": "Contact sheet",
+  "category_en": "Designer B&W",
+  "description_en": "Tri-X with its perforations and edge markings.",
+  "category": "Designer N&B",
+  "description": "Tri-X avec ses perforations et marquages de bord.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_trix_400",
+    "intensity": 100
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "35mm",
+    "outside": true,
+    "scale": 1.0,
+    "label": "GEARFILM TX 400"
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Portrait doux.json",
+  "name": "Portrait doux",
+  "name_en": "Soft portrait",
+  "category_en": "Designer B&W",
+  "description_en": "HP5 printed softly, luminous skin.",
+  "category": "Designer N&B",
+  "description": "HP5 tirée doucement, peaux lumineuses.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_hp5_plus",
+    "intensity": 100
+   },
+   "bw_filter": {
+    "enabled": true,
+    "filter": "yellow_green",
+    "intensity": 70
+   },
+   "contrast": {
+    "enabled": true,
+    "global": -15
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 25,
+    "blend": 40
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Reportage.json",
+  "name": "Reportage",
+  "name_en": "Photojournalism",
+  "category_en": "Designer B&W",
+  "description_en": "Pushed Tri-X, orange filter, bold grain.",
+  "category": "Designer N&B",
+  "description": "Tri-X poussée, filtre orange, grain franc.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_trix_400",
+    "intensity": 100
+   },
+   "bw_filter": {
+    "enabled": true,
+    "filter": "orange",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 20,
+    "micro": 15
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 130,
+    "size": 1.1,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "St+®nop+®.json",
+  "name": "Sténopé",
+  "name_en": "Pinhole",
+  "category_en": "Designer B&W",
+  "description_en": "Pinhole box: everything is soft, strong vignetting.",
+  "category": "Designer N&B",
+  "description": "Boîte à trou d'aiguille : tout est doux, vignettage fort.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "foma_fomapan_400",
+    "intensity": 100
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "vignette",
+    "radius": 60,
+    "size": 70,
+    "roundness": 100,
+    "transition": 80,
+    "blend": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -80,
+    "midfield": 30,
+    "roundness": 100,
+    "transition": 70
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 120,
+    "size": 1.4,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Tirage dexposition.json",
+  "name": "Tirage d'exposition",
+  "name_en": "Exhibition print",
+  "category_en": "Designer B&W",
+  "description_en": "Filed-out negative carrier, large format, rich tonality.",
+  "category": "Designer N&B",
+  "description": "Passe-vue limé, grand format, tonalité riche.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_fp4_plus",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 10,
+    "micro": 10
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "darkroom",
+    "outside": true,
+    "scale": 0.8
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Vir+® au s+®l+®nium.json",
+  "name": "Viré au sélénium",
+  "name_en": "Selenium toned",
+  "category_en": "Designer B&W",
+  "description_en": "Baryta print toned in selenium: cool and deep blacks.",
+  "category": "Designer N&B",
+  "description": "Tirage baryté viré au sélénium : noirs froids et profonds.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_fp4_plus",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "selenium",
+    "intensity": 55
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 10
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer N&B",
+  "file": "Vir+® s+®pia.json",
+  "name": "Viré sépia",
+  "name_en": "Sepia toned",
+  "category_en": "Designer B&W",
+  "description_en": "Print toned in sepia, warm whites.",
+  "category": "Designer N&B",
+  "description": "Tirage viré au sépia, blancs chauds.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ilford_fp4_plus",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "sepia",
+    "intensity": 90
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "+ët+® 1975.json",
+  "name": "Été 1975",
+  "name_en": "Summer 1975",
+  "category_en": "Designer color",
+  "description_en": "Warm holiday print, golden yellows, slightly milky blacks.",
+  "category": "Designer couleur",
+  "description": "Tirage de vacances chaud, jaunes dorés, noirs un peu laiteux.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_gold_200",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 55,
+    "hl_sat": 35,
+    "sh_hue": 40,
+    "sh_sat": 20,
+    "balance": 0,
+    "intensity": 70
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 30
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Ann+®es 60.json",
+  "name": "Années 60",
+  "name_en": "The 60s",
+  "category_en": "Designer color",
+  "description_en": "Slide from the 60s: warm, saturated, dense shadows, rounded frame.",
+  "category": "Designer couleur",
+  "description": "Diapositive des années 60 : chaude, saturée, ombres denses, cadre arrondi.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_kodachrome_200",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -30,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 10
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "rounded",
+    "outside": false,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Appareil jouet.json",
+  "name": "Appareil jouet",
+  "name_en": "Toy camera",
+  "category_en": "Designer color",
+  "description_en": "Lomo / Holga: marked vignetting, blurry edges, light leak.",
+  "category": "Designer couleur",
+  "description": "Lomo / Holga : vignettage marqué, flou en bordure, fuite de lumière.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "lomography_cn_400",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -75,
+    "midfield": 35,
+    "roundness": 80,
+    "transition": 55
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "vignette",
+    "radius": 30,
+    "size": 100,
+    "roundness": 80,
+    "transition": 50,
+    "blend": 100
+   },
+   "light_leak": {
+    "enabled": true,
+    "position": "right",
+    "style": "warm",
+    "opacity": 28,
+    "seed": 3
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 120,
+    "size": 1.3,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Automne dor+®.json",
+  "name": "Automne doré",
+  "name_en": "Golden autumn",
+  "category_en": "Designer color",
+  "description_en": "Rich yellows and oranges, greens leaning ochre.",
+  "category": "Designer couleur",
+  "description": "Jaunes et oranges riches, verts qui tirent sur l'ocre.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_ektar_100",
+    "intensity": 100
+   },
+   "hsl": {
+    "enabled": true,
+    "green": {
+     "h": -15,
+     "s": -20,
+     "l": 0
+    },
+    "yellow": {
+     "h": -8,
+     "s": 15,
+     "l": 0
+    }
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 55,
+    "hl_sat": 25,
+    "sh_hue": 30,
+    "sh_sat": 10,
+    "balance": 0,
+    "intensity": 60
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 60,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Blanchiment saut+®.json",
+  "name": "Blanchiment sauté",
+  "name_en": "Skip bleach",
+  "category_en": "Designer color",
+  "description_en": "Bleach bypass: washed-out colors, hard contrast, silver retained.",
+  "category": "Designer couleur",
+  "description": "Bleach bypass : couleurs lavées, contraste dur, argent conservé.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_500t",
+    "intensity": 100
+   },
+   "color": {
+    "enabled": true,
+    "saturation": -55
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 45,
+    "micro": 25
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Ciel infrarouge.json",
+  "name": "Ciel infrarouge",
+  "name_en": "Infrared sky",
+  "category_en": "Designer color",
+  "description_en": "Aerochrome false colors: red vegetation, dark skies.",
+  "category": "Designer couleur",
+  "description": "Fausses couleurs Aerochrome : végétation rouge, ciels sombres.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_aerochrome",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 10
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Cin+® nuit.json",
+  "name": "Ciné nuit",
+  "name_en": "Cine night",
+  "category_en": "Designer color",
+  "description_en": "CineStill 800T: red halos on lights, cool shadows.",
+  "category": "Designer couleur",
+  "description": "CineStill 800T : halos rouges sur les lumières, ombres froides.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "cinestill_800t",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 30,
+    "hl_sat": 15,
+    "sh_hue": 200,
+    "sh_sat": 40,
+    "balance": 0,
+    "intensity": 70
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 10
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Crois+® acide.json",
+  "name": "Croisé acide",
+  "name_en": "Acid cross",
+  "category_en": "Designer color",
+  "description_en": "Cross-processing: yellows in the highlights, blues in the shadows.",
+  "category": "Designer couleur",
+  "description": "Développement croisé : jaunes dans les lumières, bleus dans les ombres.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "xpro_slide_in_c41",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -25,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "For+¬t sombre.json",
+  "name": "Forêt sombre",
+  "name_en": "Dark forest",
+  "category_en": "Designer color",
+  "description_en": "Deep desaturated greens, damp mood.",
+  "category": "Designer couleur",
+  "description": "Verts profonds et désaturés, ambiance humide.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_superia_xtra_400",
+    "intensity": 100
+   },
+   "exposure": -0.3,
+   "hsl": {
+    "enabled": true,
+    "green": {
+     "h": 8,
+     "s": -30,
+     "l": -25
+    },
+    "yellow": {
+     "h": 8,
+     "s": -20,
+     "l": -10
+    }
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 60,
+    "hl_sat": 10,
+    "sh_hue": 160,
+    "sh_sat": 25,
+    "balance": -10,
+    "intensity": 70
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -35,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Labo RA-4.json",
+  "name": "Labo RA-4",
+  "name_en": "RA-4 lab",
+  "category_en": "Designer color",
+  "description_en": "Portra printed at the lab on glossy paper, slightly warm filtration.",
+  "category": "Designer couleur",
+  "description": "Portra tirée au labo sur papier brillant, filtration légèrement chaude.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_portra_400",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "paper_color",
+    "exposure": -0.2
+   },
+   "color_head": {
+    "enabled": true,
+    "yellow": 6,
+    "magenta": 2,
+    "tone_highlights": 25
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 60,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Matin brumeux.json",
+  "name": "Matin brumeux",
+  "name_en": "Misty morning",
+  "category_en": "Designer color",
+  "description_en": "Low contrast, diffuse light, slight coolness.",
+  "category": "Designer couleur",
+  "description": "Contraste bas, lumière diffuse, légère fraîcheur.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_portra_160",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": -30,
+    "highlights": -20
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 60,
+    "hl_sat": 10,
+    "sh_hue": 210,
+    "sh_sat": 25,
+    "balance": -20,
+    "intensity": 70
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 35
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 50,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "N+®ons de nuit.json",
+  "name": "Néons de nuit",
+  "name_en": "Night neons",
+  "category_en": "Designer color",
+  "description_en": "CineStill without anti-halation layer: bold red halos and glows around lights.",
+  "category": "Designer couleur",
+  "description": "CineStill sans couche antihalo : halos rouges francs et lueurs autour des lumières.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "cinestill_800t",
+    "intensity": 100
+   },
+   "halation": {
+    "enabled": true,
+    "amount": 85,
+    "no_remjet": true,
+    "radius": 25
+   },
+   "bloom": {
+    "enabled": true,
+    "amount": 40,
+    "threshold": 70
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Pastel.json",
+  "name": "Pastel",
+  "name_en": "Pastel",
+  "category_en": "Designer color",
+  "description_en": "Bright, soft and low saturation, faded blacks.",
+  "category": "Designer couleur",
+  "description": "Lumineux, doux et peu saturé, noirs délavés.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_pro_400h",
+    "intensity": 100
+   },
+   "exposure": 0.3,
+   "color": {
+    "enabled": true,
+    "saturation": -25,
+    "vibrance": 5
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 45
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 50,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Polaroid oubli+®.json",
+  "name": "Polaroid oublié",
+  "name_en": "Forgotten Polaroid",
+  "category_en": "Designer color",
+  "description_en": "Instant print faded in the sun, white frame.",
+  "category": "Designer couleur",
+  "description": "Instantané décoloré au soleil, cadre blanc.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "polaroid_sx70",
+    "intensity": 100
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 30
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -25,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "instant",
+    "outside": true,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "R+¬ve.json",
+  "name": "Rêve",
+  "name_en": "Dream",
+  "category_en": "Designer color",
+  "description_en": "Luminous soft focus, softened colors.",
+  "category": "Designer couleur",
+  "description": "Flou artistique lumineux, couleurs adoucies.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_astia_100f",
+    "intensity": 100
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 35,
+    "blend": 70
+   },
+   "exposure": 0.2,
+   "color": {
+    "enabled": true,
+    "saturation": -15
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 20
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 40,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Sarcelle et orange.json",
+  "name": "Sarcelle et orange",
+  "name_en": "Teal and orange",
+  "category_en": "Designer color",
+  "description_en": "Teal shadows, orange skin and lights: the complementary contrast of cinema.",
+  "category": "Designer couleur",
+  "description": "Ombres sarcelle, peaux et lumières orangées : le contraste complémentaire du cinéma.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_250d",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "split",
+    "hl_hue": 50,
+    "hl_sat": 45,
+    "sh_hue": 195,
+    "sh_sat": 55,
+    "balance": 10,
+    "intensity": 80
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 15,
+    "shadows": 10
+   },
+   "color": {
+    "enabled": true,
+    "saturation": 5,
+    "vibrance": 15
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 60,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Tirage cin+®.json",
+  "name": "Tirage ciné",
+  "name_en": "Cine print",
+  "category_en": "Designer color",
+  "description_en": "Cinema negative printed on print film: dense blacks, cool shadows, discreet halo.",
+  "category": "Designer couleur",
+  "description": "Négatif cinéma tiré sur film de tirage : noirs denses, ombres froides, halo discret.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_vision3_250d",
+    "intensity": 100
+   },
+   "print": {
+    "enabled": true,
+    "media": "cine_kodak",
+    "exposure": -0.3
+   },
+   "halation": {
+    "enabled": true,
+    "amount": 45,
+    "threshold": 25
+   },
+   "compression": {
+    "enabled": true,
+    "impact": 45
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Designer couleur",
+  "file": "Velvia paysage.json",
+  "name": "Velvia paysage",
+  "name_en": "Velvia landscape",
+  "category_en": "Designer color",
+  "description_en": "Slide landscape, deep skies and fine grain.",
+  "category": "Designer couleur",
+  "description": "Paysage de diapositive, ciels profonds et grain fin.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_velvia_50",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 60,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "6x7",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1826 H+®liographie.json",
+  "name": "1826 · Héliographie",
+  "name_en": "1826 · Heliograph",
+  "category_en": "Time travel",
+  "description_en": "Bitumen of Judea on pewter: faint milky image, exposure of several hours.",
+  "category": "Voyage dans le temps",
+  "description": "Bitume de Judée sur étain : image ténue et laiteuse, pose de plusieurs heures.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "niepce",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": -60,
+    "micro": -40
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 70
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 60,
+    "blend": 90
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "plate",
+    "opacity": 80,
+    "seed": 7
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -50,
+    "midfield": 40,
+    "roundness": 30,
+    "transition": 80
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 150,
+    "size": 2.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1840 Daguerr+®otype.json",
+  "name": "1840 · Daguerréotype",
+  "name_en": "1840 · Daguerreotype",
+  "category_en": "Time travel",
+  "description_en": "Blue-sensitive silvered plate: dark mirror whites, iridescent fog on the edges.",
+  "category": "Voyage dans le temps",
+  "description": "Plaque argentée sensible au bleu : blancs sombres du miroir, voile irisé sur les bords.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "daguerre",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -55,
+    "midfield": 45,
+    "roundness": 70,
+    "transition": 60
+   },
+   "light_leak": {
+    "enabled": true,
+    "position": "random",
+    "style": "cool",
+    "opacity": 12,
+    "seed": 11
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "dust",
+    "opacity": 50,
+    "seed": 4
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "rounded",
+    "outside": false,
+    "scale": 2.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 60,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1845 Papier sal+®.json",
+  "name": "1845 · Papier salé",
+  "name_en": "1845 · Salted paper",
+  "category_en": "Time travel",
+  "description_en": "Calotype printed on salted paper: soft masses, paper fibers, warm brown.",
+  "category": "Voyage dans le temps",
+  "description": "Calotype tiré sur papier salé : masses douces, fibres du papier, brun chaud.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "salted",
+    "intensity": 100
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 40,
+    "blend": 60
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "paper",
+    "opacity": 90,
+    "seed": 5
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 20
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -30,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.5,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1858 Ambrotype.json",
+  "name": "1858 · Ambrotype",
+  "name_en": "1858 · Ambrotype",
+  "category_en": "Time travel",
+  "description_en": "Collodion on glass: milky highlights, drips on the edges.",
+  "category": "Voyage dans le temps",
+  "description": "Collodion sur verre : hautes lumières laiteuses, coulures sur les bords.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "ambrotype",
+    "intensity": 100
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "plate",
+    "opacity": 70,
+    "seed": 9
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -40,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 60,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1865 Ferrotype.json",
+  "name": "1865 · Ferrotype",
+  "name_en": "1865 · Tintype",
+  "category_en": "Time travel",
+  "description_en": "Tintype of the travelling photographers: low contrast, grey-beige, scratches.",
+  "category": "Voyage dans le temps",
+  "description": "Tintype des photographes ambulants : contraste faible, gris-beige, rayures.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "tintype",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": -25
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "scratches",
+    "opacity": 40,
+    "seed": 2
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -45,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "6x9",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1875 Tirage albumin+®.json",
+  "name": "1875 · Tirage albuminé",
+  "name_en": "1875 · Albumen print",
+  "category_en": "Time travel",
+  "description_en": "Carte de visite: chocolate brown, yellowed whites, rounded corners.",
+  "category": "Voyage dans le temps",
+  "description": "Carte de visite : brun chocolat, blancs jaunis, coins arrondis.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "blue_sensitive_plate",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "albumen",
+    "intensity": 100
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "stains",
+    "opacity": 45,
+    "seed": 6
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -30,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "rounded",
+    "outside": false,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 50,
+    "size": 1.0,
+    "format": "6x9",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1890 Cyanotype.json",
+  "name": "1890 · Cyanotype",
+  "name_en": "1890 · Cyanotype",
+  "category_en": "Time travel",
+  "description_en": "Prussian blue on matte paper.",
+  "category": "Voyage dans le temps",
+  "description": "Bleu de Prusse sur papier mat.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ortho_plate_1900",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "cyanotype",
+    "intensity": 100
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "paper",
+    "opacity": 80,
+    "seed": 8
+   },
+   "tone_curve": {
+    "enabled": true,
+    "fade": 15
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 50,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1900 Gomme bichromat+®e.json",
+  "name": "1900 · Gomme bichromatée",
+  "name_en": "1900 · Gum bichromate",
+  "category_en": "Time travel",
+  "description_en": "Pictorialism: melted outlines, visible pigment, painted look.",
+  "category": "Voyage dans le temps",
+  "description": "Pictorialisme : contours fondus, pigment visible, aspect peint.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ortho_plate_1900",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "gum",
+    "intensity": 100
+   },
+   "blur": {
+    "enabled": true,
+    "mode": "softfocus",
+    "radius": 55,
+    "blend": 75
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "paper",
+    "opacity": 100,
+    "seed": 12
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -40,
+    "midfield": 40,
+    "roundness": 80,
+    "transition": 70
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 110,
+    "size": 2.2,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1900 Platine.json",
+  "name": "1900 · Platine",
+  "name_en": "1900 · Platinum",
+  "category_en": "Time travel",
+  "description_en": "Platinotype: very extended warm greys, matte blacks.",
+  "category": "Voyage dans le temps",
+  "description": "Platinotype : gris chauds très étendus, noirs mats.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "ortho_plate_1900",
+    "intensity": 100
+   },
+   "toning": {
+    "enabled": true,
+    "mode": "single",
+    "style": "platinum",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": -10
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "paper",
+    "opacity": 50,
+    "seed": 3
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 40,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1910 Autochrome.json",
+  "name": "1910 · Autochrome",
+  "name_en": "1910 · Autochrome",
+  "category_en": "Time travel",
+  "description_en": "The first colors: screen of starch grains, dense and soft image.",
+  "category": "Voyage dans le temps",
+  "description": "Premières couleurs : écran de grains de fécule, image dense et douce.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "autochrome",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -35,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "dust",
+    "opacity": 35,
+    "seed": 13
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "darkroom",
+    "outside": true,
+    "scale": 0.6
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 100,
+    "size": 1.0,
+    "format": "4x5",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1945 Kodachrome.json",
+  "name": "1945 · Kodachrome",
+  "name_en": "1945 · Kodachrome",
+  "category_en": "Time travel",
+  "description_en": "Post-war slide: dense reds, slide mount.",
+  "category": "Voyage dans le temps",
+  "description": "Diapositive de l'après-guerre : rouges denses, cadre de diapo.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodachrome_1940s",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "dust",
+    "opacity": 30,
+    "seed": 14
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "rounded",
+    "outside": false,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 90,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1955 Reportage.json",
+  "name": "1955 · Reportage",
+  "name_en": "1955 · Photojournalism",
+  "category_en": "Time travel",
+  "description_en": "Early Tri-X, pushed development, black frame.",
+  "category": "Voyage dans le temps",
+  "description": "Tri-X des débuts, développement poussé, cadre noir.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "kodak_trix_400",
+    "intensity": 100
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 25,
+    "micro": 20
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 140,
+    "size": 1.2,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "darkroom",
+    "outside": true,
+    "scale": 0.7
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1965 Polaroid NetB.json",
+  "name": "1965 · Polaroid N&B",
+  "name_en": "1965 · B&W Polaroid",
+  "category_en": "Time travel",
+  "description_en": "667 pack film: slightly lifted blacks, print edges.",
+  "category": "Voyage dans le temps",
+  "description": "Film pack 667 : noirs légèrement levés, bords du tirage.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "polaroid_667",
+    "intensity": 100
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "white",
+    "outside": true,
+    "scale": 0.8
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 80,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1978 Tirage couleur vir+®.json",
+  "name": "1978 · Tirage couleur viré",
+  "name_en": "1978 · Shifted color print",
+  "category_en": "Time travel",
+  "description_en": "Color paper of the 70s whose cyan has faded.",
+  "category": "Voyage dans le temps",
+  "description": "Papier couleur des années 70 dont le cyan a disparu.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "faded_chromogenic_1970s",
+    "intensity": 100
+   },
+   "texture": {
+    "enabled": true,
+    "kind": "stains",
+    "opacity": 30,
+    "seed": 15
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "white",
+    "outside": true,
+    "scale": 0.6
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1985 Instantan+®.json",
+  "name": "1985 · Instantané",
+  "name_en": "1985 · Instant",
+  "category_en": "Time travel",
+  "description_en": "Polaroid 600 in its frame.",
+  "category": "Voyage dans le temps",
+  "description": "Polaroid 600 dans son cadre.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "polaroid_600",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -20,
+    "midfield": 50,
+    "roundness": 50,
+    "transition": 50
+   },
+   "frame": {
+    "enabled": true,
+    "kind": "instant",
+    "outside": true,
+    "scale": 1.0
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 70,
+    "size": 1.0,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ },
+ {
+  "group": "Voyage dans le temps",
+  "file": "1995 Jetable.json",
+  "name": "1995 · Jetable",
+  "name_en": "1995 · Disposable",
+  "category_en": "Time travel",
+  "description_en": "Disposable camera with flash: bold colors, dark corners.",
+  "category": "Voyage dans le temps",
+  "description": "Appareil jetable au flash : couleurs franches, coins sombres.",
+  "params": {
+   "film": {
+    "enabled": true,
+    "stock": "fuji_superia_xtra_400",
+    "intensity": 100
+   },
+   "vignette": {
+    "enabled": true,
+    "amount": -40,
+    "midfield": 40,
+    "roundness": 60,
+    "transition": 50
+   },
+   "contrast": {
+    "enabled": true,
+    "global": 15
+   },
+   "grain": {
+    "enabled": true,
+    "intensity": 120,
+    "size": 1.2,
+    "format": "24x36",
+    "source": "film",
+    "seed": 0
+   }
+  }
+ }
+]

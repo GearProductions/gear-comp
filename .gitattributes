@@ -1,0 +1,6 @@
+# Shell scripts and container files run on Linux and macOS: LF whatever core.autocrlf says
+*.sh text eol=lf
+# Batch files run on Windows: CRLF
+*.bat text eol=crlf
+Containerfile text eol=lf
+*.yml text eol=lf

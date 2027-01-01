@@ -1,0 +1,538 @@
+{
+ "_note": "Icons of the Gear suite. SVG paths in the current colour (currentColor): round strokes (stroke-linecap/linejoin round), no fill unless 'fill': true. The original viewBox; show them at 16-18 px. 'extra_svg': additional SVG elements (circles, filled areas).",
+ "icons": {
+  "grip": {
+   "category": "commun",
+   "viewBox": "0 0 10 14",
+   "d": "",
+   "stroke": null,
+   "fill": true,
+   "extra_svg": "<g fill=\"currentColor\"><circle cx=\"3\" cy=\"3\" r=\"1.2\"/><circle cx=\"7\" cy=\"3\" r=\"1.2\"/><circle cx=\"3\" cy=\"7\" r=\"1.2\"/><circle cx=\"7\" cy=\"7\" r=\"1.2\"/><circle cx=\"3\" cy=\"11\" r=\"1.2\"/><circle cx=\"7\" cy=\"11\" r=\"1.2\"/></g>"
+  },
+  "detacher": {
+   "category": "commun",
+   "viewBox": "0 0 14 14",
+   "d": "M8 2 H12 V6 M12 2 L7 7 M10 9 V12 H2 V4 H5",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "rattacher": {
+   "category": "commun",
+   "viewBox": "0 0 14 14",
+   "d": "M12.5 1.5 L7.5 6.5 M7.5 3 V6.5 H11 M10 9 V12 H2 V4 H5",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "agrandir": {
+   "category": "commun",
+   "viewBox": "0 0 14 14",
+   "d": "M2 5 V2 H5 M9 2 H12 V5 M12 9 V12 H9 M5 12 H2 V9",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "fermer": {
+   "category": "commun",
+   "viewBox": "0 0 10 10",
+   "d": "M2 2 L8 8 M8 2 L2 8",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "chevron-haut": {
+   "category": "commun",
+   "viewBox": "0 0 12 12",
+   "d": "M3 7.5 L6 4.5 L9 7.5",
+   "stroke": 1.6,
+   "fill": false
+  },
+  "chevron-bas": {
+   "category": "commun",
+   "viewBox": "0 0 12 12",
+   "d": "M3 4.5 L6 7.5 L9 4.5",
+   "stroke": 1.6,
+   "fill": false
+  },
+  "chevron-gauche": {
+   "category": "commun",
+   "viewBox": "0 0 10 10",
+   "d": "M6.5 2 L3.5 5 L6.5 8",
+   "stroke": 1.5,
+   "fill": false
+  },
+  "personnaliser": {
+   "category": "commun",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2 A7 7 0 1 0 9 16 C10.2 16 10.5 15 10 14 C9.5 13 10.2 12 11.4 12 H13 A3 3 0 0 0 16 9 A7 7 0 0 0 9 2 Z",
+   "stroke": 1.4,
+   "fill": false,
+   "extra_svg": "<circle cx=\"5.5\" cy=\"8\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"8\" cy=\"5\" r=\"1.1\" fill=\"currentColor\"/><circle cx=\"11.5\" cy=\"5.5\" r=\"1.1\" fill=\"currentColor\"/>"
+  },
+  "theme": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M8 2.5 A5.5 5.5 0 1 1 8 13.5 A5.5 5.5 0 1 1 8 2.5 Z",
+   "stroke": 1.5,
+   "fill": false,
+   "extra_svg": "<path d=\"M8 2.5 A5.5 5.5 0 0 1 8 13.5 Z\" fill=\"currentColor\"/>"
+  },
+  "assistant": {
+   "category": "commun",
+   "viewBox": "0 0 20 20",
+   "d": "M4 4.5 H16 A2 2 0 0 1 18 6.5 V12.5 A2 2 0 0 1 16 14.5 H9 L5 17.5 V14.5 H4 A2 2 0 0 1 2 12.5 V6.5 A2 2 0 0 1 4 4.5 Z",
+   "stroke": 1.6,
+   "fill": false,
+   "extra_svg": "<path d=\"M10 7 L10.7 9 L12.7 9.7 L10.7 10.4 L10 12.4 L9.3 10.4 L7.3 9.7 L9.3 9 Z\" fill=\"currentColor\"/>"
+  },
+  "envoyer": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M8 13 V3 M3.5 7.5 L8 3 L12.5 7.5",
+   "stroke": 1.8,
+   "fill": false
+  },
+  "reinitialiser": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M3 8 A5 5 0 1 0 5 4 M3 2 V5.5 H6.5",
+   "stroke": 1.5,
+   "fill": false
+  },
+  "reglages": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M8 5.5 A2.5 2.5 0 1 0 8 10.5 A2.5 2.5 0 1 0 8 5.5 M8 1.5 V3.5 M8 12.5 V14.5 M1.5 8 H3.5 M12.5 8 H14.5 M3.4 3.4 L4.8 4.8 M11.2 11.2 L12.6 12.6 M3.4 12.6 L4.8 11.2 M11.2 4.8 L12.6 3.4",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "oeil": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M1.5 8 C3.5 4.5 5.8 3 8 3 C10.2 3 12.5 4.5 14.5 8 C12.5 11.5 10.2 13 8 13 C5.8 13 3.5 11.5 1.5 8 Z M8 6 A2 2 0 1 0 8 10 A2 2 0 1 0 8 6 Z",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "oeil-barre": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M2 2 L14 14 M6.5 3.3 C7 3.1 7.5 3 8 3 C10.2 3 12.5 4.5 14.5 8 C14 8.9 13.4 9.7 12.8 10.3 M10.6 12.4 C9.8 12.8 8.9 13 8 13 C5.8 13 3.5 11.5 1.5 8 C2.3 6.6 3.2 5.5 4.2 4.7",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "pipette": {
+   "category": "commun",
+   "viewBox": "0 0 14 14",
+   "d": "M9 2 L12 5 L6 11 L3 12 L4 9 Z",
+   "stroke": 1.3,
+   "fill": false
+  },
+  "annoter": {
+   "category": "commun",
+   "viewBox": "0 0 14 14",
+   "d": "M2 12 L3 9 L10 2 L12 4 L5 11 Z",
+   "stroke": 1.3,
+   "fill": false
+  },
+  "boucle": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M3 7 V6 A2 2 0 0 1 5 4 H12 M10 2 L12 4 L10 6 M13 9 V10 A2 2 0 0 1 11 12 H4 M6 14 L4 12 L6 10",
+   "stroke": 1.5,
+   "fill": false
+  },
+  "export-en-cours": {
+   "category": "commun",
+   "viewBox": "0 0 24 24",
+   "d": "M12 3 A9 9 0 0 1 20.2 15.7",
+   "stroke": 2.5,
+   "fill": false,
+   "extra_svg": "<circle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"currentColor\" stroke-opacity=\".3\" stroke-width=\"2.5\" fill=\"none\"/>"
+  },
+  "recherche": {
+   "category": "commun",
+   "viewBox": "0 0 16 16",
+   "d": "M7 2.5 A4.5 4.5 0 1 0 7 11.5 A4.5 4.5 0 1 0 7 2.5 Z M10.5 10.5 L14 14",
+   "stroke": 1.5,
+   "fill": false
+  },
+  "debut": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M2 2 H3.6 V12 H2 Z M12 2 L4.5 7 L12 12 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "image-precedente": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M10 2 L4 7 L10 12 Z M11 2 H12.6 V12 H11 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "lecture-arriere": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M11 2 L3 7 L11 12 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "lecture": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M3 2 L12 7 L3 12 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "image-suivante": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M4 2 L10 7 L4 12 Z M1.4 2 H3 V12 H1.4 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "fin": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M2 2 L9.5 7 L2 12 Z M10.4 2 H12 V12 H10.4 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "cle-precedente": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M5 4.5 L1.5 7 L5 9.5 Z M10 3.5 L13.5 7 L10 10.5 L6.5 7 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "cle-suivante": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M4 3.5 L7.5 7 L4 10.5 L0.5 7 Z M9 4.5 L12.5 7 L9 9.5 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "pause": {
+   "category": "lecture",
+   "viewBox": "0 0 14 14",
+   "d": "M3 2 H6 V12 H3 Z M8 2 H11 V12 H8 Z",
+   "stroke": null,
+   "fill": true
+  },
+  "logo-adam": {
+   "category": "logos",
+   "viewBox": "0 0 20 20",
+   "d": "M6 14 L10 5 L14 14 M7.6 11 H12.4",
+   "stroke": 1.8,
+   "fill": false,
+   "extra_svg": "<rect x=\"1\" y=\"1\" width=\"18\" height=\"18\" rx=\"6\" fill=\"var(--accent, #e39b4f)\"/>"
+  },
+  "logo-gear-photo": {
+   "category": "logos",
+   "viewBox": "0 0 20 20",
+   "d": "M12.8 6.6 C12.2 5.4 11 5 9.8 5 C8 5 6.9 6 6.9 7.2 C6.9 10.1 13.3 9 13.3 12.4 C13.3 13.8 11.9 15 9.9 15 C8.4 15 7.1 14.4 6.6 13.2",
+   "stroke": 1.8,
+   "fill": false,
+   "extra_svg": "<rect x=\"1\" y=\"1\" width=\"18\" height=\"18\" rx=\"6\" fill=\"var(--accent, #5cb2eb)\"/>"
+  },
+  "outil-selection-calque": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M4 2 L13 9 L9 10 L11 15 L9 16 L7 11 L4 14 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-deplacer": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2 V16 M2 9 H16 M9 2 L7 4 M9 2 L11 4 M9 16 L7 14 M9 16 L11 14 M2 9 L4 7 M2 9 L4 11 M16 9 L14 7 M16 9 L14 11",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-rectangle-selection": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 3 H6 M8 3 H10 M12 3 H15 V6 M15 8 V10 M15 12 V15 H12 M10 15 H8 M6 15 H3 V12 M3 10 V8 M3 6 V3",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-lasso": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 3 C14 3 16 6 15 9 C14 12 9 12 6 11 C3 10 2 7 4 5 C5 3.8 7 3 9 3 Z M6 11 C5 13 6 15 8 15",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-baguette": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 15 L11 7 M12 2 V4 M12 8 V10 M8 6 H10 M14 6 H16 M10 4 L11 5 M14 4 L13 5",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-recadrage": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M5 2 V13 H16 M2 5 H13 V16",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-cadre": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 3 H15 V15 H3 Z M3 3 L15 15 M15 3 L3 15",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-pipette": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M12 3 L15 6 L8 13 L5 13 L5 10 Z M10 5 L13 8",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-correcteur": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M4 11 L11 4 A2.5 2.5 0 0 1 14 7 L7 14 A2.5 2.5 0 0 1 4 11 Z M8 8 L10 10",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-pinceau": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M14 2 L8 10 M8 10 C6 10 4 11 4 14 C6 14 8 13 8 10",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-tampon": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M7 3 H11 V8 H7 Z M4 8 H14 V12 H4 Z M3 15 H15",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-pinceau-historique": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M15 3 L10 10 M10 10 C8 10 6.5 11 6.5 14 C8.5 14 10 13 10 10 M2.5 6 A3.5 3.5 0 1 0 4 3 M2.5 1.5 V4 H5",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-gomme": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 12 L10 5 L14 9 L9 14 H5 Z M7 8 L11 12",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-degrade": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 3 H15 V15 H3 Z M7 3 V15 M11 3 V15",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-flou": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2 C12 6 14 9 14 11 A5 5 0 0 1 4 11 C4 9 6 6 9 2 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-densite": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2.5 A3.5 3.5 0 1 0 9 9.5 A3.5 3.5 0 1 0 9 2.5 Z M9 9.5 V16 M7 16 H11",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-plume": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2 L13 8 L9 16 L5 8 Z M9 8 V11",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-texte": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M4 4 H14 M9 4 V15 M7 15 H11",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-selection-trace": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M5 3 L5 14 L8 11 L10 15 L12 14 L10 10 L14 10 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-forme": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 5 A2 2 0 0 1 5 3 H13 A2 2 0 0 1 15 5 V13 A2 2 0 0 1 13 15 H5 A2 2 0 0 1 3 13 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-main": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M6 9 V4 A1 1 0 0 1 8 4 V8 M8 7 V3 A1 1 0 0 1 10 3 V8 M10 7 V4 A1 1 0 0 1 12 4 V9 M12 8 V6 A1 1 0 0 1 14 6 V11 C14 14 12 16 9 16 C6 16 5 14 4 12 L3 10 A1 1 0 0 1 5 9 L6 10",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-zoom": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M8 3 A5 5 0 1 0 8 13 A5 5 0 1 0 8 3 Z M12 12 L16 16 M6 8 H10 M8 6 V10",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "masque-rapide": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 4 H15 V14 H3 Z",
+   "stroke": 1.45,
+   "fill": false,
+   "extra_svg": "<circle cx=\"9\" cy=\"9\" r=\"3\" stroke=\"currentColor\" stroke-width=\"1.45\" fill=\"none\" stroke-dasharray=\"2 1.6\"/>"
+  },
+  "fenetre-calques": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 2 L16 6 L9 10 L2 6 Z M2 9.5 L9 13.5 L16 9.5 M2 13 L9 17 L16 13",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "fenetre-proprietes": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 4 H15 M3 9 H15 M3 14 H15 M6 2.5 V5.5 M12 7.5 V10.5 M8 12.5 V15.5",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "fenetre-historique": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M9 3 A6 6 0 1 1 3 9 M3 5 V9 H7 M9 6 V9 L11 11",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "fenetre-couches": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M6 3 A4 4 0 1 0 6 11 A4 4 0 1 0 6 3 Z M12 3 A4 4 0 1 0 12 11 A4 4 0 1 0 12 3 Z M9 8 A4 4 0 1 0 9 16 A4 4 0 1 0 9 8 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "fenetre-traces": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 14 C6 4 12 14 15 4",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "fenetre-assistant": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M3 4 H15 V12 H8 L5 15 V12 H3 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "aligner-gauche": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M2 1 V13 M4 4 H11 M4 10 H8",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "centrer-horizontal": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M7 1 V13 M3 4 H11 M5 10 H9",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "aligner-droite": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M12 1 V13 M3 4 H10 M6 10 H10",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "aligner-haut": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M1 2 H13 M4 4 V11 M10 4 V8",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "centrer-vertical": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M1 7 H13 M4 3 V11 M10 5 V9",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "aligner-bas": {
+   "category": "gear-photo",
+   "viewBox": "0 0 14 14",
+   "d": "M1 12 H13 M4 3 V10 M10 6 V10",
+   "stroke": 1.4,
+   "fill": false
+  },
+  "disposition-1": {
+   "category": "gear-photo",
+   "viewBox": "0 0 16 12",
+   "d": "M1 1 H15 V11 H1 Z",
+   "stroke": 1.3,
+   "fill": false
+  },
+  "disposition-2": {
+   "category": "gear-photo",
+   "viewBox": "0 0 16 12",
+   "d": "M1 1 H15 V11 H1 Z M8 1 V11",
+   "stroke": 1.3,
+   "fill": false
+  },
+  "disposition-4": {
+   "category": "gear-photo",
+   "viewBox": "0 0 16 12",
+   "d": "M1 1 H15 V11 H1 Z M8 1 V11 M1 6 H15",
+   "stroke": 1.3,
+   "fill": false
+  },
+  "outil-selection-elliptique": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M14.94 9.70 A6 5 0 0 1 13.79 12.01 M12.61 12.99 A6 5 0 0 1 9.84 13.95 M8.16 13.95 A6 5 0 0 1 5.39 12.99 M4.21 12.01 A6 5 0 0 1 3.06 9.70 M3.06 8.30 A6 5 0 0 1 4.21 5.99 M5.39 5.01 A6 5 0 0 1 8.16 4.05 M9.84 4.05 A6 5 0 0 1 12.61 5.01 M13.79 5.99 A6 5 0 0 1 14.94 8.30",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "outil-lasso-polygonal": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M4 6 L9 3 L15 5.5 L13.5 11 L6.5 11.5 Z M6.5 11.5 C5.5 13.5 6.5 15 8.5 15",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "menu": {
+   "category": "commun",
+   "viewBox": "0 0 18 18",
+   "d": "M2.2 9 A1.4 1.4 0 1 1 5 9 A1.4 1.4 0 1 1 2.2 9 Z M7.6 9 A1.4 1.4 0 1 1 10.4 9 A1.4 1.4 0 1 1 7.6 9 Z M13 9 A1.4 1.4 0 1 1 15.8 9 A1.4 1.4 0 1 1 13 9 Z",
+   "stroke": 0,
+   "fill": true
+  },
+  "dossier": {
+   "category": "gear-photo",
+   "viewBox": "0 0 18 18",
+   "d": "M2 5 A1.5 1.5 0 0 1 3.5 3.5 H7 L8.5 5 H14.5 A1.5 1.5 0 0 1 16 6.5 V13.5 A1.5 1.5 0 0 1 14.5 15 H3.5 A1.5 1.5 0 0 1 2 13.5 Z",
+   "stroke": 1.45,
+   "fill": false
+  },
+  "etincelle": {
+   "category": "commun",
+   "viewBox": "0 0 20 20",
+   "d": "M10 3 L11.6 8.4 L17 10 L11.6 11.6 L10 17 L8.4 11.6 L3 10 L8.4 8.4 Z",
+   "stroke": 0,
+   "fill": true
+  }
+ }
+}

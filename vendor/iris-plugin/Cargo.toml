@@ -1,0 +1,20 @@
+[package]
+name = "iris-plugin"
+description = "Format plugins of the Gear applications: the C ABI between an application and a decoder library, the Rust side for writing one, and the application's side for loading one"
+# the viewer's workspace values, written out (this copy lives in another workspace)
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+publish = false
+
+[features]
+# The application's side: loading a plugin library and calling it (`host`).
+host = ["dep:libloading"]
+
+[dependencies]
+anyhow.workspace = true
+libloading = { version = "0.8", optional = true }
+
+[[example]]
+name = "testchart"
+crate-type = ["cdylib"]

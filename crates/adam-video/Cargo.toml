@@ -1,0 +1,25 @@
+[package]
+name = "adam-video"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Video reading (ProRes, DNx, H.264 / H.265… in MOV, MXF, MP4) through FFmpeg (LGPL, its
+# libraries shipped next to the exe). To build: FFMPEG_DIR = the FFmpeg "shared" folder (include,
+# lib), LIBCLANG_PATH = the folder of libclang.dll (pip install libclang).
+[dependencies]
+adam-core = { path = "../adam-core" }
+anyhow.workspace = true
+rayon.workspace = true
+ffmpeg-next = { version = "9", default-features = false, features = ["codec", "format", "software-scaling"] }
+hound = "3.5"
+# The portable score's PCM24 output depends on this implementation.
+libm = "=0.2.16"
+serde.workspace = true
+serde_json.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+sha2 = "0.10"
+
+[[bin]]
+name = "gear-comp-review"
+path = "src/bin/adam-review.rs"

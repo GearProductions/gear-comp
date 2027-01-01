@@ -1,0 +1,13 @@
+[package]
+name = "gear-learnt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A learnt joint demosaicing and noise reduction of the 6 x 6 (X-Trans) and 2 x 2 (Bayer) mosaics, on the graphics card (a CPU path for the tests): no UI, no engine"
+
+[dependencies]
+rayon.workspace = true
+half.workspace = true
+bytemuck.workspace = true
+wgpu.workspace = true
+gear-demosaic = { path = "../gear-demosaic" }

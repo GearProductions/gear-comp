@@ -1,0 +1,13 @@
+[package]
+name = "adam-ofx-testplugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# OpenFX plug-ins for adam-ofx's tests: a "Gain" filter, one that crashes while it describes
+# itself (the separate host process must keep the scan going), and two that render (pixels,
+# parameters, crashes and hangs during a render). Built by the tests themselves; never shipped.
+# No dependency, so that it builds in a second.
+[lib]
+crate-type = ["cdylib"]

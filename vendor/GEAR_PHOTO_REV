@@ -1,0 +1,10 @@
+gear-demosaic and gear-learnt (with gear-learnt's network weights, assets/*.gxn) are copied
+unchanged from the gear-photo repository (crates/gear-demosaic, crates/gear-learnt) at revision
+
+b254a3187b092b4901801b3c02178e43a452af44
+
+but for one test helper, `test_device` in gear-learnt/src/tests.rs: the tests that open a graphics
+device of their own follow WGPU_BACKEND here.
+
+To refresh them, copy both folders again from a newer revision (git archive <rev>
+crates/gear-demosaic crates/gear-learnt) and write that revision here.
