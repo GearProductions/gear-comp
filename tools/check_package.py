@@ -51,6 +51,10 @@ def main() -> int:
     if sys.platform == "win32":
         root = os.environ["SystemRoot"]
         env["PATH"] = os.pathsep.join([os.path.join(root, "System32"), root])
+    # the build machines' virtual graphics cards can take over a minute to compile the first image's shaders,
+    # longer than the program waits for a card by default (60 s)
+    if not a.gpu:
+        env["ADAM_GPU_TIMEOUT"] = "240"
     work = Path(tempfile.mkdtemp(prefix="gear comp é "))
     for name in ("HOME", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
         if name in env or name == "HOME":
@@ -64,7 +68,7 @@ def main() -> int:
             bad.append(what)
 
     def run(*args, program=exe):
-        r = subprocess.run([str(program), *map(str, args)], cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        r = subprocess.run([str(program), *map(str, args)], cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         return r.returncode, (r.stdout + r.stderr).strip()
 
     code, said = run("--build-info")
