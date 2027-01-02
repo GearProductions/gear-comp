@@ -448,13 +448,13 @@ mod tests {
     }
 
     /// By hand only, on the network: a file of a public release downloaded in pieces through
-    /// the site's redirect. `ADAM_UPDATE_TEST_URL` and `ADAM_UPDATE_TEST_SIZE` name the file;
+    /// the site's redirect. `GEAR_COMP_UPDATE_TEST_URL` and `GEAR_COMP_UPDATE_TEST_SIZE` name the file;
     /// `cargo test -p adam-view the_network_source_downloads_a_real_file -- --ignored`.
     #[test]
-    #[ignore = "asks the network: run by hand with ADAM_UPDATE_TEST_URL and ADAM_UPDATE_TEST_SIZE"]
+    #[ignore = "asks the network: run by hand with GEAR_COMP_UPDATE_TEST_URL and GEAR_COMP_UPDATE_TEST_SIZE"]
     fn the_network_source_downloads_a_real_file() {
-        let url = std::env::var("ADAM_UPDATE_TEST_URL").expect("ADAM_UPDATE_TEST_URL");
-        let size: u64 = std::env::var("ADAM_UPDATE_TEST_SIZE").expect("ADAM_UPDATE_TEST_SIZE").parse().unwrap();
+        let url = std::env::var("GEAR_COMP_UPDATE_TEST_URL").expect("GEAR_COMP_UPDATE_TEST_URL");
+        let size: u64 = std::env::var("GEAR_COMP_UPDATE_TEST_SIZE").expect("GEAR_COMP_UPDATE_TEST_SIZE").parse().unwrap();
         let dir = temp("real");
         let a = Asset { name: "file.bin".into(), url, size, sha256: None };
         let progress = Progress::default();

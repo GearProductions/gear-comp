@@ -1,7 +1,7 @@
 //! The OCIO node's transforms: the GPU plan (`plan::build`, computed here on the CPU exactly
 //! as the kernel computes it) against OCIO's exact CPU processor, on HDR colours.
 //!
-//! Colour space tests need the ACES CG config: `ADAM_TEST_OCIO`, a `data/ocio/config.ocio`
+//! Colour space tests need the ACES CG config: `GEAR_COMP_TEST_OCIO`, a `data/ocio/config.ocio`
 //! beside one of the test executable's parent folders (the build folder after setup_dev.ps1),
 //! or Gear Comp's usual config if it is an ACES one. Without one they print a note and pass.
 
@@ -9,7 +9,7 @@ use adam_ocio::ops::{self, Interp, Spec};
 use adam_ocio::plan::{self, Plan};
 
 fn config() -> Option<String> {
-    if let Some(p) = std::env::var("ADAM_TEST_OCIO").ok().filter(|p| std::path::Path::new(p).is_file()) {
+    if let Some(p) = std::env::var("GEAR_COMP_TEST_OCIO").ok().filter(|p| std::path::Path::new(p).is_file()) {
         return Some(p);
     }
     let exe = std::env::current_exe().ok()?;

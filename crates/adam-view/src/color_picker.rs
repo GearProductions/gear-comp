@@ -373,8 +373,8 @@ pub fn button_pip(ui: &mut egui::Ui, id: egui::Id, c: &mut [f32; 4], max: f32, a
     ui.painter().rect_stroke(r, 3.0, egui::Stroke::new(1.0, egui::Color32::from_gray(120)), egui::StrokeKind::Inside);
     let resp = resp.on_hover_text(t("Colour picker"));
     pipette(ui, id, pip);
-    // ADAM_TEST_PICKER=<title>: picker open right away (test screenshots)
-    let mut open = ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or_else(|| std::env::var("ADAM_TEST_PICKER").is_ok_and(|v| v == title));
+    // GEAR_COMP_TEST_PICKER=<title>: picker open right away (test screenshots)
+    let mut open = ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or_else(|| std::env::var("GEAR_COMP_TEST_PICKER").is_ok_and(|v| v == title));
     let at_id = id.with("at");
     if resp.clicked() {
         open = !open;

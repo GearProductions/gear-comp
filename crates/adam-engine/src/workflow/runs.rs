@@ -248,7 +248,7 @@ impl Engine {
                 continue;
             }
             let name = self.graph.get(id).map(|n| n.name.clone()).unwrap_or_default();
-            farm_cache_check(std::env::var("ADAM_CACHE").ok().as_deref()).map_err(|e| format!("{name}: {e}"))?;
+            farm_cache_check(std::env::var("GEAR_COMP_CACHE").ok().as_deref()).map_err(|e| format!("{name}: {e}"))?;
             let was_blocking = self.workflow_blocking;
             self.workflow_blocking = false;
             let r = self.workflow_run(id);

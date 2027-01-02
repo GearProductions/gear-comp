@@ -3,7 +3,7 @@
 //! reduced from it. Each time ends when the image is on the card (one tile read back waits for
 //! the card's work). Medians of 5 runs.
 //! `cargo run --release -p adam-render --example disk_cache_bench [-- width height]`
-//! The folder is a temporary one (ADAM_NODE_CACHE), removed at the end.
+//! The folder is a temporary one (GEAR_COMP_NODE_CACHE), removed at the end.
 
 use adam_core::{level_size, tile_grid, TileCoord};
 use adam_engine::{Engine, GlowParams, MedianParams, NodeKind, SharpenParams, RGBA};
@@ -42,7 +42,7 @@ fn main() -> anyhow::Result<()> {
     let args: Vec<u32> = std::env::args().skip(1).filter_map(|a| a.parse().ok()).collect();
     let (w, h) = (args.first().copied().unwrap_or(3840), args.get(1).copied().unwrap_or(2160));
     let dir = std::env::temp_dir().join(format!("adam_disk_cache_bench_{}", std::process::id()));
-    std::env::set_var("ADAM_NODE_CACHE", &dir);
+    std::env::set_var("GEAR_COMP_NODE_CACHE", &dir);
     let (mut e, _, gpu) = adam_render::headless_engine(8000)?;
     // a deep tree: a fractal noise, median, glow, sharpen, median, wide blur, twice
     let c = e.graph.add(

@@ -279,8 +279,8 @@ fn notations_relative_paths_and_variables() {
     let d = dir.to_string_lossy().replace('\\', "/");
     // a scene in the folder: paths relative to it
     e.scene_name = format!("{d}/shot_v001.adam");
-    std::env::set_var("ADAM_TEST_PLATES", &d);
-    let paths = ["./plate.%04d.png", "plate.$F4.png", "../{name}/plate.@@@@.png", "${ADAM_TEST_PLATES}/plate.####.png", "$ADAM_TEST_PLATES/short.%d.png"];
+    std::env::set_var("GEAR_COMP_TEST_PLATES", &d);
+    let paths = ["./plate.%04d.png", "plate.$F4.png", "../{name}/plate.@@@@.png", "${GEAR_COMP_TEST_PLATES}/plate.####.png", "$GEAR_COMP_TEST_PLATES/short.%d.png"];
     let name = dir.file_name().unwrap().to_string_lossy().to_string();
     let ids: Vec<usize> = paths.iter().map(|p| e.graph.add("Read", NodeKind::read(0, p.replace("{name}", &name)), vec![], [0.0, 0.0])).collect();
     // (only the unpadded one finds nothing)

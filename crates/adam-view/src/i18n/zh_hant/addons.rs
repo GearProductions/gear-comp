@@ -72,7 +72,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("It is not in the add-ons folder of this computer's user.", "此附加元件不在這台電腦使用者的附加元件資料夾中。"),
     ("Takes effect the next time Gear Comp starts.", "下次啟動 Gear Comp 時生效。"),
     ("Format libraries outside add-ons", "附加元件以外的格式程式庫"),
-    ("None. A library put in the plugins folder beside the program, or named in ADAM_PLUGINS, shows here.", "無。放在程式旁 plugins 資料夾中，或在 ADAM_PLUGINS 中指定的程式庫，會顯示在這裡。"),
+    ("None. A library put in the plugins folder beside the program, or named in GEAR_COMP_PLUGINS, shows here.", "無。放在程式旁 plugins 資料夾中，或在 GEAR_COMP_PLUGINS 中指定的程式庫，會顯示在這裡。"),
     ("Reads", "讀取"),
     ("Libraries that could not be used", "無法使用的程式庫"),
     ("From the add-on {}", "來自附加元件 {}"),

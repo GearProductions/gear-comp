@@ -4,7 +4,7 @@
 //! both applications, whether it was built for interface 3 or for interface 2 (the loading side
 //! is that crate's `host`). Libraries are loaded once, the first time one is needed: every library in
 //! the `plugins` folder beside the executable, then the files and folders listed in
-//! `ADAM_PLUGINS` (separated like `PATH`), then the format libraries of the add-ons in use
+//! `GEAR_COMP_PLUGINS` (separated like `PATH`), then the format libraries of the add-ons in use
 //! ([`crate::addons`]). The first two are the quick way, for a library someone builds or is
 //! handed; an add-on is the packaged way. A library found twice is loaded once, from the
 //! first place. A library that cannot be used is skipped and its reason kept ([`failed`]).
@@ -39,7 +39,7 @@
 //!   way of showing a clip: here the picture comes in scene-linear and the viewer's display
 //!   transform applies, so the lines are not shown;
 //! - the statistics of a read (`file_bytes`, `read_ms`) are not shown: the engine times its own
-//!   reads (`ADAM_PREFETCH_TRACE`).
+//!   reads (`GEAR_COMP_PREFETCH_TRACE`).
 //!
 //! A plugin runs inside this program: a library that crashes takes the program down. Only
 //! libraries the user installed are loaded.
@@ -58,7 +58,7 @@ use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The files and folders of plugins to load besides the `plugins` folder.
-pub const ENV: &str = "ADAM_PLUGINS";
+pub const ENV: &str = "GEAR_COMP_PLUGINS";
 /// Folder of plugins beside the executable.
 pub const FOLDER: &str = "plugins";
 
@@ -72,7 +72,7 @@ pub struct Loaded {
     /// The interface version the library was built for.
     pub interface: u32,
     /// The id of the add-on that gives the library; None for one of the `plugins` folder or
-    /// of `ADAM_PLUGINS`.
+    /// of `GEAR_COMP_PLUGINS`.
     pub addon: Option<String>,
     api: Api,
 }
@@ -120,7 +120,7 @@ pub fn failed() -> &'static [(PathBuf, String)] {
 /// `places`.
 pub struct Status {
     /// The `plugins` folder beside the executable (there or not), then each file or folder
-    /// named in `ADAM_PLUGINS`, in the order they are searched.
+    /// named in `GEAR_COMP_PLUGINS`, in the order they are searched.
     pub places: Vec<PathBuf>,
     /// Each with its path, name, version, interface version and extensions.
     pub loaded: &'static [Loaded],
@@ -154,7 +154,7 @@ fn libraries_in(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Every library to try, in order, each with the id of the add-on that gives it (None for
-/// the `plugins` folder and `ADAM_PLUGINS`).
+/// the `plugins` folder and `GEAR_COMP_PLUGINS`).
 fn candidates() -> Vec<(PathBuf, Option<String>)> {
     let mut out = Vec::new();
     for p in places() {

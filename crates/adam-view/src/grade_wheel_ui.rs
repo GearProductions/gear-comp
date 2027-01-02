@@ -232,8 +232,8 @@ fn wheels(ui: &mut egui::Ui, np: &mut GradeClassicParams, cols: usize, max: f32)
 pub fn tab(ui: &mut egui::Ui, np: &mut GradeClassicParams) {
     let id = egui::Id::new("grade_wheels");
     let open_id = id.with("large");
-    // ADAM_TEST_WHEELS=gw: the large window open at once (test screenshots)
-    let mut open = ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or_else(|| std::env::var("ADAM_TEST_WHEELS").is_ok_and(|v| v == "gw"));
+    // GEAR_COMP_TEST_WHEELS=gw: the large window open at once (test screenshots)
+    let mut open = ui.data(|d| d.get_temp::<bool>(open_id)).unwrap_or_else(|| std::env::var("GEAR_COMP_TEST_WHEELS").is_ok_and(|v| v == "gw"));
     let button = ui.add(egui::Button::new(t("Large window…")).selected(open)).on_hover_text(t("The wheels side by side, larger, with their values to type"));
     // the window opens beside the panel, to its left, at the button's height
     let at = button.rect.left_top() - egui::vec2(880.0 + 16.0, 0.0);

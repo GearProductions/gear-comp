@@ -4,7 +4,7 @@
 //! mix and unpremult. (The plans against OCIO's exact processor: adam-ocio's tests.)
 //!
 //! `cargo run --release -p adam-render --example ocio_check` (returns early without a GPU or an
-//! ACES config: `ADAM_TEST_OCIO` or the OCIO variable).
+//! ACES config: `GEAR_COMP_TEST_OCIO` or the OCIO variable).
 use adam_core::{tile_grid, TileCoord, TILE};
 use adam_engine::{Engine, NodeKind, OcioInterp, OcioMode, OcioParams, RGBA};
 
@@ -78,7 +78,7 @@ fn write_cube(path: &std::path::Path, n: usize) -> anyhow::Result<()> {
 }
 
 fn main() -> anyhow::Result<()> {
-    if let Ok(c) = std::env::var("ADAM_TEST_OCIO") {
+    if let Ok(c) = std::env::var("GEAR_COMP_TEST_OCIO") {
         std::env::set_var("OCIO", c);
     }
     let Some(cfg) = adam_engine::ocio_node::config_path() else {

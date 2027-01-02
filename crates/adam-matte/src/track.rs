@@ -122,8 +122,8 @@ pub fn compute(seg: &mut dyn Segmenter, mut j: Job) -> Result<Computed> {
         }
     }
     let (cw, ch, colours, mixed) = edge_maps(&lin, &matte, img.mw, img.mh);
-    // ADAM_MATTE_DEBUG: each step's duration on the console
-    if std::env::var_os("ADAM_MATTE_DEBUG").is_some() {
+    // GEAR_COMP_MATTE_DEBUG: each step's duration on the console
+    if std::env::var_os("GEAR_COMP_MATTE_DEBUG").is_some() {
         eprintln!("matte: frame {} prepare {tp:?} model {:?} refine {:?}", j.frame, ts - tp, t0.elapsed() - ts);
     }
     Ok(Computed { w: img.mw, h: img.mh, alpha: matte, present: a.present, confidence: a.confidence, cw, ch, colours, mixed })

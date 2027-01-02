@@ -631,11 +631,11 @@ pub(crate) mod tests {
         assert!(decode_packed(&f).unwrap().is_none(), "float: decode");
     }
 
-    /// A real file: ADAM_TEST_PSD=path cargo test --release -p adam-engine --lib psd::tests::a_real_file -- --ignored --nocapture
+    /// A real file: GEAR_COMP_TEST_PSD=path cargo test --release -p adam-engine --lib psd::tests::a_real_file -- --ignored --nocapture
     #[test]
     #[ignore]
     fn a_real_file() {
-        let path = std::env::var("ADAM_TEST_PSD").expect("ADAM_TEST_PSD");
+        let path = std::env::var("GEAR_COMP_TEST_PSD").expect("GEAR_COMP_TEST_PSD");
         let t = std::time::Instant::now();
         let b = std::fs::read(&path).unwrap();
         println!("read {:.1} s, {} MB", t.elapsed().as_secs_f32(), b.len() >> 20);
@@ -649,8 +649,8 @@ pub(crate) mod tests {
             p.span(y as usize, x as usize, &mut px);
             println!("pixel {x},{y}: {px:?}");
         }
-        // a small sRGB preview to look at: ADAM_TEST_PSD_PNG=out.png
-        if let Ok(out) = std::env::var("ADAM_TEST_PSD_PNG") {
+        // a small sRGB preview to look at: GEAR_COMP_TEST_PSD_PNG=out.png
+        if let Ok(out) = std::env::var("GEAR_COMP_TEST_PSD_PNG") {
             let (tw, step) = (800usize, p.width as usize / 800);
             let th = p.height as usize / step;
             let mut rgb = Vec::with_capacity(tw * th * 3);

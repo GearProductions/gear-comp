@@ -8,8 +8,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ),
     ("The window lost its software renderer.", "Le moteur de rendu logiciel de la fenêtre a cessé de fonctionner."),
     (
-        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
-        "Si vous avez une carte graphique, lancez gear-comp avec ADAM_GPU=0. Pour calculer les sorties des nœuds Write sans ouvrir de fenêtre, essayez gear-comp --gpu cpu.",
+        "If you have a graphics card, launch gear-comp with GEAR_COMP_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "Si vous avez une carte graphique, lancez gear-comp avec GEAR_COMP_GPU=0. Pour calculer les sorties des nœuds Write sans ouvrir de fenêtre, essayez gear-comp --gpu cpu.",
     ),
     (
         "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",

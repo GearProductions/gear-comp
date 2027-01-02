@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "adam": {
+    "gear-comp": {
       "command": "C:/adam-target/release/gear-comp.exe",
       "args": ["--mcp"]
     }

@@ -174,7 +174,7 @@ fn with_a_home_folder_the_data_folder_is_not_the_temporary_fallback() {
 
 /// Set in the child process this test program runs without a home folder.
 #[cfg(unix)]
-const NO_HOME_CHILD: &str = "ADAM_INVARIANTS_NO_HOME_CHILD";
+const NO_HOME_CHILD: &str = "GEAR_COMP_INVARIANTS_NO_HOME_CHILD";
 
 #[cfg(unix)]
 #[test]

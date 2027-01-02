@@ -88,12 +88,12 @@ fn bake(p: &Processor, axis: &[f32]) -> Lut3d {
 
 /// Folders where Gear Comp's shipped files are looked for, in order: the exe's folder, the folder
 /// around it when it is `bin` (a package: `bin/` beside `data/`), `Resources` in a macOS application
-/// (`Contents/MacOS` holds the programs, `Contents/Resources` their files), the `ADAM_INSTALL` variable, then
+/// (`Contents/MacOS` holds the programs, `Contents/Resources` their files), the `GEAR_COMP_INSTALL` variable, then
 /// an `Adam-install` folder beside one of the exe's parent folders (development builds, whose folder
 /// has no `data/` next to the exe).
 pub fn install_roots() -> Vec<std::path::PathBuf> {
     let exe = std::env::current_exe().ok();
-    roots_of(exe.as_deref().and_then(|e| e.parent()), std::env::var_os("ADAM_INSTALL"))
+    roots_of(exe.as_deref().and_then(|e| e.parent()), std::env::var_os("GEAR_COMP_INSTALL"))
 }
 
 fn roots_of(exe_dir: Option<&std::path::Path>, install: Option<std::ffi::OsString>) -> Vec<std::path::PathBuf> {

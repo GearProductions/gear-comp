@@ -40,8 +40,8 @@ fn disk_cache_follows_the_frames_a_vector_generator_reads() {
     std::fs::create_dir_all(&dir).unwrap();
     // (this test binary's own folder: the user's is never touched)
     let nodes = dir.join("nodes");
-    std::env::set_var("ADAM_NODE_CACHE", &nodes);
-    std::env::set_var("ADAM_NODE_CACHE_GB", "1");
+    std::env::set_var("GEAR_COMP_NODE_CACHE", &nodes);
+    std::env::set_var("GEAR_COMP_NODE_CACHE_GB", "1");
     for f in 1001..=1008 {
         png(&dir.join(format!("plate.{f}.png")), (f - 1000) as u8 * 10);
     }

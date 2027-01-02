@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build folders
         run: |
-          echo "ADAM_DEPS=$GITHUB_WORKSPACE/.adam-deps" >> "$GITHUB_ENV"
+          echo "GEAR_COMP_DEPS=$GITHUB_WORKSPACE/.adam-deps" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$GITHUB_WORKSPACE/.adam-target" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
       # downloads and the pinned FFmpeg only: the build folder is larger than the repository's
@@ -59,40 +59,40 @@ jobs:
           key: ${{ matrix.os }}-${{ hashFiles('Cargo.lock', 'tools/setup_dev.sh') }}
           restore-keys: ${{ matrix.os }}-
       - name: Dependencies and build
-        run: bash tools/setup_dev.sh --system --build --deps "$ADAM_DEPS"
+        run: bash tools/setup_dev.sh --system --build --deps "$GEAR_COMP_DEPS"
       # the test runner: every test in its own process, many at once (.config/nextest.toml)
       - uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2
         with:
           tool: cargo-nextest@0.9
       - name: Tests
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           # the runner's Python runs the script-host and farm-hook tests
-          export ADAM_PYTHON="$(command -v python3)"
+          export GEAR_COMP_PYTHON="$(command -v python3)"
           # every Rust kernel of the processor compared with lavapipe (about 40 s; elsewhere the
           # default runs only the most used ones)
-          export ADAM_TEST_NATIVE=quick
+          export GEAR_COMP_TEST_NATIVE=quick
           cargo nextest run --release --profile ci -p adam-core -p adam-exr -p adam-ocio -p adam-engine -p adam-render -p adam-view -p gear-comp -p adam-collab -p adam-ofx -p adam-ofx-testplugin -p adam-video
       - name: Masks and tracking add-on tests
         run: cargo test --release -p adam-ai-helper -p adam-matte -p adam-track --no-default-features
       # Shared sessions are behind a feature the tests above leave out
       - name: Corpo builds
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           cargo check --release -p gear-comp --no-default-features
           cargo check --release -p gear-comp -p adam-view --features corpo --bins --tests
-      - name: Python package tests (adam)
+      - name: Python package tests (gear_comp)
         run: python3 -m unittest discover -s python/tests
       # pushes to main and manual runs only: ~5 minutes, mostly building the example (the GPU
       # tests above already run on the software GPU)
       - name: GPU parity check (software GPU)
         if: ${{ github.event_name != 'pull_request' }}
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           cargo run --release -p adam-render --example invert_check
       - name: Window opens and draws (Xvfb, software Vulkan)
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           # (the system's own updates may hold the package lock: wait for them)
           sudo apt-get -o DPkg::Lock::Timeout=600 install -y -q xvfb
           bash tools/linux/gui_smoke.sh "$CARGO_TARGET_DIR/release/gear-comp" "$RUNNER_TEMP/adam_gui.png"
@@ -104,7 +104,7 @@ jobs:
           if-no-files-found: ignore
       - name: Package
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           bash tools/package_linux.sh --out "$RUNNER_TEMP/pkg"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -150,7 +150,7 @@ jobs:
         shell: pwsh
         # the runner's Python runs the script-host and farm-hook tests
         run: |
-          $env:ADAM_PYTHON = (Get-Command python).Source
+          $env:GEAR_COMP_PYTHON = (Get-Command python).Source
           cargo nextest run --release --profile ci -p adam-core -p adam-exr -p adam-ocio -p adam-engine -p adam-render -p adam-view -p gear-comp -p adam-collab -p adam-ofx -p adam-ofx-testplugin -p adam-video
       - name: Masks and tracking add-on tests
         run: cargo test --release -p adam-ai-helper -p adam-matte -p adam-track --no-default-features
@@ -158,6 +158,6 @@ jobs:
       - name: Corpo builds
         shell: pwsh
         run: cargo check --release -p gear-comp -p adam-view --features corpo --bins --tests
-      - name: Python package tests (adam)
+      - name: Python package tests (gear_comp)
         shell: pwsh
         run: python -m unittest discover -s python/tests

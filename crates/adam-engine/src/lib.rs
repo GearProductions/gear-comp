@@ -102,17 +102,17 @@ mod native_cpu;
 pub use native_cpu::labels as native_kernel_labels;
 
 /// Diagnostics of the kernels' cost, for the farm (gear-comp prints them per frame on stderr):
-/// `ADAM_DISPATCH_LOG=1` counts every dispatch's kernel and tiles; `ADAM_DISPATCH_LOG=sync` also
+/// `GEAR_COMP_DISPATCH_LOG=1` counts every dispatch's kernel and tiles; `GEAR_COMP_DISPATCH_LOG=sync` also
 /// submits and waits for each dispatch alone and times it (slower: for finding the costly kernels,
 /// e.g. on a processor device; the time of a dispatch includes the uploads queued before it).
 pub mod dispatch_log {
     use std::sync::Mutex;
     static LOG: Mutex<Vec<(&'static str, usize)>> = Mutex::new(Vec::new());
     static TIMED: Mutex<Vec<(&'static str, usize, f64)>> = Mutex::new(Vec::new());
-    /// `ADAM_DISPATCH_LOG=sync`: every dispatch submitted and waited for alone, and timed.
+    /// `GEAR_COMP_DISPATCH_LOG=sync`: every dispatch submitted and waited for alone, and timed.
     pub fn sync() -> bool {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *ON.get_or_init(|| std::env::var("ADAM_DISPATCH_LOG").is_ok_and(|v| v == "sync"))
+        *ON.get_or_init(|| std::env::var("GEAR_COMP_DISPATCH_LOG").is_ok_and(|v| v == "sync"))
     }
     pub fn note_timed(kernel: &'static str, tiles: usize, secs: f64) {
         TIMED.lock().unwrap().push((kernel, tiles, secs));
@@ -122,7 +122,7 @@ pub mod dispatch_log {
     }
     pub fn on() -> bool {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *ON.get_or_init(|| std::env::var_os("ADAM_DISPATCH_LOG").is_some())
+        *ON.get_or_init(|| std::env::var_os("GEAR_COMP_DISPATCH_LOG").is_some())
     }
     pub fn note(kernel: &'static str, tiles: usize) {
         if on() {
@@ -456,14 +456,14 @@ impl DiskCache {
         Self { dir, budget_bytes, writers: Mutex::new(Vec::new()) }
     }
 
-    /// Directory `ADAM_CACHE`, else the platform cache folder (`%LOCALAPPDATA%/Adam/cache`, `~/.cache/adam`),
-    /// budget `ADAM_CACHE_GB` (default 30).
+    /// Directory `GEAR_COMP_CACHE`, else the platform cache folder (`%LOCALAPPDATA%/GearComp/cache`, `~/.cache/gear-comp`),
+    /// budget `GEAR_COMP_CACHE_GB` (default 30).
     pub fn from_env() -> Option<Arc<DiskCache>> {
-        let dir = std::env::var("ADAM_CACHE").unwrap_or_else(|_| adam_core::platform::cache_root().to_string_lossy().into_owned());
+        let dir = std::env::var("GEAR_COMP_CACHE").unwrap_or_else(|_| adam_core::platform::cache_root().to_string_lossy().into_owned());
         if dir.is_empty() || dir == "off" {
             return None;
         }
-        let gb: u64 = std::env::var("ADAM_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(30);
+        let gb: u64 = std::env::var("GEAR_COMP_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(30);
         Some(Arc::new(DiskCache::new(PathBuf::from(dir), gb << 30)))
     }
 
@@ -773,7 +773,7 @@ fn needs_addon(path: &Path, format: &str) -> anyhow::Error {
     let skipped: Vec<String> = format_plugins::failed().iter().map(|(lib, why)| format!("{} ({why})", lib.display())).collect();
     let file = path.display();
     if skipped.is_empty() {
-        anyhow::anyhow!("{file}: {format} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in ADAM_PLUGINS")
+        anyhow::anyhow!("{file}: {format} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in GEAR_COMP_PLUGINS")
     } else {
         anyhow::anyhow!("{file}: {format} is read by a format add-on, and no loaded plugin reads it. Found but skipped: {}", skipped.join("; "))
     }
@@ -2131,7 +2131,7 @@ impl Source {
         let SourceKind::Exr { path, parts } = &self.kind else { return };
         let key = |i: usize| self.disk_key(i).map(|k| format!("{k}-p2"));
         let mut todo: Vec<usize> = Vec::new();
-        let prof = std::env::var_os("ADAM_PROF").is_some();
+        let prof = std::env::var_os("GEAR_COMP_PROF").is_some();
         let (mut t_key, mut t_ram, mut n_ram) = (0f64, 0f64, 0);
         for &i in idxs {
             if i >= self.layers.len() || self.proxy[i].is_set() {
@@ -8796,7 +8796,7 @@ pub struct Engine {
     /// Changes each time pool buffers are lent or taken back: the viewer binds them again.
     pub pool_generation: u64,
     /// By kernel number, those computed in Rust on a processor device (native_cpu); empty on a
-    /// graphics card, and with `ADAM_NATIVE=0`.
+    /// graphics card, and with `GEAR_COMP_NATIVE=0`.
     natives: Vec<Option<native_cpu::Native>>,
     slot_key: Vec<Option<TileKey>>,
     slot_last: Vec<u64>,
@@ -9066,7 +9066,7 @@ pub struct Engine {
     pub last_fit: Option<(usize, usize, u32)>,
     /// The device's errors and loss, recorded by its callbacks (see `gpu_health`).
     gpu: Arc<gpu_health::GpuHealth>,
-    /// `ADAM_TEST_DEVICE_LOSS`: the device is destroyed at the first frame (tests).
+    /// `GEAR_COMP_TEST_DEVICE_LOSS`: the device is destroyed at the first frame (tests).
     test_loss_armed: bool,
     /// Graph snapshots of the `checkpoint` tool, oldest first (see `agent_robust`).
     pub(crate) checkpoints: agent_robust::Checkpoints,
@@ -9237,8 +9237,8 @@ impl Engine {
             total_slots = max_per * MAX_POOL_BUFFERS as u64;
         }
         // on the processor the kernels native_cpu has run in Rust, in the pool's own memory
-        let natives = if soft_gpu::rust_kernels(&device.adapter_info(), device.features(), std::env::var("ADAM_NATIVE").ok().as_deref()) {
-            let skip = std::env::var("ADAM_NATIVE_SKIP").unwrap_or_default();
+        let natives = if soft_gpu::rust_kernels(&device.adapter_info(), device.features(), std::env::var("GEAR_COMP_NATIVE").ok().as_deref()) {
+            let skip = std::env::var("GEAR_COMP_NATIVE_SKIP").unwrap_or_default();
             native_cpu::table(&skip.split(',').map(str::trim).filter(|k| !k.is_empty()).collect::<Vec<_>>())
         } else {
             Vec::new()
@@ -13814,7 +13814,7 @@ impl Engine {
     #[track_caller]
     fn push_aux(&mut self, data: &[u32]) -> Option<u32> {
         let bytes = (data.len() * 4) as u64;
-        if std::env::var_os("ADAM_AUX_TRACE").is_some() {
+        if std::env::var_os("GEAR_COMP_AUX_TRACE").is_some() {
             eprintln!("aux {} KB at {} (filled {} MB)", bytes >> 10, std::panic::Location::caller(), self.aux_off >> 20);
         }
         if self.aux_off + bytes > AUX_BYTES {
@@ -14495,7 +14495,7 @@ impl Engine {
                     let t_load = std::time::Instant::now();
                     let p = self.ensure_proxy(source, li);
                     self.stats.load_us += t_load.elapsed().as_micros() as u64;
-                    if std::env::var_os("ADAM_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
+                    if std::env::var_os("GEAR_COMP_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
                         eprintln!("ensure_proxy {} {}: {:.1} ms", self.sources[source].name, layer, t_load.elapsed().as_secs_f64() * 1e3);
                     }
                     p
@@ -14507,7 +14507,7 @@ impl Engine {
                     let t_load = std::time::Instant::now();
                     let p = self.pyramid_level(source, li, level);
                     self.stats.load_us += t_load.elapsed().as_micros() as u64;
-                    if std::env::var_os("ADAM_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
+                    if std::env::var_os("GEAR_COMP_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
                         eprintln!("pyramid {} {} level {level}: {:.1} ms", self.sources[source].name, layer, t_load.elapsed().as_secs_f64() * 1e3);
                     }
                     p
@@ -14588,7 +14588,7 @@ impl Engine {
                     self.ensure_layer(source, li);
                     let data = self.sources[source].layer(li);
                     self.stats.load_us += t_load.elapsed().as_micros() as u64;
-                    if std::env::var_os("ADAM_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
+                    if std::env::var_os("GEAR_COMP_PROF").is_some() && t_load.elapsed().as_millis() > 2 {
                         eprintln!("level 0 {} {}: {:.1} ms, {} tiles", self.sources[source].name, layer, t_load.elapsed().as_secs_f64() * 1e3, missing.len());
                     }
                     let t_up = std::time::Instant::now();
@@ -15065,7 +15065,7 @@ impl Engine {
                         let lost = list.iter().filter(|t| map.get(t).is_none_or(|r| r[0] == NONE)).count();
                         if lost > 0 {
                             self.stats.out_of_memory += 1;
-                            if std::env::var_os("ADAM_GLOW_TRACE").is_some() {
+                            if std::env::var_os("GEAR_COMP_GLOW_TRACE").is_some() {
                                 eprintln!("GLOW {} octave {k} level {lk}: {lost}/{} blurred tiles missing", node.name, list.len());
                             }
                         }
@@ -15353,7 +15353,7 @@ impl Engine {
                         let used0 = self.used_slots();
                         let need = if self.whole_tiles { None } else { Some(list_need.as_slice()) };
                         let map = self.glow_blur(inp, p.ehash, p.ex, p.ebase, p.bhash, lk, p.sx, p.sy, &list, need);
-                        if std::env::var_os("ADAM_VEIL_TRACE").is_some() {
+                        if std::env::var_os("GEAR_COMP_VEIL_TRACE").is_some() {
                             eprintln!("veil: octave {k} level {lk} (base {}), σ {:.1}, {} tiles asked, {} tiles allocated", p.ebase, p.sx, list.len(), self.used_slots() - used0);
                         }
                         let mut tab = NONE;
@@ -17543,13 +17543,13 @@ mod in_out_tests {
 mod video_tiles_tests {
     use super::*;
 
-    /// ADAM_VIDEO_TEST=<video> cargo test --release -p adam-engine video_tiles -- --ignored:
+    /// GEAR_COMP_VIDEO_TEST=<video> cargo test --release -p adam-engine video_tiles -- --ignored:
     /// the one-pass conversion gives exactly the tiles of the old path (rgba then
     /// image_tiles), and its timing.
     #[test]
     #[ignore]
     fn video_tiles_identique() {
-        let Some(path) = std::env::var_os("ADAM_VIDEO_TEST") else { return };
+        let Some(path) = std::env::var_os("GEAR_COMP_VIDEO_TEST") else { return };
         let path = std::path::PathBuf::from(path);
         for space in [image_io::InputSpace::AcesCg, image_io::InputSpace::Rec709Video, image_io::InputSpace::ArriLogC4, image_io::InputSpace::SonySLog3Cine] {
             let raw = adam_video::read_frame_raw(&path, 3).unwrap();

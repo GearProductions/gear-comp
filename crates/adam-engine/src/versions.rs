@@ -784,14 +784,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Real render folders (read-only listing): `ADAM_TEST_SHOT` a render frame, `ADAM_TEST_COMPO` a
+    /// Real render folders (read-only listing): `GEAR_COMP_TEST_SHOT` a render frame, `GEAR_COMP_TEST_COMPO` a
     /// compo frame of the same shot, with versions beside them;
     /// `cargo test -p adam-view --release versions::tests::project -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn project() {
-        let (Ok(p), Ok(compo)) = (std::env::var("ADAM_TEST_SHOT"), std::env::var("ADAM_TEST_COMPO")) else {
-            eprintln!("ADAM_TEST_SHOT / ADAM_TEST_COMPO not set: skipped");
+        let (Ok(p), Ok(compo)) = (std::env::var("GEAR_COMP_TEST_SHOT"), std::env::var("GEAR_COMP_TEST_COMPO")) else {
+            eprintln!("GEAR_COMP_TEST_SHOT / GEAR_COMP_TEST_COMPO not set: skipped");
             return;
         };
         let p = p.as_str();

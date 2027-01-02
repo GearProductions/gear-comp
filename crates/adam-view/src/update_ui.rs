@@ -129,7 +129,7 @@ impl Updater {
         self.tx.clone()
     }
 
-    /// A state of the notice drawn without any network (`ADAM_SHOW_BETA`, test screenshots):
+    /// A state of the notice drawn without any network (`GEAR_COMP_SHOW_BETA`, test screenshots):
     /// `update` (the link alone), `update-now`, `update-running`, `update-ready`,
     /// `update-failed`.
     pub fn show_for_screenshot(&mut self, words: &str, repo: &str) {

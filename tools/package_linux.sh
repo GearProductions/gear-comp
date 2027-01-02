@@ -6,13 +6,13 @@
 #   tools/package_linux.sh [--python DIR] [--data DIR] [--out DIR]
 #
 #   --python DIR  the Python made by tools/package_python.py, copied as runtime/python. Without it,
-#                 USD, the Caustics bake and scripts need ADAM_PYTHON on the target machine.
+#                 USD, the Caustics bake and scripts need GEAR_COMP_PYTHON on the target machine.
 #   --data DIR    an Adam-install data folder to take the studio's extra data from (psf_lib), which
 #                 is not in the repository.
 #   --out DIR     where the folder and the archive go (default: the target dir).
 #
 # Builds first when the release exes are missing. Needs setup_dev.sh's environment
-# (source $ADAM_DEPS/env.sh).
+# (source $GEAR_COMP_DEPS/env.sh).
 set -euo pipefail
 
 PY=""
@@ -32,7 +32,7 @@ done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${CARGO_TARGET_DIR:?source the env.sh written by setup_dev.sh first}"
 REL="$TARGET/release"
-DEPS="${ADAM_DEPS:?source the env.sh written by setup_dev.sh first}"
+DEPS="${GEAR_COMP_DEPS:?source the env.sh written by setup_dev.sh first}"
 OUT="${OUT:-$TARGET}"
 VERSION="$(grep -m1 '^version' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
 ARCH="$(uname -m)"
@@ -68,11 +68,11 @@ cp "$REL/libgear_raw.so" "$PKG.part/lib/"
 cp "$DEPS/ocio/config.ocio" "$PKG.part/data/ocio/config.ocio"
 cp "$DEPS/cameras.xml" "$PKG.part/data/cameras.xml"
 cp -R "$ROOT/data/caustics" "$PKG.part/data/"
-# scene converters, when this tree has any (a studio can also point ADAM_IMPORTERS at its own)
+# scene converters, when this tree has any (a studio can also point GEAR_COMP_IMPORTERS at its own)
 if [ -d "$ROOT/data/importers" ]; then cp -R "$ROOT/data/importers" "$PKG.part/data/"; fi
 # the script host's Python package: the modules only (no tests, no __pycache__)
-mkdir -p "$PKG.part/python/adam"
-cp "$ROOT"/python/adam/*.py "$ROOT"/python/adam/*.pyi "$PKG.part/python/adam/"
+mkdir -p "$PKG.part/python/gear_comp"
+cp "$ROOT"/python/gear_comp/*.py "$ROOT"/python/gear_comp/*.pyi "$PKG.part/python/gear_comp/"
 if [ -n "$DATA" ]; then
     cp -R "$DATA/psf_lib" "$PKG.part/data/"
 fi
@@ -91,7 +91,7 @@ for exe in "$PKG.part"/gear-comp "$PKG.part"/gear-comp-ofx-host "$PKG.part"/lib/
     [ -z "$lost" ] || die "$exe: libraries not found from the package: $lost"
 done
 
-cat > "$PKG.part/share/adam.desktop" <<'EOF'
+cat > "$PKG.part/share/gear-comp.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Gear Comp
@@ -100,13 +100,13 @@ Comment=Gear Comp: GPU node compositor
 Exec=@APP@/gear-comp %f
 Terminal=false
 Categories=Graphics;Video;AudioVideo;
-MimeType=application/x-adam-scene;
-StartupWMClass=Adam
+MimeType=application/x-gear-comp-scene;
+StartupWMClass=gear-comp
 EOF
-cat > "$PKG.part/share/adam-mime.xml" <<'EOF'
+cat > "$PKG.part/share/gear-comp-mime.xml" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-adam-scene">
+  <mime-type type="application/x-gear-comp-scene">
     <comment>Gear Comp scene</comment>
     <glob pattern="*.gcomp"/>
     <glob pattern="*.gearcomp"/>
@@ -116,18 +116,15 @@ cat > "$PKG.part/share/adam-mime.xml" <<'EOF'
 EOF
 cat > "$PKG.part/install.sh" <<'EOF'
 #!/usr/bin/env bash
-# Per-user install of this folder: ~/.local/opt/adam, gear-comp in ~/.local/bin,
+# Per-user install of this folder: ~/.local/opt/gear-comp, gear-comp in ~/.local/bin,
 # menu entry and .gcomp file type. Run it again to update; ./install.sh --remove to uninstall.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-APP="${ADAM_PREFIX:-$HOME/.local/opt/adam}"
+APP="${GEAR_COMP_PREFIX:-$HOME/.local/opt/gear-comp}"
 BIN="$HOME/.local/bin"
 SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
-for old in "$BIN/adam-view" "$BIN/adam-render"; do
-    if [ -L "$old" ]; then rm -f "$old"; fi
-done
 if [ "${1:-}" = "--remove" ]; then
-    rm -f "$BIN/gear-comp" "$SHARE/applications/adam.desktop" "$SHARE/mime/packages/adam-mime.xml"
+    rm -f "$BIN/gear-comp" "$SHARE/applications/gear-comp.desktop" "$SHARE/mime/packages/gear-comp-mime.xml"
     rm -rf "$APP"
     command -v update-mime-database >/dev/null && update-mime-database "$SHARE/mime" || true
     echo "Gear Comp removed"; exit 0
@@ -140,11 +137,11 @@ if [ "$HERE" != "$APP" ]; then
 fi
 mkdir -p "$BIN" "$SHARE/applications" "$SHARE/mime/packages"
 ln -sf "$APP/gear-comp" "$BIN/gear-comp"
-sed "s|@APP@|$APP|" "$APP/share/adam.desktop" > "$SHARE/applications/adam.desktop"
-cp "$APP/share/adam-mime.xml" "$SHARE/mime/packages/adam-mime.xml"
+sed "s|@APP@|$APP|" "$APP/share/gear-comp.desktop" > "$SHARE/applications/gear-comp.desktop"
+cp "$APP/share/gear-comp-mime.xml" "$SHARE/mime/packages/gear-comp-mime.xml"
 command -v update-mime-database >/dev/null && update-mime-database "$SHARE/mime" || true
 command -v update-desktop-database >/dev/null && update-desktop-database "$SHARE/applications" || true
-command -v xdg-mime >/dev/null && xdg-mime default adam.desktop application/x-adam-scene || true
+command -v xdg-mime >/dev/null && xdg-mime default gear-comp.desktop application/x-gear-comp-scene || true
 echo "Gear Comp installed in $APP (run: gear-comp)"
 EOF
 chmod +x "$PKG.part/install.sh"

@@ -2,7 +2,7 @@
 //! Toolsets, or the Tab search of the graph). A toolset is the text Ctrl+C puts on the clipboard
 //! (`Graph::copy_nodes`), in a `.gcomptoolset` file:
 //! - the user's in `<config_dir>/toolsets` (saved, renamed and deleted from Gear Comp);
-//! - the studio's in the folders of `ADAM_TOOLSETS` (separated like PATH: `;` on Windows, `:`
+//! - the studio's in the folders of `GEAR_COMP_TOOLSETS` (separated like PATH: `;` on Windows, `:`
 //!   elsewhere), read only;
 //! - the add-ons' (`adam_engine::addons::data_files`), read only.
 
@@ -24,7 +24,7 @@ pub struct Toolset {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Origin {
     User,
-    /// A studio folder (`ADAM_TOOLSETS`).
+    /// A studio folder (`GEAR_COMP_TOOLSETS`).
     Studio,
     /// An add-on, by its name.
     Addon(String),
@@ -61,10 +61,10 @@ pub struct Library {
 const REFRESH: Duration = Duration::from_secs(3);
 
 impl Library {
-    /// The user's folder in the settings folder, the studio's from `ADAM_TOOLSETS`.
+    /// The user's folder in the settings folder, the studio's from `GEAR_COMP_TOOLSETS`.
     pub fn from_env() -> Self {
         let studio =
-            std::env::var_os("ADAM_TOOLSETS").map(|v| std::env::split_paths(&v).filter(|p| !p.as_os_str().is_empty()).collect()).unwrap_or_default();
+            std::env::var_os("GEAR_COMP_TOOLSETS").map(|v| std::env::split_paths(&v).filter(|p| !p.as_os_str().is_empty()).collect()).unwrap_or_default();
         Self::new(adam_core::platform::config_dir().join("toolsets"), studio)
     }
 
@@ -72,10 +72,10 @@ impl Library {
         Library { extensions: &TOOLSET_EXTENSIONS, user_dir, studio_dirs, slot: addons::TOOLSETS, cache: Vec::new(), read_at: None }
     }
 
-    /// The gizmos: the user's in the settings folder, the studio's from `ADAM_GIZMOS`.
+    /// The gizmos: the user's in the settings folder, the studio's from `GEAR_COMP_GIZMOS`.
     pub fn gizmos_from_env() -> Self {
         let studio =
-            std::env::var_os("ADAM_GIZMOS").map(|v| std::env::split_paths(&v).filter(|p| !p.as_os_str().is_empty()).collect()).unwrap_or_default();
+            std::env::var_os("GEAR_COMP_GIZMOS").map(|v| std::env::split_paths(&v).filter(|p| !p.as_os_str().is_empty()).collect()).unwrap_or_default();
         Self::gizmos(adam_core::platform::config_dir().join("gizmos"), studio)
     }
 

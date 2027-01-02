@@ -50,8 +50,8 @@ fn disk_cache_node() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     // (this test binary's own folder: the user's is never touched)
-    std::env::set_var("ADAM_NODE_CACHE", dir.join("nodes"));
-    std::env::set_var("ADAM_NODE_CACHE_GB", "4");
+    std::env::set_var("GEAR_COMP_NODE_CACHE", dir.join("nodes"));
+    std::env::set_var("GEAR_COMP_NODE_CACHE_GB", "4");
     let cache = adam_engine::node_cache::dir().unwrap();
     let Ok((mut e, _, _)) = adam_render::headless_engine(512) else { return };
 

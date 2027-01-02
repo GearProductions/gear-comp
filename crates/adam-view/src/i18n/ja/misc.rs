@@ -535,7 +535,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("In the viewer: Ctrl+click = start (0), Ctrl+Shift+click = end (1), taken on the pass; drag the 0 / 1 markers.", "ビューアで：Ctrl+クリック = 開始（0）、Ctrl+Shift+クリック = 終了（1）、パスから取得。0 / 1 のマーカーをドラッグします。"),
     ("COMPO (PNG)", "COMPO（PNG）"),
     ("EXCHANGE (TIFF 16)", "EXCHANGE（TIFF 16）"),
-    ("Tags: {proj} {cam} (folders of the render path after the studio root, ADAM_STUDIO_ROOT), {vers} (scene version), {extra}", "タグ：{proj} {cam}（レンダリングパスのスタジオルート ADAM_STUDIO_ROOT 以降のフォルダー）、{vers}（シーンのバージョン）、{extra}"),
+    ("Tags: {proj} {cam} (folders of the render path after the studio root, GEAR_COMP_STUDIO_ROOT), {vers} (scene version), {extra}", "タグ：{proj} {cam}（レンダリングパスのスタジオルート GEAR_COMP_STUDIO_ROOT 以降のフォルダー）、{vers}（シーンのバージョン）、{extra}"),
     ("extra folder", "追加フォルダー"),
     ("→ {}", "→ {}"),
     ("export what the viewer shows (its display / view)", "ビューアの表示どおりに書き出す（そのディスプレイ / ビュー）"),

@@ -1,7 +1,7 @@
 //! Builds test scenes for linked nodes: a shot's branch (Read, Grade, Write) duplicated for
 //! sibling shots, the copies linked to the original, one override on a copy.
 //! `cargo run --release -p adam-render --example links_scene <out dir> [scene to extend]`, the
-//! shot's render frame in `ADAM_TEST_SHOT`.
+//! shot's render frame in `GEAR_COMP_TEST_SHOT`.
 use adam_engine::links::ShotPath;
 use adam_engine::{GradeClassicParams, NodeKind};
 
@@ -46,7 +46,7 @@ fn main() -> anyhow::Result<()> {
     let out = std::path::PathBuf::from(std::env::args().nth(1).expect("out dir"));
     let (mut e, _, _) = adam_render::headless_engine(2000)?;
     // small scene: Read → Grade → Write, for two more shots
-    let shot = std::env::var("ADAM_TEST_SHOT").map_err(|_| anyhow::anyhow!("ADAM_TEST_SHOT: the shot's render frame"))?;
+    let shot = std::env::var("GEAR_COMP_TEST_SHOT").map_err(|_| anyhow::anyhow!("GEAR_COMP_TEST_SHOT: the shot's render frame"))?;
     let (src, keep) = e.read_file(std::path::Path::new(&shot))?;
     let rd = e.graph.add("Read_SHA06", NodeKind::read(src, keep), vec![], [0.0, 0.0]);
     let gr = e.graph.add("Grade1", NodeKind::GradeClassic(Box::new(GradeClassicParams { gain: [1.3, 1.2, 1.0, 1.0], ..Default::default() })), vec![Some(rd), None], [0.0, 160.0]);

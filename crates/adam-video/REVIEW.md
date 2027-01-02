@@ -34,7 +34,7 @@ Choose `mov_prores4444` for full chroma resolution, fine coloured edges or a PNG
 
 For network plates or slow PNG decoding, set `"decode_workers": 2` in the manifest. Values from 1 to 4 overlap decoding with the encoder while retaining edit order, including repeated frames and intra requests. Each worker may hold one extra RGBA float frame (about 127 MiB at 3840 × 2160) plus decoder scratch space. Try a short representative cut before increasing this value. Omit the field or set it to zero for inline decoding. The PNG header check uses the same worker limit by default.
 
-On shared storage, try `ADAM_REVIEW_HEADER_WORKERS=12` to overlap more PNG opens during the header check in `--check`, export and `--verify`. This machine setting accepts 0 (inline) through 16. It leaves full frame decoding at the job's `decode_workers` limit. Failures still report the first bad frame in edit order.
+On shared storage, try `GEAR_COMP_REVIEW_HEADER_WORKERS=12` to overlap more PNG opens during the header check in `--check`, export and `--verify`. This machine setting accepts 0 (inline) through 16. It leaves full frame decoding at the job's `decode_workers` limit. Failures still report the first bad frame in edit order.
 
 A failed job exits with code 1 and prints a JSON error. A successful export prints JSON progress every 24 frames followed by a summary with the selected encoder. The encoder and full pixel data are exercised only on export. Fix a rejected frame or mix and run the same job again. Only the completed movie replaces the existing output. Run one job per destination at a time.
 
@@ -120,7 +120,7 @@ Use one integer from 1 through 100 on an `mp4_h264` output. Omit `h264_kbps` on 
 ]
 ~~~
 
-`--check` validates the request without opening an encoder. Export requires Media Foundation for this output, overriding the automatic encoder list and `ADAM_H264_ENCODER`. If it cannot open, the export fails. Omit `h264_mf_quality` to restore the usual encoder selection. The summary records the request and the encoder used. Compare the decoded image with its plate before selecting a setting.
+`--check` validates the request without opening an encoder. Export requires Media Foundation for this output, overriding the automatic encoder list and `GEAR_COMP_H264_ENCODER`. If it cannot open, the export fails. Omit `h264_mf_quality` to restore the usual encoder selection. The summary records the request and the encoder used. Compare the decoded image with its plate before selecting a setting.
 
 ## Make a master and review copies from one read
 

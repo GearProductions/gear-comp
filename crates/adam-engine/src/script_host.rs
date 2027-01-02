@@ -1,7 +1,7 @@
 //! The Python script host: one Python process (Gear Comp's own, `install::python`) that runs the
-//! user's scripts, menu entries, panels and event handlers with the `adam` package
-//! (`python/adam`, shipped as `<install>/python/adam`). Scripts call Gear Comp's agent tools
-//! through a private bridge (`ADAM_RELAY_PORT` / `ADAM_RELAY_TOKEN`), like the in-app Claude
+//! user's scripts, menu entries, panels and event handlers with the `gear_comp` package
+//! (`python/gear_comp`, shipped as `<install>/python/gear_comp`). Scripts call Gear Comp's agent tools
+//! through a private bridge (`GEAR_COMP_RELAY_PORT` / `GEAR_COMP_RELAY_TOKEN`), like the in-app Claude
 //! Code: no setting to tick, nothing reachable from outside.
 //!
 //! Gear Comp talks to the host over its stdin / stdout, one JSON object per line, each with a
@@ -26,7 +26,7 @@ use std::process::{Child, Stdio};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// Events a script can subscribe to with `adam.on`; Gear Comp sends only those subscribed.
+/// Events a script can subscribe to with `gear_comp.on`; Gear Comp sends only those subscribed.
 pub const EVENTS: &[&str] = &[
     "scene_opened",
     "scene_saved",
@@ -41,19 +41,19 @@ pub const EVENTS: &[&str] = &[
 ];
 
 /// Why the host cannot start, with what to do.
-pub const PYTHON_NOT_FOUND: &str = "Gear Comp's Python not found (runtime/python in Gear Comp's folder): reinstall Gear Comp, or set ADAM_PYTHON to a Python 3.9 or newer (python.exe / bin/python3)";
-pub const PACKAGE_NOT_FOUND: &str = "Gear Comp's Python package not found (python/adam in Gear Comp's folder): reinstall Gear Comp";
+pub const PYTHON_NOT_FOUND: &str = "Gear Comp's Python not found (runtime/python in Gear Comp's folder): reinstall Gear Comp, or set GEAR_COMP_PYTHON to a Python 3.9 or newer (python.exe / bin/python3)";
+pub const PACKAGE_NOT_FOUND: &str = "Gear Comp's Python package not found (python/gear_comp in Gear Comp's folder): reinstall Gear Comp";
 
-/// The Python that runs scripts: `ADAM_PYTHON`, else Gear Comp's own.
+/// The Python that runs scripts: `GEAR_COMP_PYTHON`, else Gear Comp's own.
 pub fn python() -> Result<PathBuf, String> {
     crate::install::python().ok_or_else(|| PYTHON_NOT_FOUND.to_string())
 }
 
-/// The folder holding the `adam` package: `<install>/python` (shipped), else the source tree of
+/// The folder holding the `gear_comp` package: `<install>/python` (shipped), else the source tree of
 /// a development build (`python`).
 pub fn package_dir() -> Option<PathBuf> {
-    let has_pkg = |d: &Path| d.join("adam").join("__init__.py").is_file();
-    if let Some(d) = std::env::var_os("ADAM_PYTHON_PACKAGE").map(PathBuf::from).filter(|d| has_pkg(d)) {
+    let has_pkg = |d: &Path| d.join("gear_comp").join("__init__.py").is_file();
+    if let Some(d) = std::env::var_os("GEAR_COMP_PYTHON_PACKAGE").map(PathBuf::from).filter(|d| has_pkg(d)) {
         return Some(d);
     }
     if let Some(d) = crate::install::find("python").filter(|d| has_pkg(d)) {
@@ -68,11 +68,11 @@ pub fn package_dir() -> Option<PathBuf> {
 }
 
 /// Script folders, in order: the user's (`<config>/scripts`), then each folder of
-/// `ADAM_SCRIPTS` (a list like PATH: the studio's, the show's…), then the script folders of
+/// `GEAR_COMP_SCRIPTS` (a list like PATH: the studio's, the show's…), then the script folders of
 /// the add-ons in use (`crate::addons`).
 pub fn script_dirs() -> Vec<PathBuf> {
     let mut v = vec![user_scripts_dir()];
-    if let Some(list) = std::env::var_os("ADAM_SCRIPTS") {
+    if let Some(list) = std::env::var_os("GEAR_COMP_SCRIPTS") {
         v.extend(std::env::split_paths(&list).filter(|p| !p.as_os_str().is_empty()));
     }
     for d in crate::addons::script_dirs() {
@@ -93,7 +93,7 @@ pub fn startup_scripts() -> Vec<PathBuf> {
     script_dirs().into_iter().map(|d| d.join("startup.py")).filter(|p| p.is_file()).collect()
 }
 
-/// The `farm.py` of each `ADAM_SCRIPTS` folder and of each add-on's script folder (studio-wide
+/// The `farm.py` of each `GEAR_COMP_SCRIPTS` folder and of each add-on's script folder (studio-wide
 /// render hooks; the user's own folder is not read on a render node).
 pub fn farm_scripts() -> Vec<PathBuf> {
     script_dirs().into_iter().skip(1).map(|d| d.join("farm.py")).filter(|p| p.is_file()).collect()
@@ -537,15 +537,15 @@ pub struct Host {
 }
 
 impl Host {
-    /// Starts the host: `python -I -c "…import adam.host; adam.host.main()"`, the package found in
+    /// Starts the host: `python -I -c "…import gear_comp.host; gear_comp.host.main()"`, the package found in
     /// `package`, the private bridge in the environment.
     pub fn start(python: &Path, package: &Path, port: u16, token: &str) -> Result<Host, String> {
         let mut cmd = crate::install::python_command(python);
-        cmd.args(["-I", "-u", "-c", "import os, sys; sys.path.insert(0, os.environ['ADAM_PACKAGE_DIR']); import adam.host; adam.host.main()"])
-            .env("ADAM_PACKAGE_DIR", package)
-            .env("ADAM_RELAY_PORT", port.to_string())
-            .env("ADAM_RELAY_TOKEN", token)
-            .env("ADAM_SCRIPT_HOST", "1")
+        cmd.args(["-I", "-u", "-c", "import os, sys; sys.path.insert(0, os.environ['GEAR_COMP_PACKAGE_DIR']); import gear_comp.host; gear_comp.host.main()"])
+            .env("GEAR_COMP_PACKAGE_DIR", package)
+            .env("GEAR_COMP_RELAY_PORT", port.to_string())
+            .env("GEAR_COMP_RELAY_TOKEN", token)
+            .env("GEAR_COMP_SCRIPT_HOST", "1")
             .env("PYTHONIOENCODING", "utf-8")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -881,11 +881,11 @@ mod tests {
     /// The package is found in the source tree of a development build.
     #[test]
     fn paquet_trouve() {
-        let d = package_dir().expect("python/adam in the source tree");
-        assert!(d.join("adam").join("host.py").is_file());
+        let d = package_dir().expect("python/gear_comp in the source tree");
+        assert!(d.join("gear_comp").join("host.py").is_file());
     }
 
-    /// End to end with a real Python (the machine's, through ADAM_PYTHON; skipped without
+    /// End to end with a real Python (the machine's, through GEAR_COMP_PYTHON; skipped without
     /// one): a script calls a tool through the private bridge, prints, returns a value; an error
     /// comes back with its line; a time limit stops the host.
     #[test]
@@ -905,19 +905,19 @@ mod tests {
                 _ => Err(format!("unknown tool: {name}")),
             }
         };
-        let id = s.host.run_code("import adam\nov = adam.tools.scene_overview()\nprint('frame', ov['frame'])\nov['nodes'][0]['name']", 1);
+        let id = s.host.run_code("import gear_comp\nov = gear_comp.tools.scene_overview()\nprint('frame', ov['frame'])\nov['nodes'][0]['name']", 1);
         let r = s.wait(id, Duration::from_secs(60), &mut serve);
         assert!(r.ok, "{r:?}");
         assert_eq!(r.stdout, "frame 7\n");
         assert_eq!(r.value, json!("Read1"));
         // the namespace is kept from one run to the next; an error points at its line
-        let id = s.host.run_code("x = ov['frame'] * 2\n\nadam.tools.node_details(id=x)", 10);
+        let id = s.host.run_code("x = ov['frame'] * 2\n\ngear_comp.tools.node_details(id=x)", 10);
         let r = s.wait(id, Duration::from_secs(60), &mut serve);
         assert!(!r.ok);
         assert_eq!(r.line, Some(12), "{r:?}");
         assert!(r.error.as_deref().unwrap_or_default().contains("unknown tool: node_details"), "{r:?}");
         assert!(!r.traceback.as_deref().unwrap_or_default().contains("_bridge.py"), "{r:?}");
-        let id = s.host.run_code("run = adam.call('run_python', code='1')", 1);
+        let id = s.host.run_code("run = gear_comp.call('run_python', code='1')", 1);
         let r = s.wait(id, Duration::from_secs(60), &mut serve);
         assert!(r.error.as_deref().unwrap_or_default().contains("cannot be called from a Python script"), "{r:?}");
         let id = s.host.run_code("import time\nwhile True: time.sleep(0.01)", 1);

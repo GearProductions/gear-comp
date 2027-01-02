@@ -92,8 +92,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     // format libraries
     ("Format libraries outside add-ons", "Bibliothèques de formats hors modules"),
     (
-        "None. A library put in the plugins folder beside the program, or named in ADAM_PLUGINS, shows here.",
-        "Aucune. Une bibliothèque placée dans le dossier plugins à côté du programme, ou désignée par ADAM_PLUGINS, apparaît ici.",
+        "None. A library put in the plugins folder beside the program, or named in GEAR_COMP_PLUGINS, shows here.",
+        "Aucune. Une bibliothèque placée dans le dossier plugins à côté du programme, ou désignée par GEAR_COMP_PLUGINS, apparaît ici.",
     ),
     ("Reads", "Lit"),
     ("Libraries that could not be used", "Bibliothèques inutilisables"),

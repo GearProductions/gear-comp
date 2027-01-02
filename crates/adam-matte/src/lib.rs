@@ -655,7 +655,7 @@ impl Tracker {
         }
         let prep = tc.elapsed();
         let r = m.net.attend(f, &memories, mm_pos, ptr, ptr_pos);
-        if std::env::var_os("ADAM_MATTE_DEBUG").is_some() {
+        if std::env::var_os("GEAR_COMP_MATTE_DEBUG").is_some() {
             eprintln!("matte memory: gather {prep:?} attention {:?}", tc.elapsed() - prep);
         }
         r
@@ -719,7 +719,7 @@ impl Tracker {
         let low = masks[k * n..(k + 1) * n].to_vec();
         let tpos = m.mm_pos.is_none().then_some(m.tpos.as_slice());
         let (mm, pos) = m.net.remember(f, &low, !points.is_empty(), obj, tpos)?;
-        if std::env::var_os("ADAM_MATTE_DEBUG").is_some() {
+        if std::env::var_os("GEAR_COMP_MATTE_DEBUG").is_some() {
             eprintln!("matte step {i}: memory {t1:?} decode {:?} remember {:?}", t2 - t1, t0.elapsed() - t2);
         }
         if pos.is_some() {

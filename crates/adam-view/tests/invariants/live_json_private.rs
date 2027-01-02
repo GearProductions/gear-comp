@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Set in the child process a test runs itself in.
-const CHILD: &str = "ADAM_INVARIANTS_LIVE_JSON_CHILD";
+const CHILD: &str = "GEAR_COMP_INVARIANTS_LIVE_JSON_CHILD";
 
 /// Whether this run is the child process of a test, in the environment the test gave it.
 fn is_child() -> bool {
@@ -52,8 +52,8 @@ fn run_child(test: &str, tmp: &Path, home: Option<&Path>) -> (bool, String) {
         .env(CHILD, "1")
         .env("TMPDIR", tmp)
         .env_remove("XDG_DATA_HOME")
-        .env_remove("ADAM_RELAY_PORT")
-        .env_remove("ADAM_RELAY_TOKEN");
+        .env_remove("GEAR_COMP_RELAY_PORT")
+        .env_remove("GEAR_COMP_RELAY_TOKEN");
     match home {
         Some(h) => c.env("HOME", h),
         None => c.env_remove("HOME"),
@@ -83,12 +83,12 @@ fn others_rights(path: &Path) -> u32 {
     std::fs::metadata(path).unwrap().permissions().mode() & 0o077
 }
 
-/// Where the real `adam` Python package sends its calls, asked in a Python process of this same
+/// Where the real `gear_comp` Python package sends its calls, asked in a Python process of this same
 /// environment: whether it ran, and what it printed (`<port> <token>`, or why it is not connected).
 #[cfg(unix)]
 fn python_connection() -> (bool, String) {
     let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../python");
-    let script = "import sys\nsys.path.insert(0, sys.argv[1])\nfrom adam import _bridge\ntry:\n    c = _bridge.connection()\n    print(c['port'], c['token'])\nexcept _bridge.NotConnected as e:\n    print('not connected:', e)\n";
+    let script = "import sys\nsys.path.insert(0, sys.argv[1])\nfrom gear_comp import _bridge\ntry:\n    c = _bridge.connection()\n    print(c['port'], c['token'])\nexcept _bridge.NotConnected as e:\n    print('not connected:', e)\n";
     let out = Command::new("python3").arg("-c").arg(script).arg(&package).output().unwrap();
     (out.status.success(), format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
 }

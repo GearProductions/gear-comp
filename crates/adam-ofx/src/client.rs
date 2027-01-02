@@ -31,16 +31,16 @@ pub struct Config {
 }
 
 impl Default for Config {
-    /// The host beside the running program (`ADAM_OFX_HOST` overrides it); 60 s to start, the
-    /// frame's limit from `ADAM_OFX_TIMEOUT` (seconds, default 120).
+    /// The host beside the running program (`GEAR_COMP_OFX_HOST` overrides it); 60 s to start, the
+    /// frame's limit from `GEAR_COMP_OFX_TIMEOUT` (seconds, default 120).
     fn default() -> Config {
-        let host_exe = std::env::var_os("ADAM_OFX_HOST").map(PathBuf::from).unwrap_or_else(|| {
+        let host_exe = std::env::var_os("GEAR_COMP_OFX_HOST").map(PathBuf::from).unwrap_or_else(|| {
             std::env::current_exe()
                 .ok()
                 .and_then(|e| e.parent().map(|d| d.join(crate::scan::HOST_EXE)))
                 .unwrap_or_else(|| PathBuf::from(crate::scan::HOST_EXE))
         });
-        let secs = std::env::var("ADAM_OFX_TIMEOUT").ok().and_then(|v| v.parse::<f64>().ok()).filter(|s| *s > 0.0).unwrap_or(120.0);
+        let secs = std::env::var("GEAR_COMP_OFX_TIMEOUT").ok().and_then(|v| v.parse::<f64>().ok()).filter(|s| *s > 0.0).unwrap_or(120.0);
         Config { host_exe, start_timeout: Duration::from_secs(60), render_timeout: Duration::from_secs_f64(secs) }
     }
 }

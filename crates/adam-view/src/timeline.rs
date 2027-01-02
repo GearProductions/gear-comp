@@ -193,9 +193,9 @@ impl Timeline {
     }
 
     /// The reached rate shown during playback: averaged over ~0.5 s, refreshed 4 times a second
-    /// (ADAM_TEST_FPS=x forces it, captures of the late colours).
+    /// (GEAR_COMP_TEST_FPS=x forces it, captures of the late colours).
     fn shown_fps(&mut self) -> f32 {
-        if let Some(v) = std::env::var("ADAM_TEST_FPS").ok().and_then(|v| v.parse::<f32>().ok()).or(self.rate_override) {
+        if let Some(v) = std::env::var("GEAR_COMP_TEST_FPS").ok().and_then(|v| v.parse::<f32>().ok()).or(self.rate_override) {
             return v;
         }
         let now = Instant::now();

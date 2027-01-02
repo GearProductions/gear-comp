@@ -73,8 +73,8 @@ fn main() {
         revision()
     });
     let (commit, modified) = named.map_or_else(|| ("unknown".into(), "unknown".into()), |(c, m)| (c, m.to_string()));
-    println!("cargo:rustc-env=ADAM_RENDER_COMMIT={commit}");
-    println!("cargo:rustc-env=ADAM_RENDER_MODIFIED={modified}");
+    println!("cargo:rustc-env=GEAR_COMP_RENDER_COMMIT={commit}");
+    println!("cargo:rustc-env=GEAR_COMP_RENDER_MODIFIED={modified}");
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let icon = "../adam-view/assets/icon.ico";

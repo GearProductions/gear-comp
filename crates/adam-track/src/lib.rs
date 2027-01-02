@@ -449,7 +449,7 @@ impl PointGuide for Guide {
         let t1 = t0.elapsed();
         let pts = self.points.as_mut().ok_or("the guide was not started")?;
         let seen = m.step(pts, &frame).map_err(|e| e.to_string())?;
-        if std::env::var_os("ADAM_TRACK_DEBUG").is_some() {
+        if std::env::var_os("GEAR_COMP_TRACK_DEBUG").is_some() {
             eprintln!("guide: frame read {t1:?}, model {:?}", t0.elapsed() - t1);
         }
         Ok(seen.into_iter().map(|s| ([s.pos[0] * w, s.pos[1] * h], s.visible)).collect())
@@ -558,12 +558,12 @@ mod tests {
         assert!(matches!(&p.conv, Conv::F16(v) if v.len() == 12 * p.n * 3 * 768));
     }
 
-    /// The exported model on a synthetic shot (set ADAM_TRACK_MODEL to a model folder; skipped
+    /// The exported model on a synthetic shot (set GEAR_COMP_TRACK_MODEL to a model folder; skipped
     /// otherwise): a textured plane sliding 3 px a frame to the right on the 256 picture.
     #[test]
     fn suit_un_plan_qui_glisse() {
-        let Some(dir) = std::env::var_os("ADAM_TRACK_MODEL") else {
-            eprintln!("ADAM_TRACK_MODEL not set: skipped");
+        let Some(dir) = std::env::var_os("GEAR_COMP_TRACK_MODEL") else {
+            eprintln!("GEAR_COMP_TRACK_MODEL not set: skipped");
             return;
         };
         let mut m = Model::load(Path::new(&dir)).unwrap();

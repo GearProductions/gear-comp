@@ -237,7 +237,7 @@ impl RamCache {
 fn ram() -> &'static Mutex<RamCache> {
     static RAM: OnceLock<Mutex<RamCache>> = OnceLock::new();
     RAM.get_or_init(|| {
-        let gb: u64 = std::env::var("ADAM_RAM_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(48);
+        let gb: u64 = std::env::var("GEAR_COMP_RAM_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(48);
         Mutex::new(RamCache { map: HashMap::new(), bytes: 0, budget: gb << 30, tick: 0, ready: HashMap::new(), keep: HashSet::new(), keep_range: None, keep_video: HashMap::new() })
     })
 }
@@ -531,13 +531,13 @@ pub fn read_gated(path: &Path) -> std::io::Result<Vec<u8>> {
     r
 }
 
-/// Playback diagnostics: `ADAM_VIDEO_DIAG=<file>` appends one line per decoded video or image
+/// Playback diagnostics: `GEAR_COMP_VIDEO_DIAG=<file>` appends one line per decoded video or image
 /// frame (decoding, conversion, waits). Nothing is formatted when the variable is not set.
 pub fn diag(line: impl FnOnce() -> String) {
     use std::io::Write;
     static FILE: OnceLock<Option<Mutex<std::fs::File>>> = OnceLock::new();
     let f = FILE.get_or_init(|| {
-        let p = std::env::var_os("ADAM_VIDEO_DIAG")?;
+        let p = std::env::var_os("GEAR_COMP_VIDEO_DIAG")?;
         std::fs::OpenOptions::new().create(true).append(true).open(p).ok().map(Mutex::new)
     });
     if let Some(f) = f {
@@ -571,8 +571,8 @@ pub fn is_ready(path: &str, level: u32, names: &[String]) -> bool {
 // ------------------------------------------------------------ local copy --
 //
 // X: is limited by the network (~100 MB/s): each sequence frame is copied as is
-// to the local disk, then always reread from there (decoding, headers). Folder `ADAM_SEQ_CACHE`
-// (default `seq` in the platform's cache folder), budget `ADAM_SEQ_CACHE_GB` (default 80, less
+// to the local disk, then always reread from there (decoding, headers). Folder `GEAR_COMP_SEQ_CACHE`
+// (default `seq` in the platform's cache folder), budget `GEAR_COMP_SEQ_CACHE_GB` (default 80, less
 // when the drive would keep under `CACHE_KEEP_FREE`): beyond it, the copies used longest ago are
 // removed, and a copy nobody used for `CACHE_UNUSED_DAYS` is removed at startup.
 
@@ -613,7 +613,7 @@ struct Mirror {
 static MIRROR: OnceLock<(Mutex<Mirror>, std::sync::Condvar)> = OnceLock::new();
 
 fn mirror_gb() -> u64 {
-    std::env::var("ADAM_SEQ_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(80)
+    std::env::var("GEAR_COMP_SEQ_CACHE_GB").ok().and_then(|v| v.parse().ok()).unwrap_or(80)
 }
 
 /// Can the read-ahead workers make local copies? Consult the live setting,
@@ -627,7 +627,7 @@ pub fn mirror_enabled() -> bool {
 
 fn mirror() -> &'static (Mutex<Mirror>, std::sync::Condvar) {
     MIRROR.get_or_init(|| {
-        let dir = std::env::var_os("ADAM_SEQ_CACHE").map(PathBuf::from).unwrap_or_else(|| adam_core::platform::cache_root().join("seq"));
+        let dir = std::env::var_os("GEAR_COMP_SEQ_CACHE").map(PathBuf::from).unwrap_or_else(|| adam_core::platform::cache_root().join("seq"));
         let gb = mirror_gb();
         // interrupted copies from a previous session
         for f in copy_folders(&dir).flat_map(|d| files_of(&d)).filter(|f| is_part(&f.path())) {
@@ -1188,13 +1188,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Throughput of the image prefetch on a real sequence: `ADAM_PNG_BENCH=<pattern ####>`
+    /// Throughput of the image prefetch on a real sequence: `GEAR_COMP_PNG_BENCH=<pattern ####>`
     /// (frames 1..24, 16 decoded at once like the prefetch worker); prints frames per second.
     #[test]
     fn png_prefetch_throughput() {
-        let Some(pat) = std::env::var("ADAM_PNG_BENCH").ok() else { return };
-        let n = std::env::var("ADAM_PNG_BENCH_N").ok().and_then(|v| v.parse().ok()).unwrap_or(24);
-        let threads = std::env::var("ADAM_PNG_BENCH_T").ok().and_then(|v| v.parse().ok()).unwrap_or(16);
+        let Some(pat) = std::env::var("GEAR_COMP_PNG_BENCH").ok() else { return };
+        let n = std::env::var("GEAR_COMP_PNG_BENCH_N").ok().and_then(|v| v.parse().ok()).unwrap_or(24);
+        let threads = std::env::var("GEAR_COMP_PNG_BENCH_T").ok().and_then(|v| v.parse().ok()).unwrap_or(16);
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
         let paths: Vec<PathBuf> = (1..=n).map(|f| PathBuf::from(frame_path(&pat, f))).collect();
         let t0 = std::time::Instant::now();

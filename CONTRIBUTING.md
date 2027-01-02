@@ -38,7 +38,7 @@ crates/adam-collab     Corpo: real-time multi-user scenes
 crates/adam-ofx        OpenFX plug-ins: the scan, and gear-comp-ofx-host, the processes they are described and rendered in
 crates/gear-comp       the program (window and command line)
 crates/adam-view       the window (egui / eframe on wgpu)
-python/adam            the Python package: Gear Comp's tools for scripts, the script host
+python/gear_comp            the Python package: Gear Comp's tools for scripts, the script host
 examples/              scenes to open after a build; they read no file, and a test renders them
 data/                  shipped data kept here: the Caustics node's scripts (BUILDING.md lists the rest)
 vendor/                patched egui-wgpu; crates shared with other Gear applications (format plugin interface, add-ons)

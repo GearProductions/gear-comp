@@ -155,8 +155,8 @@ pub(crate) mod local {
     /// the processor.
     fn session(dir: &Path, f: &str, gpu_ok: bool) -> Result<Session> {
         let cpu = || -> Result<Session> { Ok(Session::builder()?.with_optimization_level(GraphOptimizationLevel::Level3)?.commit_from_file(dir.join(f))?) };
-        // ADAM_AICRYPTO_CPU: on the processor whatever the card has (tests, timings)
-        if !gpu_ok || std::env::var_os("ADAM_AICRYPTO_CPU").is_some() {
+        // GEAR_COMP_AICRYPTO_CPU: on the processor whatever the card has (tests, timings)
+        if !gpu_ok || std::env::var_os("GEAR_COMP_AICRYPTO_CPU").is_some() {
             return cpu();
         }
         let gpu = || -> Result<Session> {

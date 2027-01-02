@@ -163,7 +163,7 @@ pub fn begin(graph: &mut adam_engine::Graph, id: Option<usize>) -> bool {
         if !s.probing {
             return false;
         }
-        if std::env::var_os("ADAM_PROBE_LOG").is_some() {
+        if std::env::var_os("GEAR_COMP_PROBE_LOG").is_some() {
             note!("panel located (node {id})");
         }
         // marking: each float of the node gets a marker value

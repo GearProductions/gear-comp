@@ -54,7 +54,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("linear ACEScg, float", "ACEScg lineal, float"),
     ("linear ACEScg (from {}), float", "ACEScg lineal (desde {}), float"),
     ("{}: no format plugin reads this file", "{}: ningún plugin de formato lee este archivo"),
-    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in ADAM_PLUGINS", "{}: {} se lee con un complemento de formato y no hay ninguno instalado para él. Colocar la biblioteca plugin del complemento en una carpeta “plugins” junto al programa o indicarla en ADAM_PLUGINS"),
+    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in GEAR_COMP_PLUGINS", "{}: {} se lee con un complemento de formato y no hay ninguno instalado para él. Colocar la biblioteca plugin del complemento en una carpeta “plugins” junto al programa o indicarla en GEAR_COMP_PLUGINS"),
     ("{}: {} is read by a format add-on, and no loaded plugin reads it. Found but skipped: {}", "{}: {} se lee con un complemento de formato y ningún plugin cargado lo lee. Encontrados pero omitidos: {}"),
     ("{}: {} gives it in the colour space “{}”, which Gear Comp does not convert", "{}: {} lo entrega en el espacio de color “{}”, que Gear Comp no convierte"),
     ("{}: {} opened it with no frames or no size", "{}: {} lo abrió sin fotogramas o sin tamaño"),

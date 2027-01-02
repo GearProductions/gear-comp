@@ -537,7 +537,7 @@ impl Engine {
                 };
             }
         }
-        if std::env::var_os("ADAM_PROF").is_some() && t_mesh.elapsed().as_millis() > 5 {
+        if std::env::var_os("GEAR_COMP_PROF").is_some() && t_mesh.elapsed().as_millis() > 5 {
             eprintln!("texture: mesh in {:.2} s", t_mesh.elapsed().as_secs_f64());
         }
         match state {
@@ -706,7 +706,7 @@ impl Engine {
                     wv
                 })
                 .collect();
-            if std::env::var_os("ADAM_PROF").is_some() {
+            if std::env::var_os("GEAR_COMP_PROF").is_some() {
                 eprintln!("texture: UVs of {} tiles in {:.2} s", todo.len(), t_uv.elapsed().as_secs_f64());
             }
             let mut all: Vec<f32> = dens.into_inner().unwrap_or_default().into_iter().flatten().collect();

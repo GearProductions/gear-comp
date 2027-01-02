@@ -5,7 +5,7 @@
 //!
 //! The model is read where Gear Comp looks for it (`models/matte/small` in a data folder), in
 //! place and never written to: this run's data folder, else the one named by
-//! ADAM_TEST_MATTE_DATA (a test whose own data folder is empty), else the account's usual one.
+//! GEAR_COMP_TEST_MATTE_DATA (a test whose own data folder is empty), else the account's usual one.
 //! Skipped without the helper or model files, or while Gear Comp's window uses the card.
 #[path = "../examples/matte_helper/mod.rs"]
 mod matte_helper;
@@ -20,8 +20,8 @@ use std::sync::OnceLock;
 static DATA: OnceLock<PathBuf> = OnceLock::new();
 
 fn data_with_the_model() -> Option<PathBuf> {
-    let usual = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local").join("Adam"));
-    [Some(adam_core::platform::data_dir()), std::env::var_os("ADAM_TEST_MATTE_DATA").map(PathBuf::from), usual]
+    let usual = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local").join("GearComp"));
+    [Some(adam_core::platform::data_dir()), std::env::var_os("GEAR_COMP_TEST_MATTE_DATA").map(PathBuf::from), usual]
         .into_iter()
         .flatten()
         .find(|d| adam_matte::find_model("small", d).is_some())
@@ -50,7 +50,7 @@ fn the_model_follows_a_clicked_object() {
         return;
     }
     let Some(data) = data_with_the_model() else {
-        eprintln!("skipped: no Matte model here (ADAM_TEST_MATTE_DATA names a data folder holding models/matte/small)");
+        eprintln!("skipped: no Matte model here (GEAR_COMP_TEST_MATTE_DATA names a data folder holding models/matte/small)");
         return;
     };
     if window_open() {

@@ -1,4 +1,4 @@
-//! Session log: one text file per day, `<data_dir>/logs/adam-YYYY-MM-DD.log`, that keeps what
+//! Session log: one text file per day, `<data_dir>/logs/gear-comp-YYYY-MM-DD.log`, that keeps what
 //! happened in Gear Comp (startup, status-bar messages, file errors, renders, crash reports) for
 //! support after the fact. The last `KEEP_DAYS` days are kept; older files are removed when the
 //! log opens.
@@ -53,7 +53,7 @@ pub fn active() -> bool {
 }
 
 fn file_for(dir: &Path, day: &str) -> PathBuf {
-    dir.join(format!("adam-{day}.log"))
+    dir.join(format!("gear-comp-{day}.log"))
 }
 
 fn open_day(s: &mut Sink, day: &str) {
@@ -116,7 +116,7 @@ pub fn format_line(t: &LocalTime, category: &str, msg: &str) -> String {
     out
 }
 
-/// Removes the `adam-YYYY-MM-DD.log` files of `dir` older than `keep_days` days before `today`
+/// Removes the `gear-comp-YYYY-MM-DD.log` files of `dir` older than `keep_days` days before `today`
 /// (today counts as one). Other files are left alone. Returns the removed files.
 pub fn prune(dir: &Path, today: &LocalTime, keep_days: i64) -> Vec<PathBuf> {
     let today = days_from_civil(today.year, today.month, today.day);
@@ -131,9 +131,9 @@ pub fn prune(dir: &Path, today: &LocalTime, keep_days: i64) -> Vec<PathBuf> {
     removed
 }
 
-/// Day of a log file name (`adam-2026-10-22.log`).
+/// Day of a log file name (`gear-comp-2026-10-22.log`).
 fn log_file_day(name: &str) -> Option<(i32, u32, u32)> {
-    let d = name.strip_prefix("adam-")?.strip_suffix(".log")?;
+    let d = name.strip_prefix("gear-comp-")?.strip_suffix(".log")?;
     let mut it = d.split('-');
     let (y, m, dd) = (it.next()?.parse().ok()?, it.next()?.parse().ok()?, it.next()?.parse().ok()?);
     (it.next().is_none() && (1..=12).contains(&m) && (1..=31).contains(&dd)).then_some((y, m, dd))
@@ -342,15 +342,22 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // today 2026-03-05: kept back to 2026-02-20 (14 days, today included)
-        let names = ["adam-2026-03-05.log", "adam-2026-02-20.log", "adam-2026-02-19.log", "adam-2025-12-31.log", "notes.txt", "adam-2026-13-01.log"];
+        let names = [
+            "gear-comp-2026-03-05.log",
+            "gear-comp-2026-02-20.log",
+            "gear-comp-2026-02-19.log",
+            "gear-comp-2025-12-31.log",
+            "notes.txt",
+            "gear-comp-2026-13-01.log",
+        ];
         for n in names {
             std::fs::write(dir.join(n), "x").unwrap();
         }
         let mut removed: Vec<String> =
             prune(&dir, &at(2026, 3, 5), 14).iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect();
         removed.sort();
-        assert_eq!(removed, ["adam-2025-12-31.log", "adam-2026-02-19.log"]);
-        for kept in ["adam-2026-03-05.log", "adam-2026-02-20.log", "notes.txt", "adam-2026-13-01.log"] {
+        assert_eq!(removed, ["gear-comp-2025-12-31.log", "gear-comp-2026-02-19.log"]);
+        for kept in ["gear-comp-2026-03-05.log", "gear-comp-2026-02-20.log", "notes.txt", "gear-comp-2026-13-01.log"] {
             assert!(dir.join(kept).exists(), "{kept}");
         }
         let _ = std::fs::remove_dir_all(&dir);

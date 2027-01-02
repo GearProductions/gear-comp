@@ -11,11 +11,11 @@
 #endif
 
 [Setup]
-AppId={{6B0C2B53-3F7E-4E0B-9C1D-ADA4C0A0E001}
+AppId={{F7F23573-4C7F-443C-BB36-DF9241D082D8}
 AppName=Gear Comp
 AppVersion={#AppVersion}
 AppPublisher=Gear Productions
-DefaultDirName={localappdata}\Adam
+DefaultDirName={localappdata}\Programs\GearComp
 DefaultGroupName=Gear Comp
 DisableProgramGroupPage=yes
 DisableDirPage=yes
@@ -61,19 +61,6 @@ Name: "desktop"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:A
 Name: "assoc"; Description: "{cm:AssocTask}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [InstallDelete]
-Type: files; Name: "{app}\DirectML.dll"
-Type: files; Name: "{app}\adam-view.exe"
-Type: files; Name: "{app}\adam-render.exe"
-Type: files; Name: "{app}\adam-ofx-host.exe"
-Type: files; Name: "{app}\adam_view.pdb"
-; shortcuts of the versions named Adam (replaced by Gear Comp's)
-Type: filesandordirs; Name: "{userprograms}\Adam"
-Type: files; Name: "{userdesktop}\Adam.lnk"
-; and those of the versions named Gear Comper
-Type: filesandordirs; Name: "{userprograms}\Gear Comper"
-Type: files; Name: "{userdesktop}\Gear Comper.lnk"
-; the uninstall shortcut of the builds that named it in French whatever the language
-Type: files; Name: "{group}\Désinstaller Gear Comp.lnk"
 ; earlier versions of the shipped files: replaced whole. In data, only what this installer puts there:
 ; a flare library or scene converters someone added stay
 Type: filesandordirs; Name: "{app}\runtime"
@@ -102,8 +89,8 @@ Source: "..\THIRD-PARTY-NOTICES.html"; DestDir: "{app}"; Flags: ignoreversion
 ; Gear Comp's licence, and those of the libraries shipped separately (gear_raw.dll: LGPL-2.1)
 Source: "{#Src}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; the scripts' Python package (script host, run_python, render hooks): the modules only
-Source: "..\python\adam\*.py"; DestDir: "{app}\python\adam"; Flags: ignoreversion
-Source: "..\python\adam\*.pyi"; DestDir: "{app}\python\adam"; Flags: ignoreversion
+Source: "..\python\gear_comp\*.py"; DestDir: "{app}\python\gear_comp"; Flags: ignoreversion
+Source: "..\python\gear_comp\*.pyi"; DestDir: "{app}\python\gear_comp"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Gear Comp"; Filename: "{app}\gear-comp.exe"; WorkingDir: "{app}"
@@ -111,12 +98,12 @@ Name: "{group}\{cm:UninstallProgram,Gear Comp}"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\Gear Comp"; Filename: "{app}\gear-comp.exe"; WorkingDir: "{app}"; Tasks: desktop
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\.gcomp"; ValueType: string; ValueName: ""; ValueData: "Adam.Scene"; Flags: uninsdeletevalue; Tasks: assoc
-Root: HKCU; Subkey: "Software\Classes\.gearcomp"; ValueType: string; ValueName: ""; ValueData: "Adam.Scene"; Flags: uninsdeletevalue; Tasks: assoc
-Root: HKCU; Subkey: "Software\Classes\.adam"; ValueType: string; ValueName: ""; ValueData: "Adam.Scene"; Flags: uninsdeletevalue; Tasks: assoc
-Root: HKCU; Subkey: "Software\Classes\Adam.Scene"; ValueType: string; ValueName: ""; ValueData: "{cm:SceneType}"; Flags: uninsdeletekey; Tasks: assoc
-Root: HKCU; Subkey: "Software\Classes\Adam.Scene\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\gear-comp.exe,0"; Tasks: assoc
-Root: HKCU; Subkey: "Software\Classes\Adam.Scene\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\gear-comp.exe"" ""%1"""; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\.gcomp"; ValueType: string; ValueName: ""; ValueData: "GearComp.Scene"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\.gearcomp"; ValueType: string; ValueName: ""; ValueData: "GearComp.Scene"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\.adam"; ValueType: string; ValueName: ""; ValueData: "GearComp.Scene"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\GearComp.Scene"; ValueType: string; ValueName: ""; ValueData: "{cm:SceneType}"; Flags: uninsdeletekey; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\GearComp.Scene\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\gear-comp.exe,0"; Tasks: assoc
+Root: HKCU; Subkey: "Software\Classes\GearComp.Scene\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\gear-comp.exe"" ""%1"""; Tasks: assoc
 
 [Run]
 Filename: "{app}\gear-comp.exe"; Description: "{cm:LaunchProgram,Gear Comp}"; Flags: nowait postinstall skipifsilent

@@ -130,8 +130,8 @@ fn title_row(ui: &mut egui::Ui, text: &str, open: Option<bool>) -> egui::Respons
     let inner = nested();
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, if inner { 24.0 } else { TITLE_H }), sense);
     let p = ui.painter();
-    // ADAM_TEST_TITLE_HOVER=<title>: that title drawn as hovered (captures)
-    let test_hover = std::env::var("ADAM_TEST_TITLE_HOVER").is_ok_and(|v| v == text);
+    // GEAR_COMP_TEST_TITLE_HOVER=<title>: that title drawn as hovered (captures)
+    let test_hover = std::env::var("GEAR_COMP_TEST_TITLE_HOVER").is_ok_and(|v| v == text);
     if open.is_some() && (resp.hovered() || test_hover) {
         p.rect_filled(egui::Rect::from_x_y_ranges(l..=r, rect.y_range()), 0.0, pal.hover);
     }
@@ -190,8 +190,8 @@ pub fn section_with(
     end_band(ui);
     let id = egui::Id::new(("panel_section", key));
     let mut open = ui.data_mut(|d| *d.get_persisted_mut_or(id, open_at_first));
-    // ADAM_TEST_FOLD=<title>: that section folded (captures)
-    open &= !std::env::var("ADAM_TEST_FOLD").is_ok_and(|v| v == en);
+    // GEAR_COMP_TEST_FOLD=<title>: that section folded (captures)
+    open &= !std::env::var("GEAR_COMP_TEST_FOLD").is_ok_and(|v| v == en);
     *band += 1;
     if !nested() {
         rule(ui);

@@ -6,7 +6,7 @@
 //! is read back and compared with the same tile computed by an engine with a large pool; a tile
 //! of the view that no level shows is a hole (drawn black by the editor: a square).
 //! `photo_pool_repro pool_MB [curves [view_w view_h [png_prefix [width height]]]]`
-//! (lavapipe: VK_DRIVER_FILES and WGPU_BACKEND=vulkan). ADAM_REPRO_DX12SIM=1 with ADAM_REPRO_OLD:
+//! (lavapipe: VK_DRIVER_FILES and WGPU_BACKEND=vulkan). GEAR_COMP_REPRO_DX12SIM=1 with GEAR_COMP_REPRO_OLD:
 //! the tiles a DX12 view past 512 MiB of their pool buffer loses on an AMD chip (the pool's old
 //! layout, one buffer up to 2 GB) shown lost, as that chip showed them; the new layout keeps every
 //! buffer within 512 MiB on DX12, nothing is lost there.
@@ -198,9 +198,9 @@ fn main() -> anyhow::Result<()> {
     let (vw, vh) = (arg(3, 1920) as f32, arg(4, 1080) as f32);
     let png = a.get(5).filter(|p| !p.is_empty() && *p != "-").cloned();
     let (w, h) = (arg(6, 11000), arg(7, 7333));
-    // ADAM_REPRO_OLD=1: the viewer as it was (no hold_retire, no coarser levels under the holes)
-    let old = std::env::var_os("ADAM_REPRO_OLD").is_some();
-    let dx12_sim = old && std::env::var_os("ADAM_REPRO_DX12SIM").is_some();
+    // GEAR_COMP_REPRO_OLD=1: the viewer as it was (no hold_retire, no coarser levels under the holes)
+    let old = std::env::var_os("GEAR_COMP_REPRO_OLD").is_some();
+    let dx12_sim = old && std::env::var_os("GEAR_COMP_REPRO_DX12SIM").is_some();
     let data = image(w, h);
     let (mut e, _, info) = adam_render::headless_engine(pool)?;
     let (mut r, _, _) = adam_render::headless_engine(4000)?;

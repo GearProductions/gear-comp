@@ -106,7 +106,7 @@ pub fn read_frame(e: &mut Engine, input: usize, frame: i32) -> Frame {
     let level = read_level_for(w, h, adam_matte::image::MATTE_LONG as u32);
     let t0 = Instant::now();
     let (rw, rh, px) = e.read_level(input, level);
-    if std::env::var_os("ADAM_MATTE_DEBUG").is_some() {
+    if std::env::var_os("GEAR_COMP_MATTE_DEBUG").is_some() {
         let lit = px.iter().filter(|p| p[0] != 0.0 || p[1] != 0.0).count();
         eprintln!("matte: frame {frame} level {level} {rw}x{rh} read in {:?}, {lit} non-black pixels", t0.elapsed());
     }

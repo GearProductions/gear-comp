@@ -8,7 +8,7 @@
 //! Does not know the tools, the scene nor who calls: it formats a `Result` it is given.
 //! Used by `assistant::tool_text` (the built-in assistant), `cli_assistant::handle` (MCP:
 //! Claude Code built in and `--mcp`), `cli_assistant::call_main` (`--call`) and
-//! `agent_cli::run` (`--agent`). Python scripts (`adam.tools`) and the bridge never see it.
+//! `agent_cli::run` (`--agent`). Python scripts (`gear_comp.tools`) and the bridge never see it.
 
 use serde_json::Value;
 

@@ -316,10 +316,10 @@ fn main() -> anyhow::Result<()> {
                     break;
                 }
                 // the correction: the worst frame, a click at the heart of its largest error;
-                // ADAM_BENCH_PICK=doubt: the artist goes through the frames from the least confident
+                // GEAR_COMP_BENCH_PICK=doubt: the artist goes through the frames from the least confident
                 // (the doubt timeline) and corrects the first one truly wrong (J < 0.8); scan: from
                 // the first frame on, as without the timeline
-                let pick = std::env::var("ADAM_BENCH_PICK").unwrap_or_default();
+                let pick = std::env::var("GEAR_COMP_BENCH_PICK").unwrap_or_default();
                 // first: the doubtful frames (as the timeline marks them) from the first on, then
                 // the others; `looked`: the frames the artist looks at before the one corrected
                 let worst = if pick == "doubt" || pick == "scan" || pick == "first" {

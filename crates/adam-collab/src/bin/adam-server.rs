@@ -2,7 +2,7 @@
 //! `gear-comp-server <scene.gcomp> [--port 7878] [--bind 0.0.0.0] [--key CODE] [--master-key CODE]`
 //! Only the workstations that give the session code get in; the master code also gives the
 //! master's rights. Both are made at start unless given (`--key` / `--master-key`, or
-//! `ADAM_SERVER_KEY` / `ADAM_SERVER_MASTER_KEY`).
+//! `GEAR_COMP_SERVER_KEY` / `GEAR_COMP_SERVER_MASTER_KEY`).
 use std::path::PathBuf;
 
 fn main() -> anyhow::Result<()> {
@@ -16,8 +16,8 @@ fn main() -> anyhow::Result<()> {
     let port: u16 = arg("--port").and_then(|p| p.parse().ok()).unwrap_or(adam_collab::DEFAULT_PORT);
     let bind = arg("--bind").unwrap_or_else(|| "0.0.0.0".into());
     let keys = adam_collab::Keys {
-        join: arg("--key").or_else(|| env("ADAM_SERVER_KEY")).unwrap_or_else(adam_collab::new_code),
-        master: arg("--master-key").or_else(|| env("ADAM_SERVER_MASTER_KEY")).unwrap_or_else(adam_collab::new_code),
+        join: arg("--key").or_else(|| env("GEAR_COMP_SERVER_KEY")).unwrap_or_else(adam_collab::new_code),
+        master: arg("--master-key").or_else(|| env("GEAR_COMP_SERVER_MASTER_KEY")).unwrap_or_else(adam_collab::new_code),
     };
     if arg("--master").is_some() {
         eprintln!("--master is no longer used: the master's rights come from the master code below.");

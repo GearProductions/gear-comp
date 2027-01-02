@@ -4,7 +4,7 @@
 #   tools/package_macos.sh [--python DIR] [--out DIR]
 #
 #   --python DIR  the Python made by tools/package_python.py, copied as runtime/python. Without it,
-#                 USD, the Caustics bake and scripts need ADAM_PYTHON on the target machine.
+#                 USD, the Caustics bake and scripts need GEAR_COMP_PYTHON on the target machine.
 #   --out DIR     where the application and the zip go (default: the target dir).
 #
 # The application is signed for this machine's use only (an ad hoc signature, which Apple silicon
@@ -12,7 +12,7 @@
 # and System Settings > Privacy & Security > Open Anyway lets it through once.
 #
 # Builds first when the release programs are missing. Needs setup_dev.sh's environment
-# (source $ADAM_DEPS/env.sh).
+# (source $GEAR_COMP_DEPS/env.sh).
 set -euo pipefail
 
 PY=""
@@ -30,7 +30,7 @@ done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${CARGO_TARGET_DIR:?source the env.sh written by setup_dev.sh first}"
 REL="$TARGET/release"
-DEPS="${ADAM_DEPS:?source the env.sh written by setup_dev.sh first}"
+DEPS="${GEAR_COMP_DEPS:?source the env.sh written by setup_dev.sh first}"
 OUT="${OUT:-$TARGET}"
 VERSION="$(grep -m1 '^version' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
 ARCH="$(uname -m | sed s/arm64/aarch64/)"
@@ -51,7 +51,7 @@ step "Application $APP"
 mkdir -p "$OUT"
 WORK="$OUT/$NAME.part"
 PART="$WORK/Gear Comp.app"
-rm -rf "$WORK" && mkdir -p "$PART/Contents"/{MacOS,Frameworks,Resources/data/ocio,Resources/python/adam,Resources/licenses/gear-comp,Resources/licenses/gear-raw}
+rm -rf "$WORK" && mkdir -p "$PART/Contents"/{MacOS,Frameworks,Resources/data/ocio,Resources/python/gear_comp,Resources/licenses/gear-comp,Resources/licenses/gear-raw}
 BIN="$PART/Contents/MacOS"
 LIB="$PART/Contents/Frameworks"
 RES="$PART/Contents/Resources"
@@ -74,7 +74,7 @@ cp "$DEPS/ocio/config.ocio" "$RES/data/ocio/"
 cp "$DEPS/cameras.xml" "$RES/data/"
 cp -R "$ROOT/data/caustics" "$RES/data/"
 find "$RES/data" -name __pycache__ -prune -exec rm -rf {} +
-cp "$ROOT"/python/adam/*.py "$ROOT"/python/adam/*.pyi "$RES/python/adam/"
+cp "$ROOT"/python/gear_comp/*.py "$ROOT"/python/gear_comp/*.pyi "$RES/python/gear_comp/"
 if [ -n "$PY" ]; then mkdir -p "$RES/runtime" && cp -a "$PY" "$RES/runtime/python"; fi
 cp "$ROOT/THIRD-PARTY-NOTICES.html" "$RES/"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$RES/licenses/gear-comp/"

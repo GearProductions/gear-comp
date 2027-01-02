@@ -438,7 +438,7 @@ impl Engine {
         for m in &done.messages {
             adam_core::session_log::line("ofx", &format!("{name}: {m}"));
         }
-        if std::env::var_os("ADAM_PROF").is_some() {
+        if std::env::var_os("GEAR_COMP_PROF").is_some() {
             eprintln!(
                 "ofx {name} {}x{}: {:.1} ms (inputs read back {:.1} ms, request {:.1} ms of which plug-in {:.1} ms, output to tiles {:.1} ms{})",
                 size.0,
@@ -485,7 +485,7 @@ impl Engine {
                 |px| data = Some(ofx_tiles(px, size.0, size.1)),
             )
             .map_err(|e| (e, false))?;
-            if std::env::var_os("ADAM_PROF").is_some() {
+            if std::env::var_os("GEAR_COMP_PROF").is_some() {
                 eprintln!(
                     "ofx {worker_name} {}x{} (worker): {:.1} ms (inputs read back on the viewer's thread {read_ms:.1} ms, request {:.1} ms of which plug-in {:.1} ms{})",
                     size.0,

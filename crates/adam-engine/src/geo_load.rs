@@ -280,7 +280,7 @@ pub fn start_geo_job(usd: String, frame: i32, uv_set: String, prims: Vec<String>
             let mut bvh = MeshBvh::build(tris);
             bvh.set_parts(names);
             let words = bvh.gpu_words();
-            if std::env::var_os("ADAM_PROF").is_some() {
+            if std::env::var_os("GEAR_COMP_PROF").is_some() {
                 eprintln!("readgeo: {} meshes ({} read), {n} triangles: reading {:.2} s, total {:.2} s", files.len(), missing.len(), t_read.as_secs_f64(), t0.elapsed().as_secs_f64());
             }
             Ok((bvh, words))

@@ -53,14 +53,14 @@ fn render(args: &[String]) {
             eprintln!("Use --build-info on its own.");
             std::process::exit(farm::EXIT_USAGE);
         }
-        let modified = match env!("ADAM_RENDER_MODIFIED") {
+        let modified = match env!("GEAR_COMP_RENDER_MODIFIED") {
             "unknown" => json!("unknown"),
             value => json!(value == "true"),
         };
         let info = json!({
             "name": env!("CARGO_PKG_NAME"),
             "version": env!("CARGO_PKG_VERSION"),
-            "commit": env!("ADAM_RENDER_COMMIT"),
+            "commit": env!("GEAR_COMP_RENDER_COMMIT"),
             "modified": modified,
         });
         println!("{info}");

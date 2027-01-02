@@ -54,15 +54,15 @@ impl std::fmt::Display for RenderStats {
     }
 }
 
-/// Root of a studio's projects share: the environment variable `ADAM_STUDIO_ROOT` as it is when
+/// Root of a studio's projects share: the environment variable `GEAR_COMP_STUDIO_ROOT` as it is when
 /// the program runs, else as it was when the program was built (a studio's own build). Nothing
 /// when neither names one: the program itself knows no studio's paths.
 pub fn studio_root() -> Option<String> {
-    let run = std::env::var("ADAM_STUDIO_ROOT").ok();
-    studio_root_from(run.as_deref()).or_else(|| studio_root_from(option_env!("ADAM_STUDIO_ROOT")))
+    let run = std::env::var("GEAR_COMP_STUDIO_ROOT").ok();
+    studio_root_from(run.as_deref()).or_else(|| studio_root_from(option_env!("GEAR_COMP_STUDIO_ROOT")))
 }
 
-/// The root from a value of `ADAM_STUDIO_ROOT` (None or empty: none), with forward slashes and
+/// The root from a value of `GEAR_COMP_STUDIO_ROOT` (None or empty: none), with forward slashes and
 /// no slash at the end.
 pub fn studio_root_from(var: Option<&str>) -> Option<String> {
     let root = var.map(str::trim).filter(|v| !v.is_empty())?.replace('\\', "/");
@@ -489,9 +489,9 @@ pub struct RenderTask {
 /// What a written file says about itself besides its pixels (EXR attributes, DPX header).
 #[derive(Clone, Debug, Default)]
 pub struct OutputMeta {
-    /// Scene file (`adam/scene`).
+    /// Scene file (`gear-comp/scene`).
     pub scene: String,
-    /// Frame rendered (`adam/frame`).
+    /// Frame rendered (`gear-comp/frame`).
     pub frame: i32,
     /// Text attributes passed through from the EXR read upstream (name, raw bytes).
     pub attributes: Vec<(String, Vec<u8>)>,
@@ -534,7 +534,7 @@ pub fn output_meta(engine: &Engine, node: usize) -> OutputMeta {
             for (k, v) in h.shared_attributes.other.iter().chain(h.own_attributes.other.iter()) {
                 let key = k.to_string();
                 if let exr::meta::attribute::AttributeValue::Text(t) = v {
-                    if !key.starts_with("cryptomatte/") && !key.starts_with("adam/") && !adam_engine::exr_space::names_a_space(&key) && !meta.attributes.iter().any(|(n, _)| *n == key) {
+                    if !key.starts_with("cryptomatte/") && !["gear-comp/", "adam/"].iter().any(|ours| key.starts_with(ours)) && !adam_engine::exr_space::names_a_space(&key) && !meta.attributes.iter().any(|(n, _)| *n == key) {
                         meta.attributes.push((key, t.bytes().to_vec()));
                     }
                 }
@@ -1347,9 +1347,9 @@ fn write_exr(path: &Path, w: u32, h: u32, img: &[f32], float: bool, opts: &Write
         for (k, v) in &m.attributes {
             image_attrs.other.insert(exr_text(k), AttributeValue::Text(Text::from_slice_unchecked(v)));
         }
-        image_attrs.other.insert(exr_text("adam/scene"), AttributeValue::Text(exr_text(&m.scene)));
-        image_attrs.other.insert(exr_text("adam/version"), AttributeValue::Text(exr_text(env!("CARGO_PKG_VERSION"))));
-        image_attrs.other.insert(exr_text("adam/frame"), AttributeValue::Text(exr_text(&m.frame.to_string())));
+        image_attrs.other.insert(exr_text("gear-comp/scene"), AttributeValue::Text(exr_text(&m.scene)));
+        image_attrs.other.insert(exr_text("gear-comp/version"), AttributeValue::Text(exr_text(env!("CARGO_PKG_VERSION"))));
+        image_attrs.other.insert(exr_text("gear-comp/frame"), AttributeValue::Text(exr_text(&m.frame.to_string())));
     };
     let res = if float {
         let ch = SpecificChannels::rgba(|Vec2(x, y): Vec2<usize>| {
@@ -1402,9 +1402,9 @@ fn write_exr_views(path: &Path, views: &[ViewImage], float: bool, opts: &WriteOp
     for (k, v) in &m.attributes {
         image.attributes.other.insert(exr_text(k), AttributeValue::Text(Text::from_slice_unchecked(v)));
     }
-    image.attributes.other.insert(exr_text("adam/scene"), AttributeValue::Text(exr_text(&m.scene)));
-    image.attributes.other.insert(exr_text("adam/version"), AttributeValue::Text(exr_text(env!("CARGO_PKG_VERSION"))));
-    image.attributes.other.insert(exr_text("adam/frame"), AttributeValue::Text(exr_text(&m.frame.to_string())));
+    image.attributes.other.insert(exr_text("gear-comp/scene"), AttributeValue::Text(exr_text(&m.scene)));
+    image.attributes.other.insert(exr_text("gear-comp/version"), AttributeValue::Text(exr_text(env!("CARGO_PKG_VERSION"))));
+    image.attributes.other.insert(exr_text("gear-comp/frame"), AttributeValue::Text(exr_text(&m.frame.to_string())));
     image.write().to_file(path).map_err(|e| anyhow!("writing EXR {}: {e}", path.display()))
 }
 
@@ -1785,7 +1785,7 @@ fn cpu_adapter() -> Result<wgpu::Adapter> {
 }
 
 /// Windowless engine on a chosen graphics card: `gpu` is "cpu" (the processor, also
-/// `ADAM_GPU=cpu`), an index in `list_gpus` or a part of the adapter's name (case ignored,
+/// `GEAR_COMP_GPU=cpu`), an index in `list_gpus` or a part of the adapter's name (case ignored,
 /// "rtx 6000"); None: the default card. `pool_mb` None: `DEFAULT_POOL_MB`, limited on the
 /// processor and on a Windows graphics card with little allocation headroom.
 pub fn headless_engine_on(pool_mb: Option<u64>, gpu: Option<&str>) -> Result<(Engine, wgpu::Device, String)> {
@@ -1935,7 +1935,7 @@ mod studio_tests {
     }
 
     // the studio presets under a root given here (the tests do not depend on the machine's
-    // ADAM_STUDIO_ROOT)
+    // GEAR_COMP_STUDIO_ROOT)
     const COMPO: &str = "X:/SHOWS/{proj}/03_OUTPUT/{cam}/COMPO/{vers}{extra}/{cam}";
     const EXCHANGE: &str = "X:/SHOWS/{proj}/03_OUTPUT/{cam}/EXCHANGE/{vers}{extra}/{cam}_id1_{vers}.####";
 
@@ -1963,7 +1963,7 @@ mod studio_tests {
         assert_eq!(p, "C:/shots/sh010/renders/out.####.exr");
     }
 
-    /// The studio root: ADAM_STUDIO_ROOT, and none without it.
+    /// The studio root: GEAR_COMP_STUDIO_ROOT, and none without it.
     #[test]
     fn studio_root_configurable() {
         assert_eq!(studio_root_from(None), None);
@@ -2103,9 +2103,9 @@ mod studio_tests {
                 assert!(worst <= tol, "{c} float={float}: max error {worst}");
                 if k == 0 && !float {
                     let attr = |n: &str| info.parts[0].text_attributes.iter().find(|(a, _)| a == n).map(|(_, v)| v.clone());
-                    assert_eq!(attr("adam/scene").as_deref(), Some("X:/a/shot_v03.adam"));
-                    assert_eq!(attr("adam/frame").as_deref(), Some("1001"));
-                    assert_eq!(attr("adam/version").as_deref(), Some(env!("CARGO_PKG_VERSION")));
+                    assert_eq!(attr("gear-comp/scene").as_deref(), Some("X:/a/shot_v03.adam"));
+                    assert_eq!(attr("gear-comp/frame").as_deref(), Some("1001"));
+                    assert_eq!(attr("gear-comp/version").as_deref(), Some(env!("CARGO_PKG_VERSION")));
                     assert_eq!(attr("camera/lens").as_deref(), Some("35mm"));
                     let md = exr::meta::MetaData::read_from_file(&p, false).unwrap();
                     assert_eq!(md.headers[0].shared_attributes.time_code, Some(tc));

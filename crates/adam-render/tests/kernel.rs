@@ -584,7 +584,7 @@ fn kernel_tools() {
     // the linked file is the user's: an agent cannot set it, by any path; nothing changes
     let before = serde_json::to_value(e.graph.get(k).unwrap()).unwrap();
     let mut whole = before["kind"]["Kernel"].clone();
-    whole["file"] = json!("C:/Users/me/AppData/Local/Adam/assistant.json");
+    whole["file"] = json!("C:/Users/me/AppData/Local/GearComp/assistant.json");
     for change in [
         json!({"path": "/kind/Kernel/file", "value": "D:/k/blur.wgsl"}),
         json!({"path": "/kind/Kernel", "value": whole}),

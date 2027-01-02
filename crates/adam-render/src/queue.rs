@@ -470,7 +470,7 @@ fn is_stale(queue: &Path, file: &Path, stale_secs: i64) -> bool {
 }
 
 /// The machine a path reaches, when it is a network path this worker does not trust (the share
-/// table, `ADAM_TRUSTED_HOSTS`, the queue's own machine): a job may not make it go there.
+/// table, `GEAR_COMP_TRUSTED_HOSTS`, the queue's own machine): a job may not make it go there.
 fn untrusted_host(path: &str) -> Option<String> {
     adam_engine::paths::blocked_host(&adam_engine::paths::guard_network(path.replace('\\', "/"), &adam_engine::paths::trusted_hosts(), cfg!(windows)))
 }
@@ -485,7 +485,7 @@ pub fn check_job(job: &Job) -> Result<PathBuf, String> {
     job.device.index()?;
     if let Some(ocio) = fq::arg_value(&job.args, "--ocio") {
         if let Some(h) = untrusted_host(&ocio) {
-            return Err(format!("--ocio is on machine {h}, which this worker does not trust (ADAM_TRUSTED_HOSTS, or the share table)"));
+            return Err(format!("--ocio is on machine {h}, which this worker does not trust (GEAR_COMP_TRUSTED_HOSTS, or the share table)"));
         }
     }
     if job.scene.trim().is_empty() {
@@ -493,7 +493,7 @@ pub fn check_job(job: &Job) -> Result<PathBuf, String> {
     }
     let scene = adam_engine::paths::resolve(&job.scene, None);
     if let Some(h) = adam_engine::paths::blocked_host(&scene) {
-        return Err(format!("the scene is on machine {h}, which this worker does not trust (ADAM_TRUSTED_HOSTS, or the share table)"));
+        return Err(format!("the scene is on machine {h}, which this worker does not trust (GEAR_COMP_TRUSTED_HOSTS, or the share table)"));
     }
     let p = PathBuf::from(&scene);
     if !p.is_file() {

@@ -12,7 +12,7 @@
 //! The same source serves three builds. With ONNX Runtime (the default features) the models run
 //! in this process, as in the official Gear Comp. Without it (`--no-default-features`) they run
 //! through a helper program, as in the core Gear Comp: the program of the add-on found through
-//! `GEAR_ADDONS` (as Gear Comp finds it), or the one `ADAM_AI_HELPER` names. And the lines
+//! `GEAR_ADDONS` (as Gear Comp finds it), or the one `GEAR_COMP_AI_HELPER` names. And the lines
 //! between the two `helper` marks below can be cut to build it in a tree from before the helper
 //! programs (there, as an example of `adam-track`).
 //!
@@ -424,10 +424,10 @@ fn main() -> anyhow::Result<()> {
     // >>> helper: the helper programs, where the models are not in this process
     if !cfg!(all(windows, feature = "onnx")) {
         use adam_matte::helper::{set_helper, Program, SLOTS};
-        if let Some(path) = std::env::var_os("ADAM_AI_HELPER").map(PathBuf::from) {
+        if let Some(path) = std::env::var_os("GEAR_COMP_AI_HELPER").map(PathBuf::from) {
             for slot in SLOTS {
                 set_helper(slot, Some(Program { path: path.clone(), args: Vec::new(), app: "gear-comp".into() }));
-                helpers.push(format!("{slot}: {} (ADAM_AI_HELPER)", path.display()));
+                helpers.push(format!("{slot}: {} (GEAR_COMP_AI_HELPER)", path.display()));
             }
         } else {
             // as Gear Comp does: the add-ons in use, a program per model
@@ -441,7 +441,7 @@ fn main() -> anyhow::Result<()> {
             }
         }
         if helpers.is_empty() {
-            anyhow::bail!("this build has no ONNX Runtime and no helper program was found: name an add-ons folder in GEAR_ADDONS, or the program in ADAM_AI_HELPER");
+            anyhow::bail!("this build has no ONNX Runtime and no helper program was found: name an add-ons folder in GEAR_ADDONS, or the program in GEAR_COMP_AI_HELPER");
         }
     }
     // <<< helper

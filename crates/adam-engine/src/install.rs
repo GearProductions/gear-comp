@@ -13,10 +13,10 @@ pub fn find(rel: &str) -> Option<PathBuf> {
     roots().into_iter().map(|d| d.join(rel)).find(|p| p.exists())
 }
 
-/// Gear Comp's Python (USD, numpy): `ADAM_PYTHON`, otherwise the one in the install folder
+/// Gear Comp's Python (USD, numpy): `GEAR_COMP_PYTHON`, otherwise the one in the install folder
 /// (`runtime/python/python.exe` on Windows, `runtime/python/bin/python3` elsewhere).
 pub fn python() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("ADAM_PYTHON").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = std::env::var_os("GEAR_COMP_PYTHON").map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(p);
     }
     find(if cfg!(windows) { "runtime/python/python.exe" } else { "runtime/python/bin/python3" })

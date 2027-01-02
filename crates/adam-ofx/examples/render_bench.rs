@@ -9,7 +9,7 @@
 //!   cargo build --release -p adam-ofx --bins --examples
 //!   cargo build --release -p adam-ofx-testplugin
 //!   <target>/release/examples/render_bench <target>/release/adam_ofx_testplugin.dll
-//!   (ADAM_OFX_HOST=<path> to name the host)
+//!   (GEAR_COMP_OFX_HOST=<path> to name the host)
 
 use adam_ofx::client::{self, Config, Job};
 use adam_ofx::proto::{ParamIn, ParamValue};
@@ -38,7 +38,7 @@ fn median(v: &mut [f64]) -> f64 {
 
 fn main() {
     let plugin = PathBuf::from(std::env::args().nth(1).expect("usage: render_bench <adam_ofx_testplugin binary>"));
-    let host = std::env::var_os("ADAM_OFX_HOST").map(PathBuf::from).unwrap_or_else(|| {
+    let host = std::env::var_os("GEAR_COMP_OFX_HOST").map(PathBuf::from).unwrap_or_else(|| {
         let exe = std::env::current_exe().expect("own path");
         exe.parent().and_then(|p| p.parent()).map(|p| p.join(adam_ofx::HOST_EXE)).expect("host path")
     });

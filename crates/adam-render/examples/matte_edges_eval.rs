@@ -119,8 +119,8 @@ fn main() -> anyhow::Result<()> {
                 Some(t) => t[obj as usize - 1].clone(),
                 None => ids.iter().map(|f| f.iter().map(|&c| (c == voc(obj)) as u8 as f32).collect()).collect(),
             };
-            // ADAM_EVAL_SKY=1: the objects keyed against the sky (the "sky through branches" setting)
-            let sky = std::env::var_os("ADAM_EVAL_SKY").is_some();
+            // GEAR_COMP_EVAL_SKY=1: the objects keyed against the sky (the "sky through branches" setting)
+            let sky = std::env::var_os("GEAR_COMP_EVAL_SKY").is_some();
             let file = out.join("mattes").join(format!("{shot}_{obj}{}.gcmatte", if sky { "_sky" } else { "" }));
             if !file.is_file() {
                 let mm = match &mut m {
@@ -164,8 +164,8 @@ fn main() -> anyhow::Result<()> {
             let mut line = format!("{shot} #{obj}:");
             for (k, &d) in details.iter().enumerate() {
                 let mut ob = MatteObject { file: file.display().to_string(), edges: d, ..Default::default() };
-                // ADAM_EVAL_REACH: the "reach" setting (default: the node's)
-                if let Some(r) = std::env::var("ADAM_EVAL_REACH").ok().and_then(|v| v.parse().ok()) {
+                // GEAR_COMP_EVAL_REACH: the "reach" setting (default: the node's)
+                if let Some(r) = std::env::var("GEAR_COMP_EVAL_REACH").ok().and_then(|v| v.parse().ok()) {
                     ob.reach = r;
                 }
                 let mt = e.graph.add("Matte", NodeKind::Matte(Box::new(MatteParams { objects: vec![ob], output: 2, ..Default::default() })), vec![Some(rd)], [0.0, 100.0]);
@@ -178,15 +178,15 @@ fn main() -> anyhow::Result<()> {
                     let (_, _, px) = e.read_pixels(mt, adam_engine::RGBA, 0, 0, w as i32, h as i32);
                     let alpha: Vec<f32> = px.iter().map(|p| p[3]).collect();
                     debug_assert_eq!(alpha.len(), (w * h) as usize);
-                    // ADAM_EVAL_DUMP_ALL=<dir>: every frame's matte as 16-bit PNG (dir/<shot>_<object>/)
-                    if let Ok(dir) = std::env::var("ADAM_EVAL_DUMP_ALL") {
+                    // GEAR_COMP_EVAL_DUMP_ALL=<dir>: every frame's matte as 16-bit PNG (dir/<shot>_<object>/)
+                    if let Ok(dir) = std::env::var("GEAR_COMP_EVAL_DUMP_ALL") {
                         let d = Path::new(&dir).join(format!("{shot}_{obj}"));
                         std::fs::create_dir_all(&d)?;
                         let g: Vec<u16> = alpha.iter().map(|v| (v.clamp(0.0, 1.0) * 65535.0) as u16).collect();
                         image::ImageBuffer::<image::Luma<u16>, _>::from_raw(w, h, g).unwrap().save(d.join(format!("{i:05}.png")))?;
                     }
-                    // ADAM_EVAL_DUMP=<frame>: that frame's matte as a PNG beside the mattes
-                    if std::env::var("ADAM_EVAL_DUMP").ok().and_then(|v| v.parse::<usize>().ok()) == Some(i) {
+                    // GEAR_COMP_EVAL_DUMP=<frame>: that frame's matte as a PNG beside the mattes
+                    if std::env::var("GEAR_COMP_EVAL_DUMP").ok().and_then(|v| v.parse::<usize>().ok()) == Some(i) {
                         let g: Vec<u8> = alpha.iter().map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8).collect();
                         image::GrayImage::from_raw(w, h, g).unwrap().save(out.join(format!("{shot}_{obj}_{i}_edges{d}.png")))?;
                     }

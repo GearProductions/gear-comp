@@ -242,7 +242,7 @@ impl Engine {
             words.push(v[0].to_bits());
             words.push(v[1].to_bits());
         }
-        if std::env::var_os("ADAM_PROF").is_some() {
+        if std::env::var_os("GEAR_COMP_PROF").is_some() {
             eprintln!("flow {a} ↔ {b}: {}×{} in {:.2} s", ia.w, ia.h, t0.elapsed().as_secs_f64());
         }
         let p = Arc::new(FlowPair { w: ia.w, h: ia.h, scale, fwd, bwd, words: Arc::new(words) });

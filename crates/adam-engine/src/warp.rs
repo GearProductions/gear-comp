@@ -20,7 +20,7 @@
 //! edges of the source image follow the first (upstream) node (black outside or extended);
 //! a Reformat's area beyond its image stays black. The intermediate formats do not crop: an
 //! image moved out of the frame by one node and back by the next comes back whole (the image is
-//! kept beyond the frame until the chain ends). Crop Factor (a framing crop) never concatenates. `ADAM_NO_CONCAT=1`
+//! kept beyond the frame until the chain ends). Crop Factor (a framing crop) never concatenates. `GEAR_COMP_NO_CONCAT=1`
 //! turns concatenation off (debugging).
 //!
 //! 2D motion blur (Transform, CornerPin, Tracker, PlanarTracker): the chain is evaluated at
@@ -563,14 +563,14 @@ fn radius(filter: u32) -> f64 {
 /// Concatenation state: 0 not read yet, 1 on, 2 off.
 static CONCAT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-/// Concatenation of stacked warp nodes is on (off with `ADAM_NO_CONCAT=1`, for debugging).
+/// Concatenation of stacked warp nodes is on (off with `GEAR_COMP_NO_CONCAT=1`, for debugging).
 pub fn concat_enabled() -> bool {
     use std::sync::atomic::Ordering::Relaxed;
     match CONCAT.load(Relaxed) {
         1 => true,
         2 => false,
         _ => {
-            let on = std::env::var_os("ADAM_NO_CONCAT").is_none_or(|v| v.is_empty() || v == "0");
+            let on = std::env::var_os("GEAR_COMP_NO_CONCAT").is_none_or(|v| v.is_empty() || v == "0");
             CONCAT.store(if on { 1 } else { 2 }, Relaxed);
             on
         }

@@ -44,10 +44,10 @@ pub struct Runner {
     pub bake_after_scan: Option<usize>,
 }
 
-/// Gear Comp's GearCaustics engine folder (source: data/caustics): `ADAM_GEARCAUSTICS`,
+/// Gear Comp's GearCaustics engine folder (source: data/caustics): `GEAR_COMP_GEARCAUSTICS`,
 /// otherwise the copy shipped with Gear Comp (data/caustics).
 pub fn engine_src_dir() -> PathBuf {
-    if let Some(d) = std::env::var_os("ADAM_GEARCAUSTICS") {
+    if let Some(d) = std::env::var_os("GEAR_COMP_GEARCAUSTICS") {
         return PathBuf::from(d);
     }
     adam_engine::install::find("data/caustics").unwrap_or_else(|| PathBuf::from("data/caustics"))

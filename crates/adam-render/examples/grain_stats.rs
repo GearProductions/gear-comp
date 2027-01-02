@@ -1,6 +1,6 @@
 //! Grain signature of a Digital Film / Grain: image with grain − without grain, at the centre, at
 //! each level: standard deviation per channel, correlation between channels, correlation between neighbours
-//! (grain size). ADAM_GRAIN_C1=1: GearFilm grain (reference); otherwise GPU grain.
+//! (grain size). GEAR_COMP_GRAIN_C1=1: GearFilm grain (reference); otherwise GPU grain.
 //! `grain_stats scene.gcomp Node`
 use adam_core::{level_size, tile_grid, TileCoord, TILE};
 use adam_engine::{Engine, Graph, NodeKind, NONE, RGBA};

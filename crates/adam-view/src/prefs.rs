@@ -1,5 +1,5 @@
 //! Gear Comp's preferences: memory, caches, playback, recent scenes. File
-//! `%APPDATA%\Adam\preferences.ron`; an environment variable (`ADAM_RAM_CACHE_GB`…)
+//! `%APPDATA%\GearComp\preferences.ron`; an environment variable (`GEAR_COMP_RAM_CACHE_GB`…)
 //! takes precedence over the setting (tests).
 
 use serde::{Deserialize, Serialize};
@@ -22,7 +22,7 @@ pub struct Prefs {
     /// Graphics card memory for tiles (MB).
     pub vram_mb: u32,
     /// Compute and draw on the processor (lavapipe) instead of the graphics card, from the next
-    /// start (`ADAM_GPU=cpu`): for machines without a usable card.
+    /// start (`GEAR_COMP_GPU=cpu`): for machines without a usable card.
     pub use_cpu: bool,
     /// Frame rate of new scenes (frames / s).
     pub default_fps: f32,
@@ -81,7 +81,7 @@ pub struct Prefs {
     pub node_favorites: Vec<String>,
     /// Share table of scene paths: `from=to` entries, one per line (or `;`), each opening the
     /// side that does not exist on this system as the side that does (`adam_engine::paths`;
-    /// after `ADAM_PATH_MAP`). Empty: the build's default (`paths::DEFAULT_MAP`).
+    /// after `GEAR_COMP_PATH_MAP`). Empty: the build's default (`paths::DEFAULT_MAP`).
     pub path_map: String,
     /// Network machines a scene path may reach besides those of the share table (names or
     /// addresses, one per line; `adam_engine::paths::trusted_hosts`).
@@ -432,16 +432,16 @@ impl Prefs {
                 std::env::set_var(k, v);
             }
         };
-        set("ADAM_RAM_CACHE_GB", self.ram_cache_gb.to_string());
-        set("ADAM_SEQ_CACHE", self.seq_cache_dir.clone());
-        set("ADAM_SEQ_CACHE_GB", self.seq_cache_gb.to_string());
-        set("ADAM_CACHE", self.disk_cache_dir.clone());
-        set("ADAM_CACHE_GB", self.disk_cache_gb.to_string());
-        set("ADAM_NODE_CACHE", self.node_cache_dir.clone());
-        set("ADAM_NODE_CACHE_GB", self.node_cache_gb.to_string());
-        set("ADAM_POOL_MB", self.vram_mb.to_string());
+        set("GEAR_COMP_RAM_CACHE_GB", self.ram_cache_gb.to_string());
+        set("GEAR_COMP_SEQ_CACHE", self.seq_cache_dir.clone());
+        set("GEAR_COMP_SEQ_CACHE_GB", self.seq_cache_gb.to_string());
+        set("GEAR_COMP_CACHE", self.disk_cache_dir.clone());
+        set("GEAR_COMP_CACHE_GB", self.disk_cache_gb.to_string());
+        set("GEAR_COMP_NODE_CACHE", self.node_cache_dir.clone());
+        set("GEAR_COMP_NODE_CACHE_GB", self.node_cache_gb.to_string());
+        set("GEAR_COMP_POOL_MB", self.vram_mb.to_string());
         if self.use_cpu {
-            set("ADAM_GPU", adam_engine::soft_gpu::CPU_NAME.to_string());
+            set("GEAR_COMP_GPU", adam_engine::soft_gpu::CPU_NAME.to_string());
         }
         adam_engine::paths::set_prefs_map(&self.path_map);
         adam_engine::paths::set_prefs_hosts(&self.trusted_hosts);
@@ -452,10 +452,10 @@ impl Prefs {
     pub fn apply_live(&self) {
         adam_engine::seq::set_ram_budget_gb(self.ram_cache_gb as u64);
         adam_engine::seq::set_mirror(&self.seq_cache_dir, self.seq_cache_gb as u64);
-        std::env::set_var("ADAM_CACHE", &self.disk_cache_dir);
-        std::env::set_var("ADAM_CACHE_GB", self.disk_cache_gb.to_string());
-        std::env::set_var("ADAM_NODE_CACHE", &self.node_cache_dir);
-        std::env::set_var("ADAM_NODE_CACHE_GB", self.node_cache_gb.to_string());
+        std::env::set_var("GEAR_COMP_CACHE", &self.disk_cache_dir);
+        std::env::set_var("GEAR_COMP_CACHE_GB", self.disk_cache_gb.to_string());
+        std::env::set_var("GEAR_COMP_NODE_CACHE", &self.node_cache_dir);
+        std::env::set_var("GEAR_COMP_NODE_CACHE_GB", self.node_cache_gb.to_string());
         adam_engine::paths::set_prefs_map(&self.path_map);
         adam_engine::paths::set_prefs_hosts(&self.trusted_hosts);
         adam_engine::paths::set_scene_files(&self.recent);
@@ -733,10 +733,10 @@ mod tests {
     fn no_accent_picked_opens_on_teal_and_a_pick_stays() {
         // a file of the betas (amber the default then, saved as None): the application's own, teal
         let p: Prefs = ron::from_str("(ui: (accent: None))").unwrap();
-        assert_eq!(crate::gear_theme::resolve(&p.ui, crate::theme::ADAM_ACCENT).pal.accent, crate::gear_theme::resolve(&Prefs::default().ui, crate::theme::ADAM_ACCENT).pal.accent);
+        assert_eq!(crate::gear_theme::resolve(&p.ui, crate::theme::GEAR_COMP_ACCENT).pal.accent, crate::gear_theme::resolve(&Prefs::default().ui, crate::theme::GEAR_COMP_ACCENT).pal.accent);
         assert_eq!(p.ui.accent, None);
         // a colour picked, the default's too, is saved as itself and read back as it
-        for c in [crate::theme::ADAM_ACCENT, crate::theme::AMBER] {
+        for c in [crate::theme::GEAR_COMP_ACCENT, crate::theme::AMBER] {
             let mut p = Prefs::default();
             p.ui.accent = Some(c);
             let back: Prefs = ron::from_str(&ron::to_string(&p).unwrap()).unwrap();

@@ -535,7 +535,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("In the viewer: Ctrl+click = start (0), Ctrl+Shift+click = end (1), taken on the pass; drag the 0 / 1 markers.", "在查看器中：Ctrl+单击 = 起点 (0)，Ctrl+Shift+单击 = 终点 (1)，取自通道；拖动 0 / 1 标记。"),
     ("COMPO (PNG)", "COMPO (PNG)"),
     ("EXCHANGE (TIFF 16)", "EXCHANGE (TIFF 16)"),
-    ("Tags: {proj} {cam} (folders of the render path after the studio root, ADAM_STUDIO_ROOT), {vers} (scene version), {extra}", "标记：{proj} {cam}（渲染路径中工作室根目录 ADAM_STUDIO_ROOT 之后的文件夹）、{vers}（场景版本）、{extra}"),
+    ("Tags: {proj} {cam} (folders of the render path after the studio root, GEAR_COMP_STUDIO_ROOT), {vers} (scene version), {extra}", "标记：{proj} {cam}（渲染路径中工作室根目录 GEAR_COMP_STUDIO_ROOT 之后的文件夹）、{vers}（场景版本）、{extra}"),
     ("extra folder", "额外文件夹"),
     ("→ {}", "→ {}"),
     ("export what the viewer shows (its display / view)", "导出查看器所显示的内容（其显示设备 / 视图）"),

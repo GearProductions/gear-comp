@@ -1,8 +1,8 @@
 //! format_plugins [file]...: the format plugins this build finds (the `plugins` folder beside
-//! the program, then `ADAM_PLUGINS`), the libraries it skipped and why, and for each file given
+//! the program, then `GEAR_COMP_PLUGINS`), the libraries it skipped and why, and for each file given
 //! what the engine makes of it: a plugin's clip with its details, or not.
 //!
-//!   $env:ADAM_PLUGINS = "D:\tools\my_format.dll"
+//!   $env:GEAR_COMP_PLUGINS = "D:\tools\my_format.dll"
 //!   cargo run --release -p adam-engine --example format_plugins -- D:\clips\shot.xyz
 //!
 //! With `--frame N` after a file, that frame is read and its mean colour printed (linear

@@ -69,11 +69,11 @@ pub fn by_key(key: &str) -> Option<Tab> {
     all().iter().find(|i| i.key() == key).map(|i| i.tab)
 }
 
-/// `ADAM_TEST_POINTER="9 500 300; 9.2 500 300 down; 9.5 520 250; 9.8 520 250 up"` (tests): the
+/// `GEAR_COMP_TEST_POINTER="9 500 300; 9.2 500 300 down; 9.5 520 250; 9.8 520 250 up"` (tests): the
 /// pointer, at these seconds after the start, at these points of the window.
 pub fn test_pointer(raw: &mut egui::RawInput) {
     static STEPS: std::sync::Mutex<Option<Vec<(f64, egui::Pos2, Option<bool>)>>> = std::sync::Mutex::new(None);
-    let Ok(text) = std::env::var("ADAM_TEST_POINTER") else { return };
+    let Ok(text) = std::env::var("GEAR_COMP_TEST_POINTER") else { return };
     let mut steps = STEPS.lock().unwrap_or_else(|p| p.into_inner());
     let steps = steps.get_or_insert_with(|| {
         let step = |s: &str| {
@@ -156,7 +156,7 @@ impl App {
         let Some(session) = programs::session_of(info.addon) else { return };
         let view = self.addon_panels.views.entry(tab).or_insert_with(|| PanelView::new(session, info.panel));
         view.show(ui, &|text| t(text).to_string());
-        if view.delays.len() >= 60 && std::env::var_os("ADAM_PROF").is_some() {
+        if view.delays.len() >= 60 && std::env::var_os("GEAR_COMP_PROF").is_some() {
             let mut d = std::mem::take(&mut view.delays);
             d.sort_by(f32::total_cmp);
             note!(

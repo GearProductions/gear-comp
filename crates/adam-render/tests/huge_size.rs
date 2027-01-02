@@ -1,7 +1,7 @@
 //! A format typed huge (Crop Factor, Reformat, Constant), on a real graphics card (skipped without
 //! one): its pixels are read without a panic, and drawn, held to the largest side the engine
 //! draws right. That side (`warp::MAX_SIDE`) was measured here: every node family below is right
-//! at it, on a card and on the processor's renderer (`ADAM_GPU=cpu`), where a Crop reads black
+//! at it, on a card and on the processor's renderer (`GEAR_COMP_GPU=cpu`), where a Crop reads black
 //! one pixel more a side (on a card, from 5793 tiles a side).
 
 use adam_engine::agent::{self, Catalog};

@@ -163,12 +163,12 @@ use std::time::Instant;
 use crate::i18n::{fill, t};
 use crate::shortcuts::{self as keys, Act};
 
-/// Brush measurement (ADAM_TEST_BRUSH): a simulated stroke is in progress.
+/// Brush measurement (GEAR_COMP_TEST_BRUSH): a simulated stroke is in progress.
 static TEST_STROKE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// VRAM budget of the tile pool (MB), variable `ADAM_POOL_MB`, otherwise a share of the card.
+/// VRAM budget of the tile pool (MB), variable `GEAR_COMP_POOL_MB`, otherwise a share of the card.
 fn pool_bytes() -> u64 {
-    std::env::var("ADAM_POOL_MB").ok().and_then(|v| v.parse().ok()).unwrap_or(prefs::default_vram_mb() as u64) * 1024 * 1024
+    std::env::var("GEAR_COMP_POOL_MB").ok().and_then(|v| v.parse().ok()).unwrap_or(prefs::default_vram_mb() as u64) * 1024 * 1024
 }
 
 /// The tile pool of this session: `pool_bytes`, smaller when other programs already hold so much
@@ -227,8 +227,8 @@ static ALLOC: oom::Alloc = oom::Alloc;
 /// Running a command-line mode (no window): a crash is reported without a dialog.
 static HEADLESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Crash: message and call stack in `crash.txt` of the data folder (`%LOCALAPPDATA%\Adam`,
-/// `~/.local/share/adam`), and a window saying so (otherwise Gear Comp disappears silently); then the
+/// Crash: message and call stack in `crash.txt` of the data folder (`%LOCALAPPDATA%\GearComp`,
+/// `~/.local/share/gear-comp`), and a window saying so (otherwise Gear Comp disappears silently); then the
 /// process ends. A panic inside `adam_core::panics::recoverable` is only a line of the session log
 /// (no call stack, no crash.txt: nothing crashed, and it may happen once per file a decoder chokes on).
 fn install_crash_report() {
@@ -1759,13 +1759,13 @@ impl App {
         self.aicrypto.helpers_idle = !self.matte.busy() && self.track_guide.idle();
         self.aicrypto.gpu_total = card.map_or(0, |s| s.total);
         self.aicrypto.renders_active = self.render_queue.active();
-        // ADAM_TEST_AICRYPTO=<node>[,<node>…]: those Auto Cryptomatte nodes analyse the current
+        // GEAR_COMP_TEST_AICRYPTO=<node>[,<node>…]: those Auto Cryptomatte nodes analyse the current
         // frame in turn, from 5 s after opening (the graphics card memory stress bench,
-        // tools/vram_stress): ADAM_TEST_AICRYPTO_RUNS analyses in all (1), each
-        // ADAM_TEST_AICRYPTO_GAP seconds after the last one ended (5); ADAM_TEST_AICRYPTO_OVERLAP=1
+        // tools/vram_stress): GEAR_COMP_TEST_AICRYPTO_RUNS analyses in all (1), each
+        // GEAR_COMP_TEST_AICRYPTO_GAP seconds after the last one ended (5); GEAR_COMP_TEST_AICRYPTO_OVERLAP=1
         // also asks the next node while one runs (it must be refused, nothing started). Each
         // step goes to the session log under "bench".
-        if std::env::var_os("ADAM_TEST_AICRYPTO").is_some() {
+        if std::env::var_os("GEAR_COMP_TEST_AICRYPTO").is_some() {
             self.aicrypto_bench_tick();
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
@@ -2529,9 +2529,9 @@ impl App {
                                 ui.ctx().request_repaint();
                             }
                         });
-                        // ADAM_TEST_LAYERS_OPEN: the list open (captures of a panel that scrolls)
+                        // GEAR_COMP_TEST_LAYERS_OPEN: the list open (captures of a panel that scrolls)
                         let mut layers_header = egui::CollapsingHeader::new(fill(t("{} layers"), &[&layers.len()])).id_salt(("read_layers", id)).default_open(false);
-                        if std::env::var_os("ADAM_TEST_LAYERS_OPEN").is_some() {
+                        if std::env::var_os("GEAR_COMP_TEST_LAYERS_OPEN").is_some() {
                             layers_header = layers_header.open(Some(true));
                         }
                         layers_header.show(ui, |ui| {
@@ -3283,7 +3283,7 @@ impl App {
                 // --- file: where it goes, sequence or still ---
                 let mut band = 0usize;
                 crate::sections::section(ui, "write_file", "File", crate::sections::FILE, &mut band, |ui| {
-                    // studio Write presets, when a studio root is set (ADAM_STUDIO_ROOT)
+                    // studio Write presets, when a studio root is set (GEAR_COMP_STUDIO_ROOT)
                     if let (Some(compo), Some(exchange)) = (adam_render::studio_compo(), adam_render::studio_exchange()) {
                         ui.horizontal(|ui| {
                             if crate::guide_ui::button(ui, "COMPO (PNG)").clicked() {
@@ -3298,7 +3298,7 @@ impl App {
                     }
                     ui.horizontal(|ui| {
                         crate::guide_ui::label(ui, "file, without extension (#### = frame number)");
-                        help(ui, t("Tags: {proj} {cam} (folders of the render path after the studio root, ADAM_STUDIO_ROOT), {vers} (scene version), {extra}"));
+                        help(ui, t("Tags: {proj} {cam} (folders of the render path after the studio root, GEAR_COMP_STUDIO_ROOT), {vers} (scene version), {extra}"));
                     });
                     // the extension comes from the format: an extension typed out of habit is removed from the name
                     // (and picks the format) when leaving the field
@@ -4033,7 +4033,7 @@ impl App {
                             // relative paths of the scene are read from its folder
                             let gp = b.graph_path.clone().unwrap_or(gp);
                             self.engine.scene_name = gp.to_string_lossy().to_string();
-                            if std::env::var_os("ADAM_GRAPH").is_none() && b.graph_path.is_some() {
+                            if std::env::var_os("GEAR_COMP_GRAPH").is_none() && b.graph_path.is_some() {
                                 self.prefs.push_recent(&gp);
                             }
                         }
@@ -4103,7 +4103,7 @@ impl App {
                     }
                 }
                 if self.engine.graph.viewed().is_none() {
-                    let want = std::env::var("ADAM_VIEW").unwrap_or_else(|_| "Merge1".into());
+                    let want = std::env::var("GEAR_COMP_VIEW").unwrap_or_else(|_| "Merge1".into());
                     let v = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).map(|n| n.name == want).unwrap_or(false)).or(self.engine.graph.ids().last());
                     self.engine.graph.set_viewed(v);
                 }
@@ -4205,8 +4205,8 @@ impl App {
                 for n in [prefs::startup_notice(), workspaces_notice()].into_iter().flatten() {
                     self.message = if self.message.is_empty() { n } else { format!("{} {n}", self.message) };
                 }
-                // ADAM_SELECT=<name>: node selected at opening (tests)
-                if let Ok(name) = std::env::var("ADAM_SELECT") {
+                // GEAR_COMP_SELECT=<name>: node selected at opening (tests)
+                if let Ok(name) = std::env::var("GEAR_COMP_SELECT") {
                     if let Some(id) = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).is_some_and(|n| n.name == name)) {
                         self.graph_ui.selected = Some(id);
                         self.graph_ui.selection.clear();
@@ -4214,9 +4214,9 @@ impl App {
                     }
                 }
                 ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
-                // ADAM_TEST_WINDOW=1920x1080: the window at that many pixels, egui at scale 1, instead of
+                // GEAR_COMP_TEST_WINDOW=1920x1080: the window at that many pixels, egui at scale 1, instead of
                 // maximised (captures to lay over the Gear mock-ups)
-                match std::env::var("ADAM_TEST_WINDOW").ok().and_then(|v| v.split_once('x').and_then(|(w, h)| Some((w.parse::<f32>().ok()?, h.parse::<f32>().ok()?)))) {
+                match std::env::var("GEAR_COMP_TEST_WINDOW").ok().and_then(|v| v.split_once('x').and_then(|(w, h)| Some((w.parse::<f32>().ok()?, h.parse::<f32>().ok()?)))) {
                     Some((w, h)) => {
                         let native = ctx.native_pixels_per_point().unwrap_or(1.0);
                         ctx.set_zoom_factor(1.0 / native);
@@ -4226,8 +4226,8 @@ impl App {
                     None if background::behind() => ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(1600.0, 900.0))),
                     None => {
                         ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
-                        // full screen when it was left that way (F11; ADAM_TEST_FULLSCREEN: tests)
-                        if self.prefs.fullscreen || std::env::var_os("ADAM_TEST_FULLSCREEN").is_some() {
+                        // full screen when it was left that way (F11; GEAR_COMP_TEST_FULLSCREEN: tests)
+                        if self.prefs.fullscreen || std::env::var_os("GEAR_COMP_TEST_FULLSCREEN").is_some() {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
                         }
                     }
@@ -4569,8 +4569,8 @@ impl App {
 }
 
 impl eframe::App for App {
-    // ADAM_TEST_UNDO: real simulated keys, mouse over the graph: Delete on the selected
-    // node, then Ctrl+Z; node count logged in the ADAM_DIAG log at each step.
+    // GEAR_COMP_TEST_UNDO: real simulated keys, mouse over the graph: Delete on the selected
+    // node, then Ctrl+Z; node count logged in the GEAR_COMP_DIAG log at each step.
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
         // whether a text field has the keyboard, before egui's own Esc handling lets go of it
         guide_ui::note_typing(_ctx);
@@ -4583,9 +4583,9 @@ impl eframe::App for App {
         // an outside agent's drag in the viewer (viewer_drag)
         viewer_drag::drive(_ctx, raw);
         addon_panels::test_pointer(raw);
-        // ADAM_TEST_DROP=<file>: that file dropped on the window once Gear Comp has started (loading
+        // GEAR_COMP_TEST_DROP=<file>: that file dropped on the window once Gear Comp has started (loading
         // screen tests), as Explorer drops it
-        if let Some(p) = std::env::var_os("ADAM_TEST_DROP").filter(|_| raw.time.is_some_and(|t| t > 8.0)) {
+        if let Some(p) = std::env::var_os("GEAR_COMP_TEST_DROP").filter(|_| raw.time.is_some_and(|t| t > 8.0)) {
             static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             if !DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
                 diag_line(&format!("drop: {}", PathBuf::from(&p).display()));
@@ -4624,10 +4624,10 @@ impl eframe::App for App {
             raw.events.push(egui::Event::Key { key, physical_key: Some(key), pressed: false, repeat: false, modifiers: m });
             self.forward_mods = true;
         }
-        // ADAM_TEST_ZOOM=<notches>: once the scene is open and cached, wheel notches over the
-        // viewer centre (one per frame), then each frame's duration in the ADAM_DIAG log for
+        // GEAR_COMP_TEST_ZOOM=<notches>: once the scene is open and cached, wheel notches over the
+        // viewer centre (one per frame), then each frame's duration in the GEAR_COMP_DIAG log for
         // 60 s, and Gear Comp quits
-        if let Some(notches) = std::env::var("ADAM_TEST_ZOOM").ok().and_then(|v| v.parse::<u32>().ok()) {
+        if let Some(notches) = std::env::var("GEAR_COMP_TEST_ZOOM").ok().and_then(|v| v.parse::<u32>().ok()) {
             thread_local! { static Z: std::cell::Cell<(u32, Option<Instant>, Option<Instant>)> = const { std::cell::Cell::new((0, None, None)) }; }
             let (mut k, mut t0, last) = Z.with(|c| c.get());
             let now = Instant::now();
@@ -4648,11 +4648,11 @@ impl eframe::App for App {
             Z.with(|c| c.set((k, t0, Some(now))));
             _ctx.request_repaint();
         }
-        // ADAM_TEST_ZOOMLOOP=<seconds>: once open, the wheel in and out (100 % and 10 % in turn) around
+        // GEAR_COMP_TEST_ZOOMLOOP=<seconds>: once open, the wheel in and out (100 % and 10 % in turn) around
         // a point moving over the viewer, across full resolution, one notch every 80 ms (about 2 s each way); each
-        // frame computed in bands counted on stderr (not ADAM_DIAG, whose readback waits
+        // frame computed in bands counted on stderr (not GEAR_COMP_DIAG, whose readback waits
         // for the card); Gear Comp quits at the end (a lost card shows as the usual loss)
-        if let Some(secs) = std::env::var("ADAM_TEST_ZOOMLOOP").ok().and_then(|v| v.parse::<f64>().ok()) {
+        if let Some(secs) = std::env::var("GEAR_COMP_TEST_ZOOMLOOP").ok().and_then(|v| v.parse::<f64>().ok()) {
             thread_local! { static L: std::cell::Cell<(u64, u64, Option<Instant>, bool, u64)> = const { std::cell::Cell::new((0, 0, None, true, 0)) }; }
             let (mut k, mut bands, t0, mut zoom_in, mut notches) = L.with(|c| c.get());
             if self.boot.is_none() && self.opening.is_none() && self.caching_wait.is_none() {
@@ -4690,9 +4690,9 @@ impl eframe::App for App {
                 _ctx.request_repaint();
             }
         }
-        // ADAM_TEST_TWEAK=<Digital Film node>: once open, its film push and intensity changed at
-        // each frame for 90 frames (like a slider dragged), then Gear Comp quits (ADAM_DIAG: each frame)
-        if let Some(name) = std::env::var_os("ADAM_TEST_TWEAK") {
+        // GEAR_COMP_TEST_TWEAK=<Digital Film node>: once open, its film push and intensity changed at
+        // each frame for 90 frames (like a slider dragged), then Gear Comp quits (GEAR_COMP_DIAG: each frame)
+        if let Some(name) = std::env::var_os("GEAR_COMP_TEST_TWEAK") {
             thread_local! { static W: std::cell::Cell<u32> = const { std::cell::Cell::new(0) }; }
             if self.boot.is_none() && self.opening.is_none() && self.caching_wait.is_none() {
                 let k = W.with(|c| { c.set(c.get() + 1); c.get() });
@@ -4708,7 +4708,7 @@ impl eframe::App for App {
                 _ctx.request_repaint();
             }
         }
-        if std::env::var_os("ADAM_TEST_UNDO").is_none() || self.boot.is_some() {
+        if std::env::var_os("GEAR_COMP_TEST_UNDO").is_none() || self.boot.is_some() {
             return;
         }
         thread_local! { static K: std::cell::Cell<u32> = const { std::cell::Cell::new(0) }; }
@@ -4719,12 +4719,12 @@ impl eframe::App for App {
             [egui::Event::Key { key, physical_key: Some(key), pressed: true, repeat: false, modifiers: m },
              egui::Event::Key { key, physical_key: Some(key), pressed: false, repeat: false, modifiers: m }]
         };
-        if r.is_positive() && std::env::var("ADAM_TEST_UNDO").as_deref() != Ok("backdrop") {
+        if r.is_positive() && std::env::var("GEAR_COMP_TEST_UNDO").as_deref() != Ok("backdrop") {
             raw.events.push(egui::Event::PointerMoved(r.center()));
         }
-        // ADAM_TEST_UNDO=backdrop: Shift+B around two nodes, then the backdrop dragged 100 px
+        // GEAR_COMP_TEST_UNDO=backdrop: Shift+B around two nodes, then the backdrop dragged 100 px
         // by its title (do the nodes follow?), then Ctrl+drag (it alone?)
-        if std::env::var("ADAM_TEST_UNDO").as_deref() == Ok("backdrop") {
+        if std::env::var("GEAR_COMP_TEST_UNDO").as_deref() == Ok("backdrop") {
             let (gpan, gzoom) = (self.graph_ui.pan, self.graph_ui.zoom);
             let to_scr = |q: [f32; 2]| r.min + gpan + egui::vec2(q[0], q[1]) * gzoom;
             let names = ["Ramp73", "Write70"];
@@ -4811,8 +4811,8 @@ impl eframe::App for App {
             }
             return;
         }
-        // ADAM_TEST_UNDO=m: M key, mouse over the graph (Merge created?)
-        if std::env::var("ADAM_TEST_UNDO").as_deref() == Ok("m") {
+        // GEAR_COMP_TEST_UNDO=m: M key, mouse over the graph (Merge created?)
+        if std::env::var("GEAR_COMP_TEST_UNDO").as_deref() == Ok("m") {
             match k {
                 100 => {
                     diag_line(&format!("m: {n} nodes, selection {:?}", self.graph_ui.selected));
@@ -4827,10 +4827,10 @@ impl eframe::App for App {
             }
             return;
         }
-        // ADAM_TEST_UNDO=unrecorded: a node moved (a step of the history), then moved again with
+        // GEAR_COMP_TEST_UNDO=unrecorded: a node moved (a step of the history), then moved again with
         // no action ending (as the wheel on a knob or the assistant change a setting), then
         // Ctrl+Z and Ctrl+Y: the undo takes back the second move alone, the redo brings it back
-        if std::env::var("ADAM_TEST_UNDO").as_deref() == Ok("unrecorded") {
+        if std::env::var("GEAR_COMP_TEST_UNDO").as_deref() == Ok("unrecorded") {
             let pos = |e: &Engine| e.graph.ids().next().and_then(|i| e.graph.get(i)).map(|x| x.pos);
             match k {
                 100 => {
@@ -4865,8 +4865,8 @@ impl eframe::App for App {
             }
             return;
         }
-        // ADAM_TEST_UNDO=save: Ctrl+S as if coming from a detached window (replay)
-        if std::env::var("ADAM_TEST_UNDO").as_deref() == Ok("save") {
+        // GEAR_COMP_TEST_UNDO=save: Ctrl+S as if coming from a detached window (replay)
+        if std::env::var("GEAR_COMP_TEST_UNDO").as_deref() == Ok("save") {
             match k {
                 100 => {
                     if let Some(n) = self.engine.graph.get_mut(0) {
@@ -4888,7 +4888,7 @@ impl eframe::App for App {
         }
         match k {
             100 => {
-                let target = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).is_some_and(|x| x.name == std::env::var("ADAM_TEST_UNDO").unwrap_or_default()));
+                let target = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).is_some_and(|x| x.name == std::env::var("GEAR_COMP_TEST_UNDO").unwrap_or_default()));
                 self.graph_ui.selected = target;
                 self.graph_ui.selection.clear();
                 diag_line(&format!("undo: {n} nodes, selection {target:?}, graph {r:?}"));
@@ -4976,10 +4976,10 @@ impl eframe::App for App {
             self.message = crate::i18n::t_dyn(&e);
         }
         self.raw_jobs_card(root.ctx());
-        // ADAM_TEST_VIEWER=<json>: viewer_settings applied 5 s after start, plus "workspace"
+        // GEAR_COMP_TEST_VIEWER=<json>: viewer_settings applied 5 s after start, plus "workspace"
         // (a preset's name), "b_view" (viewer input given to B's node id) and "scope" (0 waveform,
         // 1 parade, 2 vectorscope, 3 RGB overlay) (tests)
-        if let Ok(js) = std::env::var("ADAM_TEST_VIEWER") {
+        if let Ok(js) = std::env::var("GEAR_COMP_TEST_VIEWER") {
             static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             if root.ctx().input(|i| i.time) > 5.0 && !DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
                 let a: serde_json::Value = serde_json::from_str(&js).unwrap_or_default();
@@ -4995,7 +4995,7 @@ impl eframe::App for App {
                 }
                 let sel = self.graph_ui.selected;
                 let r = viewer_settings(&a, &mut self.review, &mut self.compare, &mut self.exposure, &mut self.prefs, &mut self.engine, sel, (&mut self.view3d, &mut self.view3d_keep), &mut self.v2d);
-                trace(&format!("ADAM_TEST_VIEWER: {r:?}"));
+                trace(&format!("GEAR_COMP_TEST_VIEWER: {r:?}"));
             }
         }
         // Digital Film grain computed separately: redraw until it is ready
@@ -5043,7 +5043,7 @@ impl eframe::App for App {
         self.refresh_write_issues();
         {
             // the window resized for a capture: the image fitted again while it settles (15 s)
-            if std::env::var_os("ADAM_TEST_WINDOW").is_some() && root.ctx().input(|i| i.time) < 15.0 {
+            if std::env::var_os("GEAR_COMP_TEST_WINDOW").is_some() && root.ctx().input(|i| i.time) < 15.0 {
                 self.fit_pending = true;
                 // (a first layout: its columns fitted again at the new size, as at a real first start)
                 static FIRST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -5051,11 +5051,11 @@ impl eframe::App for App {
                     self.column_fit = true;
                 }
             }
-            // ADAM_TEST_CHAT: an exchange in the assistant's panel (captures of its bubbles)
-            if std::env::var_os("ADAM_TEST_CHAT").is_some() && self.assistant.lines.is_empty() {
+            // GEAR_COMP_TEST_CHAT: an exchange in the assistant's panel (captures of its bubbles)
+            if std::env::var_os("GEAR_COMP_TEST_CHAT").is_some() && self.assistant.lines.is_empty() {
                 self.assistant.lines.push(crate::assistant::Line::User("Why does the seat look warmer than on the plate?".into()));
                 self.assistant.lines.push(crate::assistant::Line::Model("Grade1 applies a gain of 1.18 / 1.16 / 1.12 on the seat, through the Cryptomatte mask “Seat”. Red is pushed about 5 % more than blue.".into()));
-                if std::env::var("ADAM_TEST_CHAT").is_ok_and(|v| v == "done") {
+                if std::env::var("GEAR_COMP_TEST_CHAT").is_ok_and(|v| v == "done") {
                     self.assistant.lines.push(crate::assistant::Line::Done("Gain balanced".into()));
                 } else {
                     let s = |l: &str, d: &str| crate::assistant::Suggestion { label: l.into(), done: d.into(), request: l.into() };
@@ -5075,52 +5075,52 @@ impl eframe::App for App {
             if std::mem::take(&mut self.graph_ui.toggle_thumbs) {
                 self.thumbs.enabled = !self.thumbs.enabled;
             }
-            // ADAM_TEST_ASSISTANT: the assistant panel open (every frame: its preferences load late; not saved)
-            if std::env::var_os("ADAM_TEST_ASSISTANT").is_some() {
+            // GEAR_COMP_TEST_ASSISTANT: the assistant panel open (every frame: its preferences load late; not saved)
+            if std::env::var_os("GEAR_COMP_TEST_ASSISTANT").is_some() {
                 self.assistant.prefs.panel_open = true;
             }
         }
-        // tests (screenshots): ADAM_TEST_SELECT=<node> selects that node once the scene is up;
-        // ADAM_TEST_PREFS: Settings open at the same time
+        // tests (screenshots): GEAR_COMP_TEST_SELECT=<node> selects that node once the scene is up;
+        // GEAR_COMP_TEST_PREFS: Settings open at the same time
         {
             static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             if root.ctx().input(|i| i.time) > 3.0 && !DONE.swap(true, std::sync::atomic::Ordering::Relaxed) {
-                if let Some(name) = std::env::var_os("ADAM_TEST_SELECT") {
+                if let Some(name) = std::env::var_os("GEAR_COMP_TEST_SELECT") {
                     let name = name.to_string_lossy().to_string();
                     if let Some(id) = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).is_some_and(|n| n.name == name)) {
                         self.graph_ui.selected = Some(id);
                         self.graph_ui.selection = [id].into_iter().collect();
                     }
                 }
-                // ADAM_TEST_PANEL=<add-on>/<panel>: that panel open
-                if let Some(i) = std::env::var("ADAM_TEST_PANEL").ok().and_then(|k| addon_panels::by_key(&k)) {
+                // GEAR_COMP_TEST_PANEL=<add-on>/<panel>: that panel open
+                if let Some(i) = std::env::var("GEAR_COMP_TEST_PANEL").ok().and_then(|k| addon_panels::by_key(&k)) {
                     self.show_tab(i);
                 }
-                if std::env::var_os("ADAM_TEST_PREFS").is_some() {
+                if std::env::var_os("GEAR_COMP_TEST_PREFS").is_some() {
                     self.open_prefs();
                 }
-                // ADAM_TEST_CUSTOMIZE: the Customise window open at startup (captures)
-                if std::env::var_os("ADAM_TEST_CUSTOMIZE").is_some() {
+                // GEAR_COMP_TEST_CUSTOMIZE: the Customise window open at startup (captures)
+                if std::env::var_os("GEAR_COMP_TEST_CUSTOMIZE").is_some() {
                     self.dialogs.customize = true;
                 }
-                // ADAM_TEST_BAR_FOLDED: the viewer bar folded to its summary line
-                if std::env::var_os("ADAM_TEST_BAR_FOLDED").is_some() {
+                // GEAR_COMP_TEST_BAR_FOLDED: the viewer bar folded to its summary line
+                if std::env::var_os("GEAR_COMP_TEST_BAR_FOLDED").is_some() {
                     root.ctx().data_mut(|d| d.insert_persisted(egui::Id::new("vb_all_folded"), true));
                 }
-                // ADAM_TEST_WORKSPACE=<name>: that layout; ADAM_TEST_SCOPE=k: that scope (0 waveform,
-                // 1 parade, 2 vectorscope, 3 RGB overlay); ADAM_TEST_PLAY: playback started (scopes during playback)
-                if let Some(w) = std::env::var_os("ADAM_TEST_WORKSPACE") {
+                // GEAR_COMP_TEST_WORKSPACE=<name>: that layout; GEAR_COMP_TEST_SCOPE=k: that scope (0 waveform,
+                // 1 parade, 2 vectorscope, 3 RGB overlay); GEAR_COMP_TEST_PLAY: playback started (scopes during playback)
+                if let Some(w) = std::env::var_os("GEAR_COMP_TEST_WORKSPACE") {
                     self.apply_workspace(&w.to_string_lossy());
                 }
-                if let Some(k) = std::env::var("ADAM_TEST_SCOPE").ok().and_then(|k| k.parse::<usize>().ok()) {
+                if let Some(k) = std::env::var("GEAR_COMP_TEST_SCOPE").ok().and_then(|k| k.parse::<usize>().ok()) {
                     self.scopes.mode = k.min(scopes::MODES.len() - 1);
                 }
-                if std::env::var_os("ADAM_TEST_PLAY").is_some() {
+                if std::env::var_os("GEAR_COMP_TEST_PLAY").is_some() {
                     self.timeline.play(1);
                 }
-                // ADAM_TEST_PANIC: a worker thread panics (the process must end once reported);
+                // GEAR_COMP_TEST_PANIC: a worker thread panics (the process must end once reported);
                 // =recoverable: inside adam_core::panics::recoverable (it must keep running)
-                if let Ok(k) = std::env::var("ADAM_TEST_PANIC") {
+                if let Ok(k) = std::env::var("GEAR_COMP_TEST_PANIC") {
                     std::thread::spawn(move || {
                         if k == "recoverable" {
                             let _ = adam_core::panics::recoverable(|| panic!("test panic, recoverable"));
@@ -5131,8 +5131,8 @@ impl eframe::App for App {
                 }
             }
         }
-        // tests: ADAM_TEST_VIEWS=name,name…: displays these nodes one after the other, every 40 s
-        if let Some(v) = std::env::var_os("ADAM_TEST_VIEWS") {
+        // tests: GEAR_COMP_TEST_VIEWS=name,name…: displays these nodes one after the other, every 40 s
+        if let Some(v) = std::env::var_os("GEAR_COMP_TEST_VIEWS") {
             let now = root.ctx().input(|i| i.time);
             let names: Vec<String> = v.to_string_lossy().split(',').map(|s| s.trim().to_string()).collect();
             let k = (now / 40.0) as usize;
@@ -5145,12 +5145,12 @@ impl eframe::App for App {
                 }
             }
         }
-        // tests: ADAM_TEST_READ=<file> loads a Read at 6 s; ADAM_TEST_RECOMPOSE: Alt+A at 14 s
+        // tests: GEAR_COMP_TEST_READ=<file> loads a Read at 6 s; GEAR_COMP_TEST_RECOMPOSE: Alt+A at 14 s
         {
             let now = root.ctx().input(|i| i.time);
             static STEP: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
             use std::sync::atomic::Ordering::SeqCst;
-            if let (Some(p), true) = (std::env::var_os("ADAM_TEST_READ"), now > 6.0 && STEP.load(SeqCst) == 0) {
+            if let (Some(p), true) = (std::env::var_os("GEAR_COMP_TEST_READ"), now > 6.0 && STEP.load(SeqCst) == 0) {
                 STEP.store(1, SeqCst);
                 if let Ok((src, keep)) = self.engine.read_file(Path::new(&p)) {
                     let r = self.engine.graph.add("ReadTest", NodeKind::read(src, keep), vec![], [0.0, 0.0]);
@@ -5158,16 +5158,16 @@ impl eframe::App for App {
                     self.engine.graph.set_viewed(Some(r));
                     self.graph_ui.viewed = Some(r);
                     self.graph_ui.selected = Some(r);
-                    // ADAM_TEST_CRYPTO: a Grade under this Read, then a Cryptomatte created with the Grade selected
-                    if std::env::var_os("ADAM_TEST_CRYPTO").is_some() {
+                    // GEAR_COMP_TEST_CRYPTO: a Grade under this Read, then a Cryptomatte created with the Grade selected
+                    if std::env::var_os("GEAR_COMP_TEST_CRYPTO").is_some() {
                         self.graph_ui.selection = [r].into_iter().collect();
                         self.graph_ui.create_node(&mut self.engine, egui::Pos2::ZERO, NodeKind::ColorGrade(Box::default()), egui::pos2(0.0, 150.0), true);
                         let crypto = NodeKind::Cryptomatte { layer: String::new(), selection: vec![], matte_only: false, preview: true, strokes: vec![], edge_colours: true };
                         self.graph_ui.create_node(&mut self.engine, egui::Pos2::ZERO, crypto, egui::pos2(300.0, 150.0), false);
                         self.graph_ui.frame_all();
                     }
-                    // ADAM_TEST_ANIM: a Chromatic under this Read, amount animated (keys 1 and 50), frame 25
-                    if std::env::var_os("ADAM_TEST_ANIM").is_some() {
+                    // GEAR_COMP_TEST_ANIM: a Chromatic under this Read, amount animated (keys 1 and 50), frame 25
+                    if std::env::var_os("GEAR_COMP_TEST_ANIM").is_some() {
                         let c = self.engine.graph.add("Chromatic1", NodeKind::Chromatic(Box::default()), vec![Some(r), None], [0.0, 120.0]);
                         let mut cv = adam_engine::Curve::default();
                         cv.set_key(1.0, 0.0);
@@ -5180,8 +5180,8 @@ impl eframe::App for App {
                         self.graph_ui.selected = Some(c);
                         self.engine.set_frame(25);
                     }
-                    // ADAM_TEST_HSHUFFLE: a HardShuffle under this Read, selected (B = A = the Read)
-                    if std::env::var_os("ADAM_TEST_HSHUFFLE").is_some() {
+                    // GEAR_COMP_TEST_HSHUFFLE: a HardShuffle under this Read, selected (B = A = the Read)
+                    if std::env::var_os("GEAR_COMP_TEST_HSHUFFLE").is_some() {
                         let hp = adam_engine::HardShuffleParams { in2: "N".into(), out2: "mine".into(), map1: [2, 1, 0, -2], ..Default::default() };
                         let h = self.engine.graph.add("HardShuffle1", NodeKind::HardShuffle(Box::new(hp)), vec![Some(r), Some(r)], [0.0, 120.0]);
                         self.engine.graph.set_viewed(Some(h));
@@ -5190,15 +5190,15 @@ impl eframe::App for App {
                     }
                 }
             }
-            if std::env::var_os("ADAM_TEST_RECOMPOSE").is_some() && now > 14.0 && STEP.load(SeqCst) == 1 {
+            if std::env::var_os("GEAR_COMP_TEST_RECOMPOSE").is_some() && now > 14.0 && STEP.load(SeqCst) == 1 {
                 STEP.store(2, SeqCst);
                 self.recompose_request = self.graph_ui.selected;
             }
         }
-        // cache measurement: ADAM_TEST_CACHE=<node to paint>: cold 1:1 zoom, back, 1:1 zoom
+        // cache measurement: GEAR_COMP_TEST_CACHE=<node to paint>: cold 1:1 zoom, back, 1:1 zoom
         // (warm), 10 s of painting, 1:1 zoom; for each step, time until calm and tiles
         // computed / uploaded / discarded
-        if let Ok(target) = std::env::var("ADAM_TEST_CACHE") {
+        if let Ok(target) = std::env::var("GEAR_COMP_TEST_CACHE") {
             use std::sync::Mutex;
             struct St {
                 phase: usize,
@@ -5270,9 +5270,9 @@ impl eframe::App for App {
                 st.base = life;
             }
         }
-        // measurement: ADAM_TEST_BRUSH=<Cryptomatte node>: hover (10-15 s) then simulated painting
+        // measurement: GEAR_COMP_TEST_BRUSH=<Cryptomatte node>: hover (10-15 s) then simulated painting
         // (15-25 s), duration of each frame; result on stderr, then Gear Comp closes
-        if let Ok(target) = std::env::var("ADAM_TEST_BRUSH") {
+        if let Ok(target) = std::env::var("GEAR_COMP_TEST_BRUSH") {
             use std::sync::Mutex;
             static LAST: Mutex<Option<Instant>> = Mutex::new(None);
             static HOVER: Mutex<Vec<f64>> = Mutex::new(Vec::new());
@@ -5289,7 +5289,7 @@ impl eframe::App for App {
                 self.graph_ui.selected = id;
                 self.graph_ui.selection = id.into_iter().collect();
                 self.brush.on = true;
-                if std::env::var_os("ADAM_PAINT_ONLY").is_some() {
+                if std::env::var_os("GEAR_COMP_PAINT_ONLY").is_some() {
                     self.engine.paint_only = id;
                 }
             } else if (10.0..15.0).contains(&now) {
@@ -5415,8 +5415,8 @@ impl eframe::App for App {
                 }
             }
         }
-        // ADAM_CAUS_TEST=<node>: "From render" then "Bake" at startup (tests)
-        if let Some(name) = std::env::var_os("ADAM_CAUS_TEST") {
+        // GEAR_COMP_CAUS_TEST=<node>: "From render" then "Bake" at startup (tests)
+        if let Some(name) = std::env::var_os("GEAR_COMP_CAUS_TEST") {
             static ONCE: std::sync::Once = std::sync::Once::new();
             let name = name.to_string_lossy().to_string();
             let found = self.engine.graph.ids().find(|&i| self.engine.graph.get(i).map(|n| n.name == name).unwrap_or(false));
@@ -5671,8 +5671,8 @@ impl eframe::App for App {
         #[cfg(feature = "corpo")]
         {
             let now = ctx.input(|i| i.time);
-            // ADAM_CORPO_JOIN=address|name|code: joins the session at startup (tests)
-            if let Some(v) = std::env::var("ADAM_CORPO_JOIN").ok().filter(|_| !self.corpo.active()) {
+            // GEAR_COMP_CORPO_JOIN=address|name|code: joins the session at startup (tests)
+            if let Some(v) = std::env::var("GEAR_COMP_CORPO_JOIN").ok().filter(|_| !self.corpo.active()) {
                 static TRIED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
                 if !TRIED.swap(true, std::sync::atomic::Ordering::SeqCst) {
                     let mut f = v.splitn(3, '|');
@@ -5686,8 +5686,8 @@ impl eframe::App for App {
             if self.corpo.active() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
-            // ADAM_CORPO_TEST_RENAME=name: renames the first Read after 15 s (tests)
-            if let (Ok(name), true) = (std::env::var("ADAM_CORPO_TEST_RENAME"), now > 15.0) {
+            // GEAR_COMP_CORPO_TEST_RENAME=name: renames the first Read after 15 s (tests)
+            if let (Ok(name), true) = (std::env::var("GEAR_COMP_CORPO_TEST_RENAME"), now > 15.0) {
                 static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
                 if !DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
                     let id = self.engine.graph.ids().find(|&i| matches!(self.engine.graph.get(i).map(|n| &n.kind), Some(NodeKind::Read { .. })));
@@ -6262,9 +6262,9 @@ impl eframe::App for App {
         self.close_others_step(ctx);
         self.paint_pane_ring(ctx);
 
-        // ADAM_OPEN=<scene>: opens this scene from Gear Comp, once started (loading screen
+        // GEAR_COMP_OPEN=<scene>: opens this scene from Gear Comp, once started (loading screen
         // tests), at the same point of the frame as the Open menu (after the windows)
-        if let Some(p) = std::env::var_os("ADAM_OPEN").filter(|_| ctx.input(|i| i.time) > 2.0) {
+        if let Some(p) = std::env::var_os("GEAR_COMP_OPEN").filter(|_| ctx.input(|i| i.time) > 2.0) {
             static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             if !DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
                 self.open_scene(PathBuf::from(p));
@@ -6281,7 +6281,7 @@ impl eframe::App for App {
         // --play started, the capture's next step (after the viewer: it says whether its frame is complete)
         self.capture_pass(ctx);
         trace("end of the frame");
-        // ADAM_TEST_TWEAK: viewer tiles overwritten by another computation of the same frame
+        // GEAR_COMP_TEST_TWEAK: viewer tiles overwritten by another computation of the same frame
         // (thumbnails, histogram…) before the display draws them
         if let Some((slots, sums)) = TWEAK_SEEN.with(|t| t.borrow_mut().take()) {
             let now: Vec<u64> = self.engine.read_tiles_half(&slots).iter().map(|w| words_sum(w)).collect();
@@ -6329,13 +6329,13 @@ fn window_icon() -> std::sync::Arc<egui::IconData> {
 }
 
 /// --home: this run's settings, data and caches all under `home` (adam_core::platform reads
-/// ADAM_HOME), and the cache folders the environment may name for the user's own sessions left
+/// GEAR_COMP_HOME), and the cache folders the environment may name for the user's own sessions left
 /// aside (the settings of the isolated session give their own).
 fn start_isolated(home: &Path) -> anyhow::Result<()> {
     std::fs::create_dir_all(home).map_err(|e| anyhow::anyhow!("--home {}: {e}", home.display()))?;
     let home = std::path::absolute(home)?;
-    std::env::set_var("ADAM_HOME", &home);
-    for v in ["ADAM_CACHE", "ADAM_SEQ_CACHE", "ADAM_NODE_CACHE"] {
+    std::env::set_var("GEAR_COMP_HOME", &home);
+    for v in ["GEAR_COMP_CACHE", "GEAR_COMP_SEQ_CACHE", "GEAR_COMP_NODE_CACHE"] {
         std::env::remove_var(v);
     }
     Ok(())
@@ -6393,11 +6393,11 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
     let _ = adam_core::platform::make_private_dir(&adam_core::platform::data_dir());
     // the program's name, then what the launch options left (the file to open, or a mode and its own arguments)
     let args: Vec<String> = std::env::args().take(1).chain(launch.rest.iter().cloned()).collect();
-    // Linux: X11 (XWayland under a Wayland desktop) unless ADAM_WAYLAND=1. Under Wayland the
+    // Linux: X11 (XWayland under a Wayland desktop) unless GEAR_COMP_WAYLAND=1. Under Wayland the
     // window toolkit receives no dropped files and cannot move the pointer or place windows,
     // which the graph, the sliders and the detached panels rely on. Done before any thread starts.
     #[cfg(all(unix, not(target_os = "macos")))]
-    if std::env::var_os("DISPLAY").is_some() && std::env::var_os("ADAM_WAYLAND").is_none_or(|v| v != "1") {
+    if std::env::var_os("DISPLAY").is_some() && std::env::var_os("GEAR_COMP_WAYLAND").is_none_or(|v| v != "1") {
         std::env::remove_var("WAYLAND_DISPLAY");
     }
     let t0 = Instant::now();
@@ -6407,8 +6407,8 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
     let user_prefs = prefs::Prefs::load();
     shortcuts::install(&user_prefs.shortcut_keys);
     user_prefs.export_env();
-    // ADAM_LANG=fr|en: forced language (tests), otherwise the one from Settings
-    i18n::set_language(&std::env::var("ADAM_LANG").unwrap_or_else(|_| user_prefs.language.clone()));
+    // GEAR_COMP_LANG=fr|en: forced language (tests), otherwise the one from Settings
+    i18n::set_language(&std::env::var("GEAR_COMP_LANG").unwrap_or_else(|_| user_prefs.language.clone()));
     // gear-comp --agent scene.gcomp script.json: agent tools replayed without a window
     if args.get(1).map(String::as_str) == Some("--agent") {
         return agent_cli::run(&args[2..]);
@@ -6507,7 +6507,7 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
     setup.power_preference = wgpu::PowerPreference::HighPerformance;
     // the shipped lavapipe among the adapters (no measurable cost at startup): a machine without
     // a card opens on it rather than on Microsoft's WARP, and Settings > Run on the processor
-    // (ADAM_GPU=cpu) picks it
+    // (GEAR_COMP_GPU=cpu) picks it
     adam_engine::soft_gpu::register();
     let want_cpu = adam_engine::soft_gpu::asked(None);
     setup.native_adapter_selector = Some(Arc::new(move |adapters: &[wgpu::Adapter], surface: Option<&wgpu::Surface<'_>>| pick_adapter(adapters, surface, want_cpu)));
@@ -6526,15 +6526,17 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
                 .with_decorations(false)
                 .with_drag_and_drop(true)
                 .with_title("Gear Comp")
+                // (Linux: the menu entry it belongs to, gear-comp.desktop)
+                .with_app_id("gear-comp")
                 .with_icon(window_icon()),
         ),
         // display without waiting for vsync: with a detached window (Node Graph on a 2nd screen),
         // each window waited for its sync, two waits per frame (≈ 33 ms at 60 Hz);
-        // ADAM_VSYNC=1 restores the wait
+        // GEAR_COMP_VSYNC=1 restores the wait
         wgpu_options: WgpuConfiguration {
             wgpu_setup: WgpuSetup::CreateNew(setup),
             surface: egui_wgpu::SurfaceConfig {
-                present_mode: if std::env::var_os("ADAM_VSYNC").is_some() { wgpu::PresentMode::AutoVsync } else { wgpu::PresentMode::AutoNoVsync },
+                present_mode: if std::env::var_os("GEAR_COMP_VSYNC").is_some() { wgpu::PresentMode::AutoVsync } else { wgpu::PresentMode::AutoNoVsync },
                 desired_maximum_frame_latency: Some(1),
             },
             ..Default::default()
@@ -6544,8 +6546,8 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
         ..Default::default()
     };
 
-    // ADAM_GRAPH: open a graph other than the one next to the source (tests)
-    let graph_path: Option<PathBuf> = std::env::var_os("ADAM_GRAPH").map(PathBuf::from).or_else(|| match arg.as_deref() {
+    // GEAR_COMP_GRAPH: open a graph other than the one next to the source (tests)
+    let graph_path: Option<PathBuf> = std::env::var_os("GEAR_COMP_GRAPH").map(PathBuf::from).or_else(|| match arg.as_deref() {
         Some(a) if is_scene => Some(PathBuf::from(a)),
         // a file that could not be opened: an untitled scene, as without a file (not one saved
         // as "synthetic_64x64.gcomp" in the working folder)
@@ -6553,13 +6555,13 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
         _ => None,
     });
     // the path names a scene to open, not where the scene of the image given would be saved
-    let scene_asked = std::env::var_os("ADAM_GRAPH").is_some() || is_scene;
+    let scene_asked = std::env::var_os("GEAR_COMP_GRAPH").is_some() || is_scene;
     let source = Arc::new(std::sync::Mutex::new(Some(source)));
     // --play, --capture: acted on once the window is up
     let launched = capture::Live::new(&launch);
     trace("source read, opening the window");
     eframe::run_native(
-        "Adam",
+        "Gear Comp",
         options,
         Box::new(move |cc| {
             theme::apply(&cc.egui_ctx);
@@ -6626,7 +6628,7 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
                 .graph
                 .ids()
                 .find(|&i| {
-                    let want = std::env::var("ADAM_VIEW").unwrap_or_else(|_| "Merge1".into());
+                    let want = std::env::var("GEAR_COMP_VIEW").unwrap_or_else(|_| "Merge1".into());
                     engine.graph.get(i).map(|n| n.name == want).unwrap_or(false)
                 })
                 .or(engine.graph.ids().last());
@@ -6716,9 +6718,9 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
                 pix_val: None,
                 pix_t: 0.0,
                 timeline: {
-                    // ADAM_AUTOPLAY: playback right at opening (measurements)
+                    // GEAR_COMP_AUTOPLAY: playback right at opening (measurements)
                     let mut t = timeline::Timeline::default();
-                    if std::env::var_os("ADAM_AUTOPLAY").is_some() {
+                    if std::env::var_os("GEAR_COMP_AUTOPLAY").is_some() {
                         t.play(1);
                     }
                     t
@@ -6843,8 +6845,8 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
                 eval_ms: 0.0,
                 last_level: 1,
                 ram_check_t: 0.0,
-                // ADAM_TEST_PROXY=1..3: proxy on from the start (test screenshots)
-                proxy: std::env::var("ADAM_TEST_PROXY").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
+                // GEAR_COMP_TEST_PROXY=1..3: proxy on from the start (test screenshots)
+                proxy: std::env::var("GEAR_COMP_TEST_PROXY").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
                 proxy_last: 1,
                 play_auto: 1,
                 play_auto_check: 0.0,
@@ -7643,7 +7645,7 @@ fn unix_now() -> u64 {
 
 /// Progress of the Write render in progress, read by
 /// other tools on this PC (LorasMaker's worker shows it in its Machines tab, with the end time).
-/// File: LOCALAPPDATA/Adam/render_status.json.
+/// File: LOCALAPPDATA/GearComp/render_status.json.
 fn render_status_path() -> Option<std::path::PathBuf> {
     // (the data folder: an isolated session's own under --home)
     std::env::var_os("LOCALAPPDATA").map(|_| adam_core::platform::data_dir().join("render_status.json"))
@@ -7923,19 +7925,19 @@ fn low_priority() {
     adam_core::platform::lower_thread_priority();
 }
 
-/// ADAM_SCREENSHOT=<file.png>: capture of the window after ADAM_SCREENSHOT_AT seconds
+/// GEAR_COMP_SCREENSHOT=<file.png>: capture of the window after GEAR_COMP_SCREENSHOT_AT seconds
 /// (12 by default), by Gear Comp itself (works even with a locked session). For tests.
-/// ADAM_SCREENSHOT_EVERY=<seconds>: then again every that many seconds, into <file>_001.png,
+/// GEAR_COMP_SCREENSHOT_EVERY=<seconds>: then again every that many seconds, into <file>_001.png,
 /// <file>_002.png… (an agent drives the window meanwhile, e.g. select_nodes then a capture).
 fn screenshot_hook(ctx: &egui::Context) {
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
     static ASKED: AtomicBool = AtomicBool::new(false);
     static TAKEN: AtomicU32 = AtomicU32::new(0);
-    let Some(base) = std::env::var_os("ADAM_SCREENSHOT") else {
+    let Some(base) = std::env::var_os("GEAR_COMP_SCREENSHOT") else {
         return;
     };
-    let at: f64 = std::env::var("ADAM_SCREENSHOT_AT").ok().and_then(|v| v.parse().ok()).unwrap_or(12.0);
-    let every: Option<f64> = std::env::var("ADAM_SCREENSHOT_EVERY").ok().and_then(|v| v.parse().ok()).filter(|v: &f64| *v > 0.0);
+    let at: f64 = std::env::var("GEAR_COMP_SCREENSHOT_AT").ok().and_then(|v| v.parse().ok()).unwrap_or(12.0);
+    let every: Option<f64> = std::env::var("GEAR_COMP_SCREENSHOT_EVERY").ok().and_then(|v| v.parse().ok()).filter(|v: &f64| *v > 0.0);
     let now = ctx.input(|i| i.time);
     let due = match every {
         // capture k (from 0) at `at + k × every`, the next one asked once the previous is written
@@ -7972,13 +7974,13 @@ fn screenshot_hook(ctx: &egui::Context) {
     }
 }
 
-/// Diagnostic tracer: if ADAM_TRACE gives a file, each step of the frame is logged there
+/// Diagnostic tracer: if GEAR_COMP_TRACE gives a file, each step of the frame is logged there
 /// (timestamped, written immediately) to see where Gear Comp hangs.
 pub(crate) fn trace(stage: &str) {
     use std::io::Write;
     static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> = std::sync::OnceLock::new();
     static T0: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    let f = FILE.get_or_init(|| std::env::var_os("ADAM_TRACE").and_then(|p| std::fs::File::create(p).ok()).map(std::sync::Mutex::new));
+    let f = FILE.get_or_init(|| std::env::var_os("GEAR_COMP_TRACE").and_then(|p| std::fs::File::create(p).ok()).map(std::sync::Mutex::new));
     if let Some(m) = f {
         let t = T0.get_or_init(Instant::now).elapsed().as_secs_f64();
         if let Ok(mut fh) = m.lock() {
@@ -8157,8 +8159,8 @@ fn grade_knobs(ui: &mut egui::Ui, gp: &mut adam_engine::GradeParams, part: Grade
 
 fn grade_panel(ui: &mut egui::Ui, gp: &mut adam_engine::GradeParams) {
     let section = |ui: &mut egui::Ui, title: &str, open: bool, body: &mut dyn FnMut(&mut egui::Ui)| {
-        // ADAM_TEST_SECTION=<title>: that section alone open (test screenshots)
-        let open = std::env::var("ADAM_TEST_SECTION").map(|s| s == title).unwrap_or(open);
+        // GEAR_COMP_TEST_SECTION=<title>: that section alone open (test screenshots)
+        let open = std::env::var("GEAR_COMP_TEST_SECTION").map(|s| s == title).unwrap_or(open);
         crate::theme::section(ui, title, open, |ui| body(ui));
     };
     use GradeKnobs as K;
@@ -9106,8 +9108,8 @@ impl App {
                 self.graph_ui.viewed = self.engine.graph.viewed();
             }
             // middle click: go to the node connected to this input in the graph
-            // ADAM_TEST_FOCUS_INPUT=<n>: simulated middle click on input n at 25 s (tests)
-            let test = std::env::var("ADAM_TEST_FOCUS_INPUT").ok().and_then(|v| v.parse::<usize>().ok()) == Some(k + 1) && {
+            // GEAR_COMP_TEST_FOCUS_INPUT=<n>: simulated middle click on input n at 25 s (tests)
+            let test = std::env::var("GEAR_COMP_TEST_FOCUS_INPUT").ok().and_then(|v| v.parse::<usize>().ok()) == Some(k + 1) && {
                 static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
                 ui.input(|i| i.time) > 25.0 && !DONE.swap(true, std::sync::atomic::Ordering::SeqCst)
             };
@@ -9497,8 +9499,8 @@ impl App {
         let bar = egui::Rect::from_min_max(egui::pos2(band.min.x - 2.0, top), egui::pos2(band.max.x - 4.0, top + 22.0));
         let viewed = self.graph_ui.viewed;
         let now = ui.input(|i| i.time);
-        // ADAM_TEST_PIXEL=x,y: that pixel of the image read as if under the mouse (captures)
-        let test_pixel = std::env::var("ADAM_TEST_PIXEL").ok().and_then(|v| v.split_once(',').and_then(|(x, y)| Some((x.trim().parse::<u32>().ok()?, y.trim().parse::<u32>().ok()?))));
+        // GEAR_COMP_TEST_PIXEL=x,y: that pixel of the image read as if under the mouse (captures)
+        let test_pixel = std::env::var("GEAR_COMP_TEST_PIXEL").ok().and_then(|v| v.split_once(',').and_then(|(x, y)| Some((x.trim().parse::<u32>().ok()?, y.trim().parse::<u32>().ok()?))));
         // pixel under the mouse (image coordinates, full resolution)
         let at = if test_pixel.is_some() { test_pixel } else { resp.hover_pos().and_then(|p| {
             // (side by side: each half shows the middle of the view; only one compare is on)
@@ -9842,8 +9844,8 @@ impl App {
         if self.fit_pending || fit_key {
             self.fit(rect, ppp);
             self.fit_pending = false;
-            // ADAM_ZOOM=<image pixels per screen pixel>: zoom forced at startup (tests)
-            if let Some(z) = std::env::var("ADAM_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
+            // GEAR_COMP_ZOOM=<image pixels per screen pixel>: zoom forced at startup (tests)
+            if let Some(z) = std::env::var("GEAR_COMP_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
                 self.scale = z;
             }
         }
@@ -10247,8 +10249,8 @@ impl App {
                 ctx.memory_mut(|m| m.surrender_focus(f));
             }
         }
-        // ADAM_TEST_ORBIT: 3D view on 10 s after start, turning 2 degrees per frame, 300 frames
-        if std::env::var_os("ADAM_TEST_ORBIT").is_some() && ctx.input(|i| i.time) > 10.0 {
+        // GEAR_COMP_TEST_ORBIT: 3D view on 10 s after start, turning 2 degrees per frame, 300 frames
+        if std::env::var_os("GEAR_COMP_TEST_ORBIT").is_some() && ctx.input(|i| i.time) > 10.0 {
             static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
             let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             let v = self.view3d.get_or_insert_with(Default::default);
@@ -10560,7 +10562,7 @@ impl App {
             && !self.v2d.ip_on
             && self.engine.paint_only.is_none()
             && !self.region.on
-            && std::env::var_os("ADAM_TEST_DISPLAY").is_none();
+            && std::env::var_os("GEAR_COMP_TEST_DISPLAY").is_none();
         if sliced {
             // (the hashes of the scene as it is now: a setting changed in this image counts)
             self.engine.graph.rehash(&self.engine.sources);
@@ -10748,8 +10750,8 @@ impl App {
         }
         display_drive(self, &slots, level, levels, img_w, img_h, vp_w, vp_h, ctx);
         diag_frame(self, &slots, level);
-        // ADAM_TEST_TWEAK: the viewer's tiles as computed, compared at the end of the frame
-        if std::env::var_os("ADAM_TEST_TWEAK").is_some() {
+        // GEAR_COMP_TEST_TWEAK: the viewer's tiles as computed, compared at the end of the frame
+        if std::env::var_os("GEAR_COMP_TEST_TWEAK").is_some() {
             let sums: Vec<u64> = self.engine.read_tiles_half(&slots).iter().map(|w| words_sum(w)).collect();
             TWEAK_SEEN.with(|t| *t.borrow_mut() = Some((slots.clone(), sums)));
         }
@@ -10943,8 +10945,8 @@ impl App {
         // render region: its frame, edges and tag (Alt+R over the viewer)
         if !v3 && self.graph_ui.viewed.is_some() {
             let size = self.viewed_size();
-            // ADAM_TEST_REGION: the region on from the first image (test screenshots)
-            if std::env::var_os("ADAM_TEST_REGION").is_some() && self.region.rect.is_none() {
+            // GEAR_COMP_TEST_REGION: the region on from the first image (test screenshots)
+            if std::env::var_os("GEAR_COMP_TEST_REGION").is_some() && self.region.rect.is_none() {
                 (self.region.on, self.region.rect) = (true, Some([0.25, 0.25, 0.75, 0.75]));
             }
             if resp.hovered() {
@@ -11562,7 +11564,7 @@ impl App {
         self.window_choices(ui, path, None)
     }
 
-    /// One step of `ADAM_TEST_AICRYPTO` (see its call).
+    /// One step of `GEAR_COMP_TEST_AICRYPTO` (see its call).
     fn aicrypto_bench_tick(&mut self) {
         use std::sync::Mutex;
         struct Bench {
@@ -11576,9 +11578,9 @@ impl App {
         static B: Mutex<Option<Bench>> = Mutex::new(None);
         let env = |k: &str, d: u64| std::env::var(k).ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(d);
         let names: Vec<String> =
-            std::env::var("ADAM_TEST_AICRYPTO").unwrap_or_default().split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-        let (runs, gap) = (env("ADAM_TEST_AICRYPTO_RUNS", 1) as usize, env("ADAM_TEST_AICRYPTO_GAP", 5));
-        let overlap = env("ADAM_TEST_AICRYPTO_OVERLAP", 0) == 1;
+            std::env::var("GEAR_COMP_TEST_AICRYPTO").unwrap_or_default().split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+        let (runs, gap) = (env("GEAR_COMP_TEST_AICRYPTO_RUNS", 1) as usize, env("GEAR_COMP_TEST_AICRYPTO_GAP", 5));
+        let overlap = env("GEAR_COMP_TEST_AICRYPTO_OVERLAP", 0) == 1;
         let Ok(mut g) = B.lock() else { return };
         let b = g.get_or_insert_with(|| Bench { t0: std::time::Instant::now(), asked: 0, ended: None, was_busy: false, done_said: false });
         if names.is_empty() || b.t0.elapsed().as_secs() < 5 {
@@ -12374,7 +12376,7 @@ impl App {
         self.scopes.ui(ui, has_image);
     }
 
-    /// Window layout: saved (%APPDATA%\Adam\layout.ron) as soon as it changes.
+    /// Window layout: saved (%APPDATA%\GearComp\layout.ron) as soon as it changes.
     fn save_layout(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         if now - self.dock_check_at < 1.0 {
@@ -12400,13 +12402,13 @@ impl App {
     /// Windows window as soon as the mouse is released, where it was dropped. `frozen`: drawn
     /// but not usable (a loading or render screen holds Gear Comp's window).
     fn detached_windows(&mut self, ctx: &egui::Context, frozen: bool) {
-        // ADAM_DETACH=graph|properties|histogram|viewer: detached window at startup (tests)
-        if let Ok(name) = std::env::var("ADAM_DETACH") {
+        // GEAR_COMP_DETACH=graph|properties|histogram|viewer: detached window at startup (tests)
+        if let Ok(name) = std::env::var("GEAR_COMP_DETACH") {
             static ONCE: std::sync::Once = std::sync::Once::new();
             ONCE.call_once(|| self.detach_request = Tab::ALL.into_iter().find(|t| format!("{t:?}").eq_ignore_ascii_case(&name)));
         }
-        // ADAM_CHANGES: writes each node's changes (hover tooltip) at startup (tests)
-        if std::env::var_os("ADAM_CHANGES").is_some() {
+        // GEAR_COMP_CHANGES: writes each node's changes (hover tooltip) at startup (tests)
+        if std::env::var_os("GEAR_COMP_CHANGES").is_some() {
             static ONCE_CH: std::sync::Once = std::sync::Once::new();
             ONCE_CH.call_once(|| {
                 for id in self.engine.graph.ids().collect::<Vec<_>>() {
@@ -12415,13 +12417,13 @@ impl App {
                 }
             });
         }
-        // ADAM_SNAP: snaps the whole graph to the grid at startup (tests)
-        if std::env::var_os("ADAM_SNAP").is_some() {
+        // GEAR_COMP_SNAP: snaps the whole graph to the grid at startup (tests)
+        if std::env::var_os("GEAR_COMP_SNAP").is_some() {
             static ONCE_SN: std::sync::Once = std::sync::Once::new();
             ONCE_SN.call_once(|| self.graph_ui.cmd = Some(graph_ui::GraphCmd::SnapGrid(true)));
         }
-        // ADAM_WORKSPACE=<name>: workspace forced at startup (tests)
-        if let Ok(name) = std::env::var("ADAM_WORKSPACE") {
+        // GEAR_COMP_WORKSPACE=<name>: workspace forced at startup (tests)
+        if let Ok(name) = std::env::var("GEAR_COMP_WORKSPACE") {
             static ONCE_WS: std::sync::Once = std::sync::Once::new();
             ONCE_WS.call_once(|| self.apply_workspace(&name));
         }
@@ -13388,8 +13390,8 @@ fn dock_gaps(ui: &egui::Ui, dock: &mut egui_dock::DockState<Tab>, before: &[(usi
     let tree = dock.main_surface_mut();
     let tree_len = tree.len();
     let only_timeline = |n: &Node<Tab>| n.tabs().is_some_and(|t| t == [Tab::Timeline]);
-    // ADAM_TEST_GAP_HOVER=i: that split's gap drawn as hovered (captures)
-    let test_hover: Option<usize> = std::env::var("ADAM_TEST_GAP_HOVER").ok().and_then(|v| v.trim().parse().ok());
+    // GEAR_COMP_TEST_GAP_HOVER=i: that split's gap drawn as hovered (captures)
+    let test_hover: Option<usize> = std::env::var("GEAR_COMP_TEST_GAP_HOVER").ok().and_then(|v| v.trim().parse().ok());
     for i in 0..tree_len {
         let (a, b) = (NodeIndex(i).left(), NodeIndex(i).right());
         if b.0 >= tree.len() {
@@ -13412,9 +13414,9 @@ fn dock_gaps(ui: &egui::Ui, dock: &mut egui_dock::DockState<Tab>, before: &[(usi
                 egui::Rect::from_min_max(egui::pos2(rect.min.x, m - gap * 0.5), egui::pos2(rect.max.x, m + gap * 0.5))
             }
         };
-        // ADAM_TEST_SPLITS=i=f,…: those splits at those fractions once (captures of a drag's result)
+        // GEAR_COMP_TEST_SPLITS=i=f,…: those splits at those fractions once (captures of a drag's result)
         static SPLITS_DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-        if let Ok(v) = std::env::var("ADAM_TEST_SPLITS") {
+        if let Ok(v) = std::env::var("GEAR_COMP_TEST_SPLITS") {
             if ui.input(|inp| inp.time) > 8.0 && !SPLITS_DONE.load(std::sync::atomic::Ordering::Relaxed) {
                 for kv in v.split(',') {
                     if let Some((k, f)) = kv.split_once('=').and_then(|(k, f)| Some((k.trim().parse::<usize>().ok()?, f.trim().parse::<f32>().ok()?))) {
@@ -14393,7 +14395,7 @@ mod layer_menu_tests {
     }
 }
 
-// ADAM_TEST_DISPLAY=file: did the tiles shown by the viewer stay the ones
+// GEAR_COMP_TEST_DISPLAY=file: did the tiles shown by the viewer stay the ones
 // computed? (read back at the start of the next frame, after display); automatic zooms on
 // the viewed node, then exit.
 thread_local! {
@@ -14401,7 +14403,7 @@ thread_local! {
 }
 
 thread_local! {
-    /// ADAM_TEST_TWEAK: viewer tiles of the frame and their sums when computed.
+    /// GEAR_COMP_TEST_TWEAK: viewer tiles of the frame and their sums when computed.
     static TWEAK_SEEN: std::cell::RefCell<Option<(Vec<adam_engine::TileRef>, Vec<u64>)>> = const { std::cell::RefCell::new(None) };
 }
 
@@ -14419,7 +14421,7 @@ fn words_sum(w: &[u32]) -> u64 {
 }
 
 fn display_check(engine: &mut Engine, ctx: &egui::Context) {
-    let Some(path) = std::env::var_os("ADAM_TEST_DISPLAY") else { return };
+    let Some(path) = std::env::var_os("GEAR_COMP_TEST_DISPLAY") else { return };
     use std::io::Write as _;
     DISPLAY.with(|d| {
         let mut d = d.borrow_mut();
@@ -14450,9 +14452,9 @@ fn display_check(engine: &mut Engine, ctx: &egui::Context) {
                 }
             }
             let k = d.0;
-            // striped capture: saved for analysis (ADAM_TEST_SAVE = folder)
+            // striped capture: saved for analysis (GEAR_COMP_TEST_SAVE = folder)
             if dy / dx.max(1e-9) > 2.5 {
-                if let Some(dir) = std::env::var_os("ADAM_TEST_SAVE") {
+                if let Some(dir) = std::env::var_os("GEAR_COMP_TEST_SAVE") {
                     let bytes: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
                     if let Ok(f) = std::fs::File::create(std::path::Path::new(&dir).join(format!("raye_{k}.png"))) {
                         let mut enc = png::Encoder::new(std::io::BufWriter::new(f), w as u32, h as u32);
@@ -14468,7 +14470,7 @@ fn display_check(engine: &mut Engine, ctx: &egui::Context) {
                 let _ = writeln!(f, "capture {k}: rows/columns {:.2}, saturated pixels {:.1} %", dy / dx.max(1e-9), sat as f64 * 100.0 / n.max(1) as f64);
             }
         }
-        if d.1.is_empty() || std::env::var_os("ADAM_TEST_READBACK").is_none() {
+        if d.1.is_empty() || std::env::var_os("GEAR_COMP_TEST_READBACK").is_none() {
             d.1.clear();
             return;
         }
@@ -14506,10 +14508,10 @@ fn display_check(engine: &mut Engine, ctx: &egui::Context) {
 
 #[allow(clippy::too_many_arguments)]
 fn display_drive(app: &mut App, slots: &[adam_engine::TileRef], level: u32, levels: u32, img_w: u32, img_h: u32, vp_w: f32, vp_h: f32, ctx: &egui::Context) {
-    if std::env::var_os("ADAM_TEST_DISPLAY").is_none() {
+    if std::env::var_os("GEAR_COMP_TEST_DISPLAY").is_none() {
         return;
     }
-    let sums: Vec<u64> = if std::env::var_os("ADAM_TEST_READBACK").is_some() { app.engine.read_tiles_half(slots).iter().map(|w| words_sum(w)).collect() } else { Vec::new() };
+    let sums: Vec<u64> = if std::env::var_os("GEAR_COMP_TEST_READBACK").is_some() { app.engine.read_tiles_half(slots).iter().map(|w| words_sum(w)).collect() } else { Vec::new() };
     let k = DISPLAY.with(|d| {
         let mut d = d.borrow_mut();
         d.1 = slots.to_vec();
@@ -14517,9 +14519,9 @@ fn display_drive(app: &mut App, slots: &[adam_engine::TileRef], level: u32, leve
         d.0 += 1;
         d.0
     });
-    // viewed node (ADAM_TEST_VIEW); continuous fast zoom like with the wheel: full frame →
+    // viewed node (GEAR_COMP_TEST_VIEW); continuous fast zoom like with the wheel: full frame →
     // 100 % → full frame in 40 frames, 6 times
-    if let Some(name) = std::env::var_os("ADAM_TEST_VIEW") {
+    if let Some(name) = std::env::var_os("GEAR_COMP_TEST_VIEW") {
         let name = name.to_string_lossy().to_string();
         let v = app.engine.graph.ids().find(|&i| app.engine.graph.get(i).is_some_and(|n| n.name == name));
         if v.is_some() && app.graph_ui.viewed != v {
@@ -14561,14 +14563,14 @@ fn display_drive(app: &mut App, slots: &[adam_engine::TileRef], level: u32, leve
     ctx.request_repaint();
 }
 
-// ADAM_DIAG=file: diagnostic log during normal work. On each frame: viewed
+// GEAR_COMP_DIAG=file: diagnostic log during normal work. On each frame: viewed
 // node, zoom, level, and the state of the displayed tiles (read back: crazy values, stripes in
 // the data); plus graphics card errors.
 fn diag_line(text: &str) {
     use std::io::Write as _;
     static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> = std::sync::OnceLock::new();
     static T0: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    let f = FILE.get_or_init(|| std::env::var_os("ADAM_DIAG").and_then(|p| std::fs::File::create(p).ok()).map(std::sync::Mutex::new));
+    let f = FILE.get_or_init(|| std::env::var_os("GEAR_COMP_DIAG").and_then(|p| std::fs::File::create(p).ok()).map(std::sync::Mutex::new));
     if let Some(m) = f {
         let t = T0.get_or_init(Instant::now).elapsed().as_secs_f64();
         if let Ok(mut fh) = m.lock() {
@@ -14579,7 +14581,7 @@ fn diag_line(text: &str) {
 }
 
 fn diag_frame(app: &mut App, slots: &[adam_engine::TileRef], level: u32) {
-    if std::env::var_os("ADAM_DIAG").is_none() || slots.is_empty() {
+    if std::env::var_os("GEAR_COMP_DIAG").is_none() || slots.is_empty() {
         return;
     }
     let name = app.graph_ui.viewed.and_then(|v| app.engine.graph.get(v)).map(|n| n.name.clone()).unwrap_or_default();

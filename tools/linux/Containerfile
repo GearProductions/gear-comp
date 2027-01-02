@@ -17,7 +17,7 @@ RUN CARGO_TARGET_DIR=/target bash /tmp/setup_dev.sh --system --deps /opt/adam-de
     && rm -rf /var/lib/apt/lists/* /tmp/setup_dev.sh \
     && chmod -R a+rwX /opt/cargo /opt/rustup
 # the variables of /opt/adam-deps/env.sh, for non-login shells
-ENV FFMPEG_DIR=/opt/adam-deps/ffmpeg CARGO_TARGET_DIR=/target ADAM_DEPS=/opt/adam-deps \
+ENV FFMPEG_DIR=/opt/adam-deps/ffmpeg CARGO_TARGET_DIR=/target GEAR_COMP_DEPS=/opt/adam-deps \
     LD_LIBRARY_PATH=/opt/adam-deps/ffmpeg/lib
 # clang 18 of Ubuntu 24.04 (setup_dev.sh found the same folder)
 ENV LIBCLANG_PATH=/usr/lib/llvm-18/lib

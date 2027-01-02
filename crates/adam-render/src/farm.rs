@@ -101,10 +101,10 @@ options:
   --paths-only         with --dry-run, plan fixed Write paths without opening media or a graphics device
                        (no Read checks or edits). Set an explicit Write mode and frame range. No {proj} or {cam}
   --json               progress as one JSON object per line instead of text
-  --script FILE        Python hooks (repeat for several), run before rendering with Gear Comp's `adam`
-                       package; their adam.on handlers get render_started {scene, writes, frames},
+  --script FILE        Python hooks (repeat for several), run before rendering with Gear Comp's `gear_comp`
+                       package; their gear_comp.on handlers get render_started {scene, writes, frames},
                        render_frame_done {frame, write, path} and render_finished {ok, exit_code},
-                       and can call the tools that need no window. farm.py of each ADAM_SCRIPTS
+                       and can call the tools that need no window. farm.py of each GEAR_COMP_SCRIPTS
                        folder runs too. A failing hook is a warning, never a lost frame
   --script-timeout S   seconds the end of the render waits for hook handlers still running (default 60)
   --frame-timeout S    seconds one frame may take, computing and writing included: past them the render
@@ -144,7 +144,7 @@ A Kernel node whose code does not compile stops the render (exit code 1) with it
 An OpenFX plug-in that this computer lacks, or that fails, stops it too (exit code 1; --no-strict: a warning).
 An Add-on Task node whose result is not in the cache is run by its add-on before the render and waited for, however
 long the run takes (no time limit); its progress is printed as `Add-on Task: <node>: <step>`. Without the add-on such
-a node stops the render (exit code 1). The result is made only into a cache on shared storage (ADAM_CACHE set on the
+a node stops the render (exit code 1). The result is made only into a cache on shared storage (GEAR_COMP_CACHE set on the
 render nodes): every chunk then sees the one result, the first makes it and the others wait for it; on the local
 cache the render stops instead.
 exit codes: 0 done, 1 render or file error, 2 bad arguments or nothing to render, 3 missing input (strict), 4 stopped (--stop-file).
@@ -159,12 +159,12 @@ the job to done/ or failed/. A job's args may hold only --views, --step, --chunk
   --once               render one job (or wait for one) and stop
 Ctrl+C stops it after the frame in progress; the job goes back to todo/. A second Ctrl+C stops at once: the
 job stays in running/ and is resumed (frames on disk skipped) by the next worker to start or take it over.
-environment: ADAM_STUDIO_ROOT (root of the studio paths), WGPU_BACKEND (vulkan, dx12, metal), ADAM_GPU=cpu (as --gpu cpu),
-ADAM_GPU_TIMEOUT (longest wait for the card in seconds: 60, 600 on the processor), ADAM_NATIVE=0 (on the processor,
-every kernel through lavapipe), ADAM_DISPATCH_LOG=1|sync (each frame's kernels on stderr, sync: timed one by one),
-ADAM_SCRIPTS (folders whose farm.py hooks every render), ADAM_PYTHON (the Python for the hooks),
-GEAR_ADDONS (development folders of add-ons), ADAM_NO_ADDONS=1 (no add-on), ADAM_PLUGINS (format libraries),
-ADAM_NODE_CACHE / ADAM_NODE_CACHE_GB (the DiskCache nodes' folder, \"off\" for none, and its size limit).";
+environment: GEAR_COMP_STUDIO_ROOT (root of the studio paths), WGPU_BACKEND (vulkan, dx12, metal), GEAR_COMP_GPU=cpu (as --gpu cpu),
+GEAR_COMP_GPU_TIMEOUT (longest wait for the card in seconds: 60, 600 on the processor), GEAR_COMP_NATIVE=0 (on the processor,
+every kernel through lavapipe), GEAR_COMP_DISPATCH_LOG=1|sync (each frame's kernels on stderr, sync: timed one by one),
+GEAR_COMP_SCRIPTS (folders whose farm.py hooks every render), GEAR_COMP_PYTHON (the Python for the hooks),
+GEAR_ADDONS (development folders of add-ons), GEAR_COMP_NO_ADDONS=1 (no add-on), GEAR_COMP_PLUGINS (format libraries),
+GEAR_COMP_NODE_CACHE / GEAR_COMP_NODE_CACHE_GB (the DiskCache nodes' folder, \"off\" for none, and its size limit).";
 
 /// Options of a farm render.
 #[derive(Clone, Debug, PartialEq)]
@@ -1466,7 +1466,7 @@ fn precache(o: &Options, rep: &mut Report, engine: &mut Engine, name: &str, t0: 
         let names: Vec<String> = engine.graph.ids().filter_map(|i| engine.graph.get(i)).filter(|n| matches!(n.kind, NodeKind::DiskCache(_))).map(|n| n.name.clone()).collect();
         return rep.error(&format!("no DiskCache node named \"{name}\" (DiskCache nodes: {})", if names.is_empty() { "none".into() } else { names.join(", ") }), EXIT_USAGE);
     };
-    let Some(dir) = adam_engine::node_cache::dir() else { return rep.error("the DiskCache folder is off (ADAM_NODE_CACHE=off)", EXIT_USAGE) };
+    let Some(dir) = adam_engine::node_cache::dir() else { return rep.error("the DiskCache folder is off (GEAR_COMP_NODE_CACHE=off)", EXIT_USAGE) };
     let dir_s = dir.to_string_lossy().to_string();
     let range = match engine.graph.in_out {
         Some(r) => Some(r),
@@ -1721,7 +1721,7 @@ fn hook_tool(engine: &mut Engine, name: &str, args: &serde_json::Value) -> Resul
 }
 
 impl Hooks {
-    /// The hook scripts of the options and of ADAM_SCRIPTS, run (each waited for); None when
+    /// The hook scripts of the options and of GEAR_COMP_SCRIPTS, run (each waited for); None when
     /// there is none or Python cannot start (a warning).
     fn start(o: &Options, rep: &Report, engine: &mut Engine, scene: &Path) -> Option<Hooks> {
         let mut files: Vec<PathBuf> = o.scripts.clone();
@@ -2274,8 +2274,8 @@ mod tests {
         // the file carries the scene, the frame and its compression
         let info = adam_exr::info(&out(3)).unwrap();
         let attr = |k: &str| info.parts[0].text_attributes.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
-        assert_eq!(attr("adam/frame").as_deref(), Some("3"));
-        assert!(attr("adam/scene").is_some_and(|s| s.ends_with("shot_v07.adam")));
+        assert_eq!(attr("gear-comp/frame").as_deref(), Some("3"));
+        assert!(attr("gear-comp/scene").is_some_and(|s| s.ends_with("shot_v07.adam")));
         assert_eq!(info.parts[0].compression, "PIZ");
         // not strict: the missing frame is rendered (the last frame found), the run succeeds
         assert_eq!(farm(&["--no-strict", "--frames", "2"]), EXIT_OK);
@@ -2489,13 +2489,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Python hooks end to end (skipped without a GPU or a Python: set ADAM_PYTHON): a hook
+    /// Python hooks end to end (skipped without a GPU or a Python: set GEAR_COMP_PYTHON): a hook
     /// records the render's events and calls a tool on the farm's engine for each frame; a
     /// failing handler and a broken script are warnings, every frame is written, exit code 0.
     #[test]
     fn python_hooks_end_to_end() {
         if adam_engine::script_host::python().is_err() {
-            eprintln!("skipped: no Python (ADAM_PYTHON)");
+            eprintln!("skipped: no Python (GEAR_COMP_PYTHON)");
             return;
         }
         if crate::headless_engine(64).is_err() {
@@ -2536,7 +2536,7 @@ mod tests {
         std::fs::write(
             &hooks,
             r#"import json, os
-import adam
+import gear_comp
 
 log = os.path.join(os.path.dirname(args["scene"]), "events.jsonl")
 
@@ -2544,19 +2544,19 @@ def note(e):
     with open(log, "a") as f:
         f.write(json.dumps(e) + "\n")
 
-adam.on("render_started", note)
-adam.on("render_finished", note)
+gear_comp.on("render_started", note)
+gear_comp.on("render_finished", note)
 
-@adam.on("render_frame_done")
+@gear_comp.on("render_frame_done")
 def done(e):
-    e["engine_frame"] = adam.tools.scene_overview()["frame"]
+    e["engine_frame"] = gear_comp.tools.scene_overview()["frame"]
     e["exists"] = os.path.isfile(e["path"])
     note(e)
 "#,
         )
         .unwrap();
         let bad = dir.join("bad.py");
-        std::fs::write(&bad, "import adam\nadam.on('render_frame_done', lambda e: 1 / 0)\n").unwrap();
+        std::fs::write(&bad, "import gear_comp\ngear_comp.on('render_frame_done', lambda e: 1 / 0)\n").unwrap();
         let broken = dir.join("broken.py");
         std::fs::write(&broken, "def (:\n").unwrap();
         let a = s(&["--scene", &fwd(&scene), "--pool", "64", "--script", &fwd(&hooks), "--script", &fwd(&bad), "--script", &fwd(&broken), "--script", &fwd(&dir.join("missing.py"))]);

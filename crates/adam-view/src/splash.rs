@@ -21,9 +21,9 @@ const SHOW_AFTER: f32 = 0.5;
 /// The fade at the end (s).
 pub const FADE_SECS: f32 = 0.15;
 
-/// `MIN_SECS`, or ADAM_TEST_SPLASH_SECS (tests: the opening screen held long enough to capture it).
+/// `MIN_SECS`, or GEAR_COMP_TEST_SPLASH_SECS (tests: the opening screen held long enough to capture it).
 pub fn min_secs() -> f32 {
-    std::env::var("ADAM_TEST_SPLASH_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(MIN_SECS)
+    std::env::var("GEAR_COMP_TEST_SPLASH_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(MIN_SECS)
 }
 
 /// After how long the opening screen shows: `SHOW_AFTER`, or at once when a test holds it.
@@ -227,10 +227,10 @@ pub fn cloak(frame: &eframe::Frame, on: bool) {
 pub const HIDDEN_FRAMES: u32 = 4;
 
 /// Windows' display language is French (the opening image in French, else in English);
-/// ADAM_SPLASH_LANG=fr / en forces it (captures).
+/// GEAR_COMP_SPLASH_LANG=fr / en forces it (captures).
 fn windows_in_french() -> bool {
     static FR: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *FR.get_or_init(|| match std::env::var("ADAM_SPLASH_LANG") {
+    *FR.get_or_init(|| match std::env::var("GEAR_COMP_SPLASH_LANG") {
         Ok(l) => l.starts_with("fr"),
         Err(_) => windows_in_french_now(),
     })

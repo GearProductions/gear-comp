@@ -10,16 +10,16 @@ import threading
 import time
 import unittest
 
-from fake_adam import PACKAGE_DIR, FakeAdam
+from fake_gear_comp import PACKAGE_DIR, FakeGearComp
 
-START = "import os, sys; sys.path.insert(0, os.environ['ADAM_PACKAGE_DIR']); import adam.host; adam.host.main()"
+START = "import os, sys; sys.path.insert(0, os.environ['GEAR_COMP_PACKAGE_DIR']); import gear_comp.host; gear_comp.host.main()"
 
 
 class HostProcess:
     def __init__(self, env):
         e = dict(os.environ)
         e.update(env)
-        e["ADAM_PACKAGE_DIR"] = PACKAGE_DIR
+        e["GEAR_COMP_PACKAGE_DIR"] = PACKAGE_DIR
         e["PYTHONIOENCODING"] = "utf-8"
         self.p = subprocess.Popen([sys.executable, "-I", "-u", "-c", START], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=e)
         self.msgs = queue.Queue()
@@ -80,7 +80,7 @@ class Protocol(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         read = {"id": 0, "name": "Read1", "type": "Read"}
-        cls.fake = FakeAdam({"scene_overview": lambda a: {"frame": 12, "nodes": [read]}, "find_nodes": lambda a: [read]})
+        cls.fake = FakeGearComp({"scene_overview": lambda a: {"frame": 12, "nodes": [read]}, "find_nodes": lambda a: [read]})
         cls.host = HostProcess(cls.fake.env())
 
     @classmethod
@@ -96,10 +96,10 @@ class Protocol(unittest.TestCase):
         self.assertEqual(r["repr"], "42")
         out = self.host.wait(lambda m: m.get("type") == "output" and m.get("id") == r["id"])
         self.assertEqual(out["text"], "hello 2\n")
-        # the namespace stays, adam is imported
-        r = self.host.run("x + 1, adam.tools.scene_overview()['frame']")
+        # the namespace stays, gear_comp is imported
+        r = self.host.run("x + 1, gear_comp.tools.scene_overview()['frame']")
         self.assertEqual(r["value"], [3, 12])
-        r = self.host.run("adam.Scene()['Read1']")
+        r = self.host.run("gear_comp.Scene()['Read1']")
         self.assertTrue(r["ok"], r)
         # a Node's JSON value is its id
         self.assertEqual(r["value"], 0)
@@ -114,8 +114,8 @@ class Protocol(unittest.TestCase):
         self.assertIn("b = a / 0", r["traceback"])
         self.assertNotIn("host.py", r["traceback"])
         # a refused tool: Gear Comp's message, the user's line, not the package's frames
-        r = self.host.run("adam.tools.node_details(id=3)")
-        self.assertEqual(r["error"], "adam.ToolError: node_details: unknown tool: node_details")
+        r = self.host.run("gear_comp.tools.node_details(id=3)")
+        self.assertEqual(r["error"], "gear_comp.ToolError: node_details: unknown tool: node_details")
         self.assertEqual(r["line"], 1)
         self.assertNotIn("_bridge.py", r["traceback"])
         r = self.host.run("def f(:\n  pass")
@@ -141,7 +141,7 @@ class Protocol(unittest.TestCase):
     def test_menus_panels_events(self):
         code = """
 calls = []
-@adam.menu("Pipeline/Publish shot", shortcut="Ctrl+Alt+P")
+@gear_comp.menu("Pipeline/Publish shot", shortcut="Ctrl+Alt+P")
 def publish():
     print("publishing")
     calls.append("menu")
@@ -150,13 +150,13 @@ def act(widget, value, values):
     calls.append((widget, value, values.get("comment")))
     p.update(status="clicked " + widget)
 
-p = adam.panel("Shot tools", [{"type": "label", "id": "status", "text": "idle"}, {"type": "text", "id": "comment"}, {"type": "button", "id": "go"}], on_action=act)
+p = gear_comp.panel("Shot tools", [{"type": "label", "id": "status", "text": "idle"}, {"type": "text", "id": "comment"}, {"type": "button", "id": "go"}], on_action=act)
 
-@adam.on("frame_changed")
+@gear_comp.on("frame_changed")
 def frame(e):
     calls.append(("frame", e["frame"], e["event"]))
 
-@adam.on("node_created")
+@gear_comp.on("node_created")
 def boom(e):
     raise RuntimeError("handler failed")
 """
@@ -183,7 +183,7 @@ def boom(e):
         r = self.host.result(self.host.send("menu", menu="Nope"))
         self.assertIn("Reload scripts", r["error"])
         # a bad panel is refused in the script, with every reason
-        r = self.host.run("adam.panel('Bad', [{'type': 'button'}])")
+        r = self.host.run("gear_comp.panel('Bad', [{'type': 'button'}])")
         self.assertIn("needs an “id”", r["error"] + r.get("traceback", ""))
 
     def test_handlers_of_two_scripts_both_run(self):
@@ -193,21 +193,21 @@ def boom(e):
         try:
             for tag in ("A", "B"):
                 with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
-                    f.write("import builtins\ndef done(e):\n    builtins._adam_seen.append(('%s', e['frame']))\nadam.on('render_frame_done', done)\n" % tag)
+                    f.write("import builtins\ndef done(e):\n    builtins._gear_comp_seen.append(('%s', e['frame']))\ngear_comp.on('render_frame_done', done)\n" % tag)
                 files.append(f.name)
-            self.assertTrue(self.host.run("import builtins\nbuiltins._adam_seen = []")["ok"])
+            self.assertTrue(self.host.run("import builtins\nbuiltins._gear_comp_seen = []")["ok"])
             for name in files + files[:1]:
                 r = self.host.result(self.host.send("run", file=name))
                 self.assertTrue(r["ok"], r)
-            r = self.host.run("adam.on('render_started', lambda e: builtins._adam_seen.append('one'))\nadam.on('render_started', lambda e: builtins._adam_seen.append('two'))")
+            r = self.host.run("gear_comp.on('render_started', lambda e: builtins._gear_comp_seen.append('one'))\ngear_comp.on('render_started', lambda e: builtins._gear_comp_seen.append('two'))")
             self.assertTrue(r["ok"], r)
             self.assertTrue(self.host.result(self.host.send("event", name="render_frame_done", data={"frame": 7}))["ok"])
             self.assertTrue(self.host.result(self.host.send("event", name="render_started", data={}))["ok"])
-            seen = self.host.run("builtins._adam_seen")["value"]
+            seen = self.host.run("builtins._gear_comp_seen")["value"]
             files_seen, lambdas_seen = sorted(s for s in seen if isinstance(s, list)), [s for s in seen if isinstance(s, str)]
             self.assertEqual((files_seen, lambdas_seen), ([["A", 7], ["B", 7]], ["one", "two"]))
         finally:
-            self.host.run("adam.ui.off('render_frame_done')\nadam.ui.off('render_started')")
+            self.host.run("gear_comp.ui.off('render_frame_done')\ngear_comp.ui.off('render_started')")
             for name in files:
                 os.remove(name)
 
@@ -221,7 +221,7 @@ def boom(e):
         self.assertEqual(self.host.run("6 * 7")["value"], 42)
 
     def test_log_and_ping(self):
-        r = self.host.run("adam.log('half done', 3, level='warning')")
+        r = self.host.run("gear_comp.log('half done', 3, level='warning')")
         self.assertTrue(r["ok"])
         m = self.host.wait(lambda m: m.get("type") == "log" and "half done" in m.get("text", ""))
         self.assertEqual((m["level"], m["text"]), ("warning", "half done 3"))

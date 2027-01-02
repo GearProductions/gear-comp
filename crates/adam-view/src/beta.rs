@@ -17,9 +17,9 @@ pub use open::Beta;
 
 /// The project's repository on GitHub, `owner/name`: its releases are the update notice, its
 /// issues the reports. A build names another one (a fork) with the
-/// environment variable `ADAM_REPO` at compile time; set to nothing, the build has no
+/// environment variable `GEAR_COMP_REPO` at compile time; set to nothing, the build has no
 /// update check and no issue page.
-const REPO: &str = match option_env!("ADAM_REPO") {
+const REPO: &str = match option_env!("GEAR_COMP_REPO") {
     Some(r) => r,
     None => "GearProductions/gear-comp",
 };

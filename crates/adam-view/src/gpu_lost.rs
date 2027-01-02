@@ -9,9 +9,9 @@
 //!
 //! Also: GPU errors that do not lose the device are shown in the status line and the log.
 //!
-//! Tests: `ADAM_TEST_DEVICE_LOSS=after:<s>` destroys the device after s seconds (the real path,
+//! Tests: `GEAR_COMP_TEST_DEVICE_LOSS=after:<s>` destroys the device after s seconds (the real path,
 //! system dialog); `mark:<s>` marks the engine lost without destroying it (the window keeps
-//! drawing: its message can be captured with ADAM_SCREENSHOT).
+//! drawing: its message can be captured with GEAR_COMP_SCREENSHOT).
 
 use crate::i18n::{fill, t};
 use crate::App;
@@ -25,10 +25,10 @@ pub struct GpuWatch {
     seen: u64,
     /// The device is lost.
     lost: Option<Lost>,
-    /// The test hook ran (`ADAM_TEST_DEVICE_LOSS`), and marked the engine only.
+    /// The test hook ran (`GEAR_COMP_TEST_DEVICE_LOSS`), and marked the engine only.
     test_done: bool,
     mark_only: bool,
-    /// This session opened the emergency copy of a lost session (`ADAM_RECOVER`).
+    /// This session opened the emergency copy of a lost session (`GEAR_COMP_RECOVER`).
     pub recovered: Option<PathBuf>,
     /// Its message, shown once the start's own messages (colour tables) have passed.
     recovered_msg: Option<String>,
@@ -78,11 +78,11 @@ struct Lost {
     asked: bool,
 }
 
-/// `ADAM_RECOVER` (set by the restart after a lost device): the emergency copy to open in place
+/// `GEAR_COMP_RECOVER` (set by the restart after a lost device): the emergency copy to open in place
 /// of the scene's file, once; removed from the environment so nothing started later inherits it.
 pub fn take_recover() -> Option<PathBuf> {
-    let p = std::env::var_os("ADAM_RECOVER").map(PathBuf::from)?;
-    std::env::remove_var("ADAM_RECOVER");
+    let p = std::env::var_os("GEAR_COMP_RECOVER").map(PathBuf::from)?;
+    std::env::remove_var("GEAR_COMP_RECOVER");
     p.is_file().then_some(p)
 }
 
@@ -112,7 +112,7 @@ fn texts(l: &Lost) -> Texts {
     if l.processor {
         let cause = if l.startup { t("The window lost its software renderer during startup.") } else { t("The window lost its software renderer.") };
         let todo =
-            t("If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.");
+            t("If you have a graphics card, launch gear-comp with GEAR_COMP_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.");
         return Texts {
             title: t("Gear Comp cannot draw the window"),
             safe,
@@ -270,12 +270,12 @@ impl App {
         self.gpu.last_use = Some(s);
     }
 
-    /// `ADAM_TEST_DEVICE_LOSS=after:<s>` / `mark:<s>`.
+    /// `GEAR_COMP_TEST_DEVICE_LOSS=after:<s>` / `mark:<s>`.
     fn gpu_test_hook(&mut self, ctx: &egui::Context) {
         if self.gpu.test_done {
             return;
         }
-        let Some(v) = std::env::var("ADAM_TEST_DEVICE_LOSS").ok() else {
+        let Some(v) = std::env::var("GEAR_COMP_TEST_DEVICE_LOSS").ok() else {
             self.gpu.test_done = true;
             return;
         };
@@ -292,7 +292,7 @@ impl App {
         self.gpu.test_done = true;
         if mode == "mark" {
             self.gpu.mark_only = true;
-            self.engine.mark_gpu_lost_for_test("simulated for a test (ADAM_TEST_DEVICE_LOSS=mark): the device still works");
+            self.engine.mark_gpu_lost_for_test("simulated for a test (GEAR_COMP_TEST_DEVICE_LOSS=mark): the device still works");
         } else {
             self.engine.simulate_device_loss();
         }
@@ -359,7 +359,7 @@ impl App {
         }
     }
 
-    /// A new Gear Comp on the scene (with `ADAM_RECOVER` = the emergency copy when it has changes),
+    /// A new Gear Comp on the scene (with `GEAR_COMP_RECOVER` = the emergency copy when it has changes),
     /// then this one ends: its device is gone.
     fn restart_after_loss(&mut self) {
         let Some(l) = &self.gpu.lost else { return };
@@ -376,10 +376,10 @@ impl App {
             cmd.arg(p);
         }
         if let (true, Ok(c)) = (l.recover, &l.copy) {
-            cmd.env("ADAM_RECOVER", c);
+            cmd.env("GEAR_COMP_RECOVER", c);
         }
         // the test hook does not follow into the new Gear Comp
-        cmd.env_remove("ADAM_TEST_DEVICE_LOSS");
+        cmd.env_remove("GEAR_COMP_TEST_DEVICE_LOSS");
         match cmd.spawn() {
             Ok(_) => {
                 adam_core::session_log::line("gpu", "restarted after the device was lost");
@@ -420,7 +420,7 @@ mod tests {
         };
         let x = texts(&lost);
         assert!(x.cause.contains("software renderer during startup"));
-        assert!(x.todo.contains("ADAM_GPU=0"));
+        assert!(x.todo.contains("GEAR_COMP_GPU=0"));
         assert!(x.todo.contains("gear-comp --gpu cpu"));
         assert!(x.details.contains(&lost.reason));
         assert!(x.safe.contains("scene.backup.adam"));
@@ -434,7 +434,7 @@ mod tests {
         lost.copy = Err("disk full".into());
         let x = texts(&lost);
         assert!(!x.todo.contains("cpu"));
-        assert!(!x.todo.contains("ADAM_GPU"));
+        assert!(!x.todo.contains("GEAR_COMP_GPU"));
         assert!(x.cause.contains("unexpected error"));
         assert!(!x.cause.contains("reset"));
         assert!(x.safe.contains("disk full"));

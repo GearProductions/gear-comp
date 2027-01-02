@@ -31,7 +31,7 @@ fn a_missing_plugin_stops_the_render_and_is_never_cached() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     // (this test binary's own folder: the user's cache is never touched)
-    std::env::set_var("ADAM_NODE_CACHE", dir.join("nodes"));
+    std::env::set_var("GEAR_COMP_NODE_CACHE", dir.join("nodes"));
     let Ok((_e, _, _)) = adam_render::headless_engine(64) else { return };
     // no plug-in on this computer, whatever is installed on it
     adam_ofx::registry::set(Default::default());

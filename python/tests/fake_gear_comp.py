@@ -16,7 +16,7 @@ class ToolRefused(Exception):
     pass
 
 
-class FakeAdam:
+class FakeGearComp:
     """Serves {"token","tool","args"} lines; `tools` maps a name to fn(args) -> result (raise
     ToolRefused(msg) to refuse). Every call is kept in `calls` as (tool, args)."""
 
@@ -35,7 +35,7 @@ class FakeAdam:
         self._thread.start()
 
     def env(self):
-        return {"ADAM_RELAY_PORT": str(self.port), "ADAM_RELAY_TOKEN": self.token}
+        return {"GEAR_COMP_RELAY_PORT": str(self.port), "GEAR_COMP_RELAY_TOKEN": self.token}
 
     def _serve(self):
         while not self._stop:

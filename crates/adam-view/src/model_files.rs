@@ -26,7 +26,7 @@ use std::time::{Duration, Instant};
 /// The `models` folder of Gear's model repository: `<this>/<folder>/<file>`.
 pub const MODELS_URL: &str = "https://huggingface.co/gear-productions/gear-comp-models/resolve/main/models";
 /// The environment variable that replaces [`MODELS_URL`] (a studio's own copy of that folder).
-pub const URL_VAR: &str = "ADAM_MODELS_URL";
+pub const URL_VAR: &str = "GEAR_COMP_MODELS_URL";
 /// The version of the Auto Cryptomatte model Gear publishes (its folder under `models/aicrypto`).
 pub const CRYPTO_MODEL: &str = "job32_f075_hd";
 

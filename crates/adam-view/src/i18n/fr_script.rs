@@ -15,8 +15,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("Script Editor", "Éditeur de scripts"),
     ("Reload scripts", "Recharger les scripts"),
     (
-        "Starts the script host again and runs the startup scripts (startup.py of your scripts folder and of the ADAM_SCRIPTS folders).",
-        "Relance l'hôte de scripts et exécute les scripts de démarrage (startup.py de votre dossier de scripts et des dossiers ADAM_SCRIPTS).",
+        "Starts the script host again and runs the startup scripts (startup.py of your scripts folder and of the GEAR_COMP_SCRIPTS folders).",
+        "Relance l'hôte de scripts et exécute les scripts de démarrage (startup.py de votre dossier de scripts et des dossiers GEAR_COMP_SCRIPTS).",
     ),
     ("Open scripts folder", "Ouvrir le dossier des scripts"),
     ("Stop the script host", "Arrêter l'hôte de scripts"),
@@ -37,8 +37,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("Script host: starts at the first run ({})", "Hôte de scripts : démarre à la première exécution ({})"),
     ("(unsaved script)", "(script non enregistré)"),
     (
-        "Output of the scripts: print, the value of the last line, errors with their line numbers. Scripts call Gear Comp's tools: adam.tools.<tool>(…), adam.Scene() (help: scripting_reference).",
-        "Sortie des scripts : print, la valeur de la dernière ligne, les erreurs avec leurs numéros de ligne. Les scripts appellent les outils de Gear Comp : adam.tools.<outil>(…), adam.Scene() (aide : scripting_reference).",
+        "Output of the scripts: print, the value of the last line, errors with their line numbers. Scripts call Gear Comp's tools: gear_comp.tools.<tool>(…), gear_comp.Scene() (help: scripting_reference).",
+        "Sortie des scripts : print, la valeur de la dernière ligne, les erreurs avec leurs numéros de ligne. Les scripts appellent les outils de Gear Comp : gear_comp.tools.<outil>(…), gear_comp.Scene() (aide : scripting_reference).",
     ),
     ("Save the Python script", "Enregistrer le script Python"),
     ("Saved: {}", "Enregistré : {}"),
@@ -78,10 +78,10 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("“{}” can only be clicked by the user (it decides what agents may do): ask the user to do it", "« {} » ne peut être cliqué que par l'utilisateur (il décide de ce que les agents peuvent faire) : demandez-lui de le faire"),
     // engine messages (adam_engine::script_host, assistant.rs), translated when shown
     (
-        "Gear Comp's Python not found (runtime/python in Gear Comp's folder): reinstall Gear Comp, or set ADAM_PYTHON to a Python 3.9 or newer (python.exe / bin/python3)",
-        "Python de Gear Comp introuvable (runtime/python dans le dossier de Gear Comp) : réinstallez Gear Comp, ou définissez ADAM_PYTHON vers un Python 3.9 ou plus récent (python.exe / bin/python3)",
+        "Gear Comp's Python not found (runtime/python in Gear Comp's folder): reinstall Gear Comp, or set GEAR_COMP_PYTHON to a Python 3.9 or newer (python.exe / bin/python3)",
+        "Python de Gear Comp introuvable (runtime/python dans le dossier de Gear Comp) : réinstallez Gear Comp, ou définissez GEAR_COMP_PYTHON vers un Python 3.9 ou plus récent (python.exe / bin/python3)",
     ),
-    ("Gear Comp's Python package not found (python/adam in Gear Comp's folder): reinstall Gear Comp", "Paquet Python de Gear Comp introuvable (python/adam dans le dossier de Gear Comp) : réinstallez Gear Comp"),
+    ("Gear Comp's Python package not found (python/gear_comp in Gear Comp's folder): reinstall Gear Comp", "Paquet Python de Gear Comp introuvable (python/gear_comp dans le dossier de Gear Comp) : réinstallez Gear Comp"),
     ("cannot start Python ({}): {}", "impossible de lancer Python ({}) : {}"),
     ("timed out after {} s: the script host was stopped (its variables are lost)", "délai dépassé après {} s : l'hôte de scripts a été arrêté (ses variables sont perdues)"),
     (

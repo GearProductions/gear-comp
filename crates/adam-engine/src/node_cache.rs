@@ -62,23 +62,23 @@ const ABSENT_TTL: Duration = Duration::from_millis(1500);
 
 // --------------------------------------------------------------------------------- folder --
 
-/// Default folder: `nodes` in the platform's cache folder (`%LOCALAPPDATA%\Adam\cache\nodes`).
+/// Default folder: `nodes` in the platform's cache folder (`%LOCALAPPDATA%\GearComp\cache\nodes`).
 pub fn default_dir() -> PathBuf {
     adam_core::platform::cache_root().join("nodes")
 }
 
-/// The folder (`ADAM_NODE_CACHE`, set from the Settings; "off": no cache), else the default.
+/// The folder (`GEAR_COMP_NODE_CACHE`, set from the Settings; "off": no cache), else the default.
 pub fn dir() -> Option<PathBuf> {
-    match std::env::var("ADAM_NODE_CACHE") {
+    match std::env::var("GEAR_COMP_NODE_CACHE") {
         Ok(d) if d.trim().is_empty() || d.trim() == "off" => None,
         Ok(d) => Some(PathBuf::from(d.trim())),
         Err(_) => Some(default_dir()),
     }
 }
 
-/// Size limit (`ADAM_NODE_CACHE_GB`, default `DEFAULT_GB`).
+/// Size limit (`GEAR_COMP_NODE_CACHE_GB`, default `DEFAULT_GB`).
 pub fn budget_bytes() -> u64 {
-    std::env::var("ADAM_NODE_CACHE_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(DEFAULT_GB) << 30
+    std::env::var("GEAR_COMP_NODE_CACHE_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(DEFAULT_GB) << 30
 }
 
 fn hex(b: &[u8]) -> String {

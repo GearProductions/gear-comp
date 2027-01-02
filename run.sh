@@ -4,7 +4,7 @@
 # First time on a machine: tools/setup_dev.sh --system --build
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ENV="${ADAM_DEPS:-$HOME/.local/share/adam-deps}/env.sh"
+ENV="${GEAR_COMP_DEPS:-$HOME/.local/share/adam-deps}/env.sh"
 [ -f "$ENV" ] || { echo "Run tools/setup_dev.sh first (no $ENV)"; exit 1; }
 # shellcheck disable=SC1090
 . "$ENV"

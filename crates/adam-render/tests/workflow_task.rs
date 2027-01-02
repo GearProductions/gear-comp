@@ -58,7 +58,7 @@ fn installed() -> PathBuf {
         for var in ["LOCALAPPDATA", "XDG_DATA_HOME", "HOME"] {
             std::env::set_var(var, &user);
         }
-        std::env::set_var("ADAM_CACHE", root.join("cache"));
+        std::env::set_var("GEAR_COMP_CACHE", root.join("cache"));
         root
     });
     assert_eq!(addon_programs::programs().len(), 1, "{:?}", addons::report().skipped);

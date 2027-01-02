@@ -54,7 +54,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("linear ACEScg, float", "リニア ACEScg、浮動小数点"),
     ("linear ACEScg (from {}), float", "リニア ACEScg（{} から）、浮動小数点"),
     ("{}: no format plugin reads this file", "{}：このファイルを読み込めるフォーマットプラグインがありません"),
-    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in ADAM_PLUGINS", "{}：{} はフォーマットアドオンで読み込みますが、対応するアドオンがインストールされていません。アドオンのプラグインライブラリをプログラムの隣の「plugins」フォルダーに置くか、ADAM_PLUGINS で指定してください"),
+    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in GEAR_COMP_PLUGINS", "{}：{} はフォーマットアドオンで読み込みますが、対応するアドオンがインストールされていません。アドオンのプラグインライブラリをプログラムの隣の「plugins」フォルダーに置くか、GEAR_COMP_PLUGINS で指定してください"),
     ("{}: {} is read by a format add-on, and no loaded plugin reads it. Found but skipped: {}", "{}：{} はフォーマットアドオンで読み込みますが、読み込まれたプラグインで対応するものがありません。検出されたがスキップされたもの：{}"),
     ("{}: {} gives it in the colour space “{}”, which Gear Comp does not convert", "{}：{} はカラースペース「{}」で提供しますが、Gear Comp はこれを変換しません"),
     ("{}: {} opened it with no frames or no size", "{}：{} で開きましたが、フレームまたはサイズがありません"),

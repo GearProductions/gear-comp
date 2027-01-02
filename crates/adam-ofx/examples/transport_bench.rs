@@ -5,7 +5,7 @@
 //! (after 3 warm-up runs). No GPU involved.
 //!
 //!   cargo build --release -p adam-ofx --bins --examples
-//!   <target>/release/examples/transport_bench      (ADAM_OFX_HOST=<path> to name the host)
+//!   <target>/release/examples/transport_bench      (GEAR_COMP_OFX_HOST=<path> to name the host)
 
 use rayon::prelude::*;
 use std::io::{BufRead, BufReader, Write};
@@ -43,7 +43,7 @@ fn median(v: &mut [f64]) -> f64 {
 }
 
 fn host_exe() -> PathBuf {
-    if let Some(p) = std::env::var_os("ADAM_OFX_HOST") {
+    if let Some(p) = std::env::var_os("GEAR_COMP_OFX_HOST") {
         return PathBuf::from(p);
     }
     // <target>/<profile>/examples/transport_bench → <target>/<profile>/gear-comp-ofx-host

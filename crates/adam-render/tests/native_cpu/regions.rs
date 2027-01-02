@@ -153,7 +153,7 @@ fn small_regions_match_whole_images() {
     super::render3d::cases(&mut c);
     super::mattes::cases(&mut c);
     // Only full mode has the camera decoder for the synthetic DNG.
-    c.full = std::env::var("ADAM_TEST_NATIVE").as_deref() == Ok("full");
+    c.full = std::env::var("GEAR_COMP_TEST_NATIVE").as_deref() == Ok("full");
     super::effects::cases(&mut c);
     more(&mut c);
     let mut seen = std::collections::HashSet::new();

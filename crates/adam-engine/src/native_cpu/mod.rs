@@ -15,7 +15,7 @@
 //! values; the transform's positions snapped to 1/64 pixel then move a sample by a 64th here and
 //! there, 1e-6 on average (adam-render tests/native_cpu.rs).
 //!
-//! Switches: `ADAM_NATIVE=0` runs every kernel through lavapipe; `ADAM_NATIVE_SKIP=k_blur,k_warp`
+//! Switches: `GEAR_COMP_NATIVE=0` runs every kernel through lavapipe; `GEAR_COMP_NATIVE_SKIP=k_blur,k_warp`
 //! only those (to find which Rust kernel a difference comes from).
 //!
 //! Adding a kernel:
@@ -23,12 +23,12 @@
 //!    computes the job's output tile from `cx.tile(slot)` and `cx.aux`, following the WGSL
 //!    kernel line by line (helpers of kernels.wgsl under the same names in `px`).
 //! 2. Its line in `natives!` below, with an empty fingerprint; then
-//!    `ADAM_BLESS=1 cargo test -p adam-engine native_cpu` fills it in.
+//!    `GEAR_COMP_BLESS=1 cargo test -p adam-engine native_cpu` fills it in.
 //! 3. A case in adam-render's tests/native_cpu (one of its files) that dispatches it:
-//!    `ADAM_TEST_NATIVE=quick cargo test -p adam-render --test native_cpu` compares it with
+//!    `GEAR_COMP_TEST_NATIVE=quick cargo test -p adam-render --test native_cpu` compares it with
 //!    lavapipe and fails while a kernel of the table is dispatched by no case (without the
 //!    variable only the cases of basic.rs run; `full` adds every mode).
-//! 4. `ADAM_TEST_NATIVE=bench` (same test) times it per tile against lavapipe: a kernel stays in
+//! 4. `GEAR_COMP_TEST_NATIVE=bench` (same test) times it per tile against lavapipe: a kernel stays in
 //!    the table only when faster. lavapipe runs 8 pixels per instruction, so arithmetic-heavy
 //!    kernels gain little; those that read many pixels gain most (lavapipe reads storage one lane
 //!    at a time). `per_pixel` already splits a tile into bands of rows over the cores; `vmath` has
@@ -424,7 +424,7 @@ mod tests {
     }
 
     /// A Rust kernel follows its WGSL: when that changes (the kernel, a function it calls, a
-    /// constant), the Rust must change with it. `ADAM_BLESS=1` writes the new fingerprints into
+    /// constant), the Rust must change with it. `GEAR_COMP_BLESS=1` writes the new fingerprints into
     /// this file, once the Rust follows and the parity test passes.
     #[test]
     fn wgsl_of_the_rust_kernels_is_unchanged() {
@@ -441,7 +441,7 @@ mod tests {
         if stale.is_empty() {
             return;
         }
-        if std::env::var_os("ADAM_BLESS").is_some() {
+        if std::env::var_os("GEAR_COMP_BLESS").is_some() {
             let path = concat!(env!("CARGO_MANIFEST_DIR"), "/src/native_cpu/mod.rs");
             let mut src = std::fs::read_to_string(path).unwrap();
             for (wgsl, old, now, _) in &stale {
@@ -455,7 +455,7 @@ mod tests {
         let list: Vec<String> = stale.iter().map(|(w, old, now, uses)| format!("  {w}: {old:?} -> {now:?} (it uses {uses})")).collect();
         panic!(
             "the WGSL of kernels computed in Rust on the processor changed:\n{}\nBring their Rust (adam-engine/src/native_cpu/) in line, check it with \
-             `cargo test -p adam-render --test native_cpu`, then `ADAM_BLESS=1 cargo test -p adam-engine native_cpu`; or remove their line from \
+             `cargo test -p adam-render --test native_cpu`, then `GEAR_COMP_BLESS=1 cargo test -p adam-engine native_cpu`; or remove their line from \
              natives! (they then run through lavapipe).",
             list.join("\n")
         );

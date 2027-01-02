@@ -1,5 +1,5 @@
 //! A RAW opens as one Read that develops it with the Gear demosaicing (a Bayer DNG made here; with
-//! ADAM_TEST_RAW_BAYER and ADAM_TEST_RAW, real Bayer and X-Trans files): its source is
+//! GEAR_COMP_TEST_RAW_BAYER and GEAR_COMP_TEST_RAW, real Bayer and X-Trans files): its source is
 //! the full-resolution picture held in memory, Deep Denoise is off until asked, choosing another
 //! demosaicing points the Read to the engine's own photosites, and a scene opened again finds the
 //! source its Reads ask for. On the processor (the engine's own kernels): no graphics card, so
@@ -214,25 +214,25 @@ fn engine() -> Option<Engine> {
 
 #[test]
 fn a_raw_opens_as_one_read_with_the_gear_demosaicing() {
-    std::env::set_var("ADAM_NATIVE", "1");
+    std::env::set_var("GEAR_COMP_NATIVE", "1");
     let Some(mut e) = engine() else { return };
     let d = std::env::temp_dir().join(format!("adam_raw_gear_read_{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     let file = d.join("shot.dng");
     write_dng(&file, 300, 200);
     one_read_with_gear(&mut e, &file, true);
-    // with ADAM_TEST_NATIVE=full: the shader (through lavapipe) gives
+    // with GEAR_COMP_TEST_NATIVE=full: the shader (through lavapipe) gives
     // what the engine's own kernel gives on the picture held as half floats
-    if std::env::var("ADAM_TEST_NATIVE").as_deref() == Ok("full") {
+    if std::env::var("GEAR_COMP_TEST_NATIVE").as_deref() == Ok("full") {
         let mut of = |native: &str| {
-            std::env::set_var("ADAM_NATIVE", native);
+            std::env::set_var("GEAR_COMP_NATIVE", native);
             let mut e = engine().expect("an engine");
             let read = open_read(&mut e, &file).expect("the Read");
             assert!(e.sources[source_of(&e, read)].is_memory());
             [pixels(&mut e, read, 0), pixels(&mut e, read, 1)]
         };
         let (native, shader) = (of("1"), of("0"));
-        std::env::set_var("ADAM_NATIVE", "1");
+        std::env::set_var("GEAR_COMP_NATIVE", "1");
         // inside the picture (the kernel's Rust writes the whole tile, the shader stops at the
         // picture's edge), to the rounding lavapipe's fused multiply-adds give: one half's last
         // bit, rarely
@@ -264,24 +264,24 @@ fn a_raw_opens_as_one_read_with_the_gear_demosaicing() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// Real files: a Bayer one (ADAM_TEST_RAW_BAYER) and an X-Trans one (ADAM_TEST_RAW).
+/// Real files: a Bayer one (GEAR_COMP_TEST_RAW_BAYER) and an X-Trans one (GEAR_COMP_TEST_RAW).
 #[test]
 #[ignore = "needs RAW files"]
 fn real_bayer_and_xtrans_files_open_as_one_read() {
-    std::env::set_var("ADAM_NATIVE", "1");
-    for var in ["ADAM_TEST_RAW_BAYER", "ADAM_TEST_RAW"] {
+    std::env::set_var("GEAR_COMP_NATIVE", "1");
+    for var in ["GEAR_COMP_TEST_RAW_BAYER", "GEAR_COMP_TEST_RAW"] {
         let Some(path) = std::env::var_os(var).map(PathBuf::from) else { continue };
         let Some(mut e) = engine() else { return };
         one_read_with_gear(&mut e, &path, false);
     }
 }
 
-/// Deep Denoise on the graphics card the engine runs on (a real file, ADAM_TEST_RAW_BAYER
-/// or ADAM_TEST_RAW): turned on in the Read, the network makes the picture; the same size.
+/// Deep Denoise on the graphics card the engine runs on (a real file, GEAR_COMP_TEST_RAW_BAYER
+/// or GEAR_COMP_TEST_RAW): turned on in the Read, the network makes the picture; the same size.
 #[test]
 #[ignore = "needs a RAW file and the graphics card"]
 fn deep_denoise_on_the_engine_card() {
-    let Some(path) = ["ADAM_TEST_RAW_BAYER", "ADAM_TEST_RAW"].iter().find_map(|v| std::env::var_os(v)).map(PathBuf::from) else { return };
+    let Some(path) = ["GEAR_COMP_TEST_RAW_BAYER", "GEAR_COMP_TEST_RAW"].iter().find_map(|v| std::env::var_os(v)).map(PathBuf::from) else { return };
     let mut e = match adam_render::headless_engine_on(Some(512), None) {
         Ok((e, _, gpu)) => {
             eprintln!("on {gpu}");
@@ -352,7 +352,7 @@ fn in_the_background(e: &mut Engine, file: &Path) {
 
 #[test]
 fn the_demosaicing_runs_in_the_background() {
-    std::env::set_var("ADAM_NATIVE", "1");
+    std::env::set_var("GEAR_COMP_NATIVE", "1");
     let Some(mut e) = engine() else { return };
     let d = std::env::temp_dir().join(format!("adam_raw_gear_bg_{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
@@ -362,12 +362,12 @@ fn the_demosaicing_runs_in_the_background() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-/// The same on real files (ADAM_TEST_RAW_BAYER, ADAM_TEST_RAW).
+/// The same on real files (GEAR_COMP_TEST_RAW_BAYER, GEAR_COMP_TEST_RAW).
 #[test]
 #[ignore = "needs RAW files"]
 fn real_files_are_demosaiced_in_the_background() {
-    std::env::set_var("ADAM_NATIVE", "1");
-    for var in ["ADAM_TEST_RAW_BAYER", "ADAM_TEST_RAW"] {
+    std::env::set_var("GEAR_COMP_NATIVE", "1");
+    for var in ["GEAR_COMP_TEST_RAW_BAYER", "GEAR_COMP_TEST_RAW"] {
         let Some(path) = std::env::var_os(var).map(PathBuf::from) else { continue };
         let Some(mut e) = engine() else { return };
         in_the_background(&mut e, &path);

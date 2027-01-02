@@ -4,47 +4,47 @@ import inspect
 import os
 import unittest
 
-from fake_adam import Env, FakeAdam, ToolRefused
+from fake_gear_comp import Env, FakeGearComp, ToolRefused
 
-import adam
+import gear_comp
 
 
 class GeneratedTools(unittest.TestCase):
     def test_signatures_follow_the_schemas(self):
-        sig = inspect.signature(adam.tools.node_details)
+        sig = inspect.signature(gear_comp.tools.node_details)
         self.assertEqual(list(sig.parameters), ["id"])
         self.assertIs(sig.parameters["id"].default, inspect.Parameter.empty)
         # a Python keyword gets a trailing underscore
-        self.assertEqual(list(inspect.signature(adam.tools.connect).parameters), ["from_", "to", "input"])
+        self.assertEqual(list(inspect.signature(gear_comp.tools.connect).parameters), ["from_", "to", "input"])
         # optional arguments are keyword-only, None by default
-        p = inspect.signature(adam.tools.image_stats).parameters
+        p = inspect.signature(gear_comp.tools.image_stats).parameters
         self.assertEqual(p["layer"].kind, inspect.Parameter.KEYWORD_ONLY)
         self.assertIsNone(p["layer"].default)
-        self.assertIn("in_", inspect.signature(adam.tools.set_in_out).parameters)
+        self.assertIn("in_", inspect.signature(gear_comp.tools.set_in_out).parameters)
         # the description is the docstring
-        self.assertIn("Full settings of a node", adam.tools.node_details.__doc__)
-        self.assertIn("id (integer, required)", adam.tools.node_details.__doc__)
+        self.assertIn("Full settings of a node", gear_comp.tools.node_details.__doc__)
+        self.assertIn("id (integer, required)", gear_comp.tools.node_details.__doc__)
         # run_python is the host itself: not a function
-        self.assertFalse(hasattr(adam.tools, "run_python"))
-        self.assertTrue(hasattr(adam.tools, "scripting_reference"))
+        self.assertFalse(hasattr(gear_comp.tools, "run_python"))
+        self.assertTrue(hasattr(gear_comp.tools, "scripting_reference"))
 
     def test_stubs_list_the_same_functions(self):
-        here = os.path.join(os.path.dirname(adam.__file__))
+        here = os.path.join(os.path.dirname(gear_comp.__file__))
         with open(os.path.join(here, "tools.pyi"), encoding="utf-8") as f:
             stub = f.read()
-        public = [n for n, f in vars(adam.tools).items() if inspect.isfunction(f) and not n.startswith("_")]
+        public = [n for n, f in vars(gear_comp.tools).items() if inspect.isfunction(f) and not n.startswith("_")]
         self.assertGreater(len(public), 35)
         for n in public:
             self.assertIn("\ndef {}(".format(n), stub)
 
     def test_calls_send_the_tool_names_and_drop_missing_arguments(self):
-        fake = FakeAdam({"connect": lambda a: {"ok": True}, "set_in_out": lambda a: a, "image_stats": lambda a: {"r": {"mean": 0.5}}})
+        fake = FakeGearComp({"connect": lambda a: {"ok": True}, "set_in_out": lambda a: a, "image_stats": lambda a: {"r": {"mean": 0.5}}})
         try:
             with Env(**fake.env()):
-                adam.tools.connect(1, 2, 0)
-                adam.tools.connect(from_=3, to=4, input=1)
-                self.assertEqual(adam.tools.set_in_out(in_=10), {"in": 10})
-                adam.tools.image_stats(adam.Node(5))
+                gear_comp.tools.connect(1, 2, 0)
+                gear_comp.tools.connect(from_=3, to=4, input=1)
+                self.assertEqual(gear_comp.tools.set_in_out(in_=10), {"in": 10})
+                gear_comp.tools.image_stats(gear_comp.Node(5))
             self.assertEqual(fake.calls[0], ("connect", {"from": 1, "to": 2, "input": 0}))
             self.assertEqual(fake.calls[1], ("connect", {"from": 3, "to": 4, "input": 1}))
             self.assertEqual(fake.calls[3], ("image_stats", {"id": 5}))
@@ -107,7 +107,7 @@ class SceneObjects(unittest.TestCase):
                 1: {"name": "Grade1", "type": "Grade", "value": {"kind": {"ColorGrade": {"exposure": 0.0, "mixer": [[1, 2, 3]]}}}, "inputs": [0]},
             },
         }
-        self.fake = FakeAdam(scene_tools(self.state))
+        self.fake = FakeGearComp(scene_tools(self.state))
         self.env = Env(**self.fake.env())
         self.env.__enter__()
 
@@ -116,7 +116,7 @@ class SceneObjects(unittest.TestCase):
         self.fake.close()
 
     def test_nodes_and_lookup(self):
-        scene = adam.Scene()
+        scene = gear_comp.Scene()
         self.assertEqual([n.name for n in scene.nodes()], ["Read1", "Grade1"])
         self.assertEqual([n.id for n in scene.nodes(type="Read")], [0])
         self.assertEqual(scene["Grade1"].id, 1)
@@ -128,21 +128,21 @@ class SceneObjects(unittest.TestCase):
         self.assertEqual(repr(scene[1]), "<Node 1 Grade1 (Grade)>")
 
     def test_settings_through_pointers(self):
-        g = adam.Scene()["Grade1"]
+        g = gear_comp.Scene()["Grade1"]
         g["kind/ColorGrade/exposure"] = 0.5
         self.assertEqual(self.fake.calls[-1], ("set_params", {"id": 1, "changes": [{"path": "/kind/ColorGrade/exposure", "value": 0.5}]}))
         self.assertEqual(g["/kind/ColorGrade/exposure"], 0.5)
         self.assertEqual(g["kind/ColorGrade/mixer/0/2"], 3)
         with self.assertRaises(KeyError):
             g["kind/ColorGrade/nope"]
-        with self.assertRaises(adam.ToolError) as cm:
+        with self.assertRaises(gear_comp.ToolError) as cm:
             g["kind/ColorGrade/nope"] = 1
         self.assertIn("path not found", str(cm.exception))
         g.set({"kind/ColorGrade/exposure": 1.0, "kind/ColorGrade/mixer": [[0, 0, 0]]})
         self.assertEqual(len(self.fake.calls[-1][1]["changes"]), 2)
 
     def test_insert_inputs_frame(self):
-        scene = adam.Scene()
+        scene = gear_comp.Scene()
         read = scene["Read1"]
         n = scene.insert_node(after=read, type="Blur", name="soft")
         self.assertEqual(self.fake.calls[-1], ("insert_node", {"type": "Blur", "after": 0, "name": "soft"}))

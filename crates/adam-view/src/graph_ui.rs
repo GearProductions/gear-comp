@@ -130,7 +130,7 @@ pub struct GraphUi {
     y_tap: bool,
     /// Last numpad 1-4 press (input, time): a second one soon after goes to the input's node.
     numpad_tap: Option<(usize, f64)>,
-    /// Graph area at the last frame (ADAM_TEST_UNDO test automaton).
+    /// Graph area at the last frame (GEAR_COMP_TEST_UNDO test automaton).
     pub last_rect: egui::Rect,
     /// The mouse was over the graph this frame: keys read outside the graph (the Dope Sheet's
     /// Alt+D) stay quiet. Taken by the application at the end of each frame.
@@ -1127,9 +1127,9 @@ impl GraphUi {
         let soft = |g: u8| if themed { pal.ink_muted } else { Color32::from_gray(g) };
         let bright = if themed { pal.ink } else { Color32::WHITE };
         let origin = rect.min;
-        // ADAM_TEST_GRAPH_ZOOM=z: the graph at that zoom around the selected node, once (captures)
+        // GEAR_COMP_TEST_GRAPH_ZOOM=z: the graph at that zoom around the selected node, once (captures)
         static GZ_DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-        if let Some(gz) = std::env::var("ADAM_TEST_GRAPH_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
+        if let Some(gz) = std::env::var("GEAR_COMP_TEST_GRAPH_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
             if ui.input(|i| i.time) > 9.0 && !GZ_DONE.swap(true, std::sync::atomic::Ordering::Relaxed) {
                 if let Some(n) = self.selected.and_then(|id| engine.graph.get(id)) {
                     let c = Vec2::new(n.pos[0] + NODE_W * 0.5, n.pos[1] + self.body_h(n) * 0.5);
@@ -3101,9 +3101,9 @@ impl GraphUi {
                 self.menu_pos = None;
             }
         }
-        // ADAM_TEST_NODE_SEARCH=1: the right-click node list open in the graph's corner, once (captures)
+        // GEAR_COMP_TEST_NODE_SEARCH=1: the right-click node list open in the graph's corner, once (captures)
         static NS_DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-        if std::env::var_os("ADAM_TEST_NODE_SEARCH").is_some() && ui.input(|i| i.time) > 9.0 && !NS_DONE.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        if std::env::var_os("GEAR_COMP_TEST_NODE_SEARCH").is_some() && ui.input(|i| i.time) > 9.0 && !NS_DONE.swap(true, std::sync::atomic::Ordering::Relaxed) {
             self.search = Some((rect.left_top() + Vec2::new(60.0, 12.0), String::new(), 2, true));
         }
         if let Some((sp, mut query, mut idx, menu)) = self.search.take() {

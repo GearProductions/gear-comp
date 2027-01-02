@@ -1,6 +1,6 @@
 //! Physical Flare node: Gear Render's camera post effects on the node's input, the whole image
 //! at the level asked for: on the card (gpu.rs), or on the processor (cpu.rs) when the card
-//! cannot (ADAM_FLARE_CPU=1 forces it). The result is kept per (node, level) until a setting
+//! cannot (GEAR_COMP_FLARE_CPU=1 forces it). The result is kept per (node, level) until a setting
 //! or the input changes.
 
 use super::camera::{Bloom, Camera, Coating, Flare};
@@ -248,9 +248,9 @@ impl Engine {
 
     /// The node's result on the card (its tiles, tile-major), kept in `physical_flare_gpu_cache`.
     /// Err: the input is not computed yet (video memory full: nothing this time); Ok(None):
-    /// the card could not (or ADAM_FLARE_CPU), the processor computes it.
+    /// the card could not (or GEAR_COMP_FLARE_CPU), the processor computes it.
     fn physical_flare_gpu_compute(&mut self, lp: &PhysicalFlareParams, inp: usize, mask: Option<&(usize, MaskChannel)>, level: u32, quality: PhysicalFlareQuality, ck: u64) -> Result<Option<Arc<wgpu::Buffer>>, ()> {
-        if std::env::var_os("ADAM_FLARE_CPU").is_some() {
+        if std::env::var_os("GEAR_COMP_FLARE_CPU").is_some() {
             return Ok(None);
         }
         let (w, h) = self.graph.size(inp, &self.sources);
@@ -314,7 +314,7 @@ impl Engine {
         };
         match gpu.run(&self.device, &self.queue, &lp.camera(), &tiles, lw, lh, quality.max_fft(), Output { view, mix: lp.mix, mask: mask_tiles.as_ref(), mask_invert: lp.mask_invert }) {
             Ok(buf) => {
-                if std::env::var_os("ADAM_PHYSICAL_FLARE_TRACE").is_some() {
+                if std::env::var_os("GEAR_COMP_PHYSICAL_FLARE_TRACE").is_some() {
                     let _ = self.wait_gpu();
                 }
                 self.note_physical_flare(t0.elapsed().as_secs_f64(), lw, lh);
@@ -334,9 +334,9 @@ impl Engine {
         }
     }
 
-    /// Time of the last computation, in the trace (ADAM_PHYSICAL_FLARE_TRACE) for measurements.
+    /// Time of the last computation, in the trace (GEAR_COMP_PHYSICAL_FLARE_TRACE) for measurements.
     fn note_physical_flare(&self, s: f64, w: u32, h: u32) {
-        if std::env::var_os("ADAM_PHYSICAL_FLARE_TRACE").is_some() {
+        if std::env::var_os("GEAR_COMP_PHYSICAL_FLARE_TRACE").is_some() {
             eprintln!("flare {w}x{h}: {:.0} ms", s * 1e3);
         }
     }

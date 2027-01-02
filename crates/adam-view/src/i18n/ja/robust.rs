@@ -5,8 +5,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("The window lost its software renderer during startup.", "起動中にウィンドウのソフトウェアレンダラーが使えなくなりました。"),
     ("The window lost its software renderer.", "ウィンドウのソフトウェアレンダラーが使えなくなりました。"),
     (
-        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
-        "グラフィックカードがある場合は、ADAM_GPU=0 を設定して gear-comp を起動してください。ウィンドウを開かずに Write ノードをレンダリングするには、gear-comp --gpu cpu をお試しください。",
+        "If you have a graphics card, launch gear-comp with GEAR_COMP_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "グラフィックカードがある場合は、GEAR_COMP_GPU=0 を設定して gear-comp を起動してください。ウィンドウを開かずに Write ノードをレンダリングするには、gear-comp --gpu cpu をお試しください。",
     ),
     (
         "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",
