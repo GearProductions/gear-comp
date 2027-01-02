@@ -177,6 +177,6 @@ fn small_regions_match_whole_images() {
         compare(c.e, n, &layer, &name);
     }
     // Eight 3D inputs render through Render3D, GroupInput and GroupOutput through Group.
-    assert_eq!(seen.len(), 98 - 10 - usize::from(!c.full));
+    assert_eq!(seen.len(), 99 - 10 - usize::from(!c.full));
     let _ = std::fs::remove_dir_all(dir);
 }
