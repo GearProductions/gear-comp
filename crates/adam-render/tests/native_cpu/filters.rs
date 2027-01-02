@@ -1,12 +1,12 @@
-//! Filters and distortions: Erode (filters, erosion and dilation, the fast square), Median, Bokeh
+//! Filters and distortions: Erode (filters, erosion and dilation, the fast square), MaskEdge, Median, Bokeh
 //! (depth slices, blades, large blurs through the reduced version, the depth edges), VectorBlur
 //! (half and float vectors, a mask, the vectors output), STMap (float and half maps, filters),
 //! LensDistortion (models, both directions), GridWarp (a warp over the input, a morph), Grid (over
 //! the image, over the scene through a P pass), Retime (between two frames: motion, cross-fade).
 use super::{Cases, Fit, RGBA_F32};
 use adam_engine::{
-    BokehParams, ErodeParams, GridParams, GridPoint, GridWarpParams, LensDistortionParams, MedianParams, NodeKind, RetimeParams, STMapParams,
-    VectorBlurParams,
+    BokehParams, ErodeParams, GridParams, GridPoint, GridWarpParams, LensDistortionParams, MaskEdgeParams, MedianParams, NodeKind, RetimeParams,
+    STMapParams, VectorBlurParams,
 };
 
 pub fn cases(c: &mut Cases) {
@@ -24,6 +24,11 @@ pub fn cases(c: &mut Cases) {
         let p = ErodeParams { mode: mode.into(), size, filter: filter.into(), channels: channels.into() };
         let n = c.node(&format!("Erode{k}"), NodeKind::Erode(Box::new(p)), &[c.other]);
         c.check(&format!("Erode {mode} {filter} {size} {channels}"), n, Fit::Exact);
+    }
+    for (k, size) in if c.full() { vec![12.0, 60.0] } else { vec![30.0] }.into_iter().enumerate() {
+        let p = MaskEdgeParams { size, sharp: 4.0, mix: 0.9 };
+        let n = c.node(&format!("MaskEdge{k}"), NodeKind::MaskEdge(Box::new(p)), &[rd, c.other]);
+        c.check(&format!("MaskEdge {size}"), n, Fit::Exact);
     }
     let sizes: &[f32] = if c.full() { &[1.0, 2.0, 3.0] } else { &[3.0] };
     for (k, &size) in sizes.iter().enumerate() {

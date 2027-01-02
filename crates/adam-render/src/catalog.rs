@@ -78,6 +78,7 @@ pub fn builtin(engine: &Engine) -> Catalog {
         ("Constant", NodeKind::Constant(Box::default())),
         ("Blur", NodeKind::Blur),
         ("Erode", NodeKind::Erode(Box::default())),
+        ("MaskEdge", NodeKind::MaskEdge(Box::default())),
         ("Bokeh", NodeKind::Bokeh(Box::default())),
         ("VectorBlur", NodeKind::VectorBlur(Box::default())),
         ("Expression", NodeKind::Expression(Box::default())),

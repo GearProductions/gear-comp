@@ -132,6 +132,7 @@ natives! {
     Premult: "k_premult" "76684049d20e968f" Two(premult::premult_tile, premult::premult_second);
     Render3D: "k_render3d" "f18bd3d180064d71" Two(render3d::render3d_tile, render3d::render3d_second), if render3d::render3d_accepts;
     Erode: "k_erode" "7b9326e53a677cf5" One(filters::erode_tile);
+    MaskEdge: "k_mask_edge" "1f57791329b0cf14" One(filters::mask_edge_tile);
     Median: "k_median" "2a9214f62174a9b9" One(filters::median_tile);
     Bokeh: "k_bokeh" "c147754aa0941d7e" One(bokeh::bokeh_tile), if bokeh::bokeh_accepts;
     BokehDepth: "k_bokeh_depth" "56129f774dd6c59d" One(bokeh::bokeh_depth_tile), if bokeh::bokeh_depth_accepts;

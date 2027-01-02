@@ -386,7 +386,7 @@ pub(crate) fn kind_color(kind: &NodeKind) -> Color32 {
         NodeKind::Transform(_) | NodeKind::Reformat(_) | NodeKind::Crop(_) | NodeKind::CropFactor(_) | NodeKind::GridWarp(_) | NodeKind::LensDistortion(_) | NodeKind::STMap(_) | NodeKind::Tracker(_) | NodeKind::CornerPin(_) | NodeKind::PlanarTracker(_) | NodeKind::CameraTracker(_) | NodeKind::Measure(_) => Color32::from_rgb(125, 105, 165),
         NodeKind::Camera(_) | NodeKind::Card(_) | NodeKind::Scene | NodeKind::Render3D(_) | NodeKind::Axis(_) | NodeKind::Project(_) | NodeKind::ReadGeo(_) | NodeKind::PositionToPoints(_) | NodeKind::ScatterPoints(_) => Color32::from_rgb(70, 135, 110),
         NodeKind::Constant(_) => Color32::from_gray(105),
-        NodeKind::Erode(_) => Color32::from_rgb(70, 80, 130),
+        NodeKind::Erode(_) | NodeKind::MaskEdge(_) => Color32::from_rgb(70, 80, 130),
         NodeKind::Expression(_) => Color32::from_rgb(95, 120, 95),
         NodeKind::Kernel(_) => Color32::from_rgb(80, 130, 110),
         NodeKind::Workflow(_) => Color32::from_rgb(175, 85, 125),
@@ -455,6 +455,7 @@ pub fn kind_family(kind: &NodeKind) -> &'static str {
         | NodeKind::Sharpen(_)
         | NodeKind::Median(_)
         | NodeKind::Erode(_)
+        | NodeKind::MaskEdge(_)
         | NodeKind::Bokeh(_)
         | NodeKind::VectorBlur(_)
         | NodeKind::Chromatic(_)
@@ -1409,7 +1410,7 @@ impl GraphUi {
                                 }
                                 NodeKind::Merge | NodeKind::AddMix(_) | NodeKind::ZMerge(_) => n.inputs.get(2).copied().flatten(),
                                 NodeKind::Caustics(_) | NodeKind::Decal(_) | NodeKind::Texture(_) => n.inputs.get(3).copied().flatten(),
-                                NodeKind::Keyer(_) | NodeKind::Sharpen(_) | NodeKind::Median(_) | NodeKind::TemporalSmooth(_) => n.inputs.get(1).copied().flatten(),
+                                NodeKind::Keyer(_) | NodeKind::Sharpen(_) | NodeKind::Median(_) | NodeKind::MaskEdge(_) | NodeKind::TemporalSmooth(_) => n.inputs.get(1).copied().flatten(),
                                 NodeKind::Dissolve(_) => n.inputs.get(2).copied().flatten(),
                                 NodeKind::Text(_) => n.inputs.get(1).copied().flatten(),
                                 NodeKind::Kernel(_) => n.kind.input_names().iter().position(|s| *s == "mask").and_then(|k| n.inputs.get(k).copied().flatten()),

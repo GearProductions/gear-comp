@@ -2861,6 +2861,7 @@ impl App {
             NodeKind::CropFactor(cf) => geo_ui::crop_factor_panel(ui, cf, in_size, &mut self.geo.guides),
             NodeKind::Constant(cp) => geo_ui::constant_panel(ui, cp, node_size, &read_formats),
             NodeKind::Erode(ep) => geo_ui::erode_panel(ui, ep),
+            NodeKind::MaskEdge(mp) => crate::utility_ui::mask_edge_panel(ui, mp),
             NodeKind::Bokeh(bp) => geo_ui::bokeh_panel(ui, bp, &layer_names, bokeh_lens.as_ref().map(|(name, l)| (name.as_str(), l))),
             NodeKind::Raw(rp) => geo_ui::raw_panel(ui, rp, raw_meta.as_deref(), None),
             NodeKind::RampP(rp) => geo_ui::rampp_panel(ui, rp, &layer_names),

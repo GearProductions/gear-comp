@@ -24,7 +24,7 @@ OpenColorIO 2.6 in the graph. Set `OCIO` to a config file, a `.ocioz` archive or
 Digital Film (film emulation with Film / Print / Retouch / Effects tabs, a library of 87 stocks in 10 families and 59 presets), Grain, Glow, Flare (physically based lens flare), Chromatic (chromatic aberration), Bokeh (depth-driven lens blur), Caustics.
 
 **Filters and procedural**
-Blur, Sharpen (unsharp mask), Median (or its isolated bright pixels alone, the grain untouched), Erode, VectorBlur, Noise (33 procedural types), Expression (per-pixel language with C syntax and GLSL functions).
+Blur, Sharpen (unsharp mask), Median (or its isolated bright pixels alone, the grain untouched), Erode, MaskEdge (a blurred edge graded through its mask, mixed again from its two sides so that no line shows along it), VectorBlur, Noise (33 procedural types), Expression (per-pixel language with C syntax and GLSL functions).
 
 **Keying, roto and paint**
 

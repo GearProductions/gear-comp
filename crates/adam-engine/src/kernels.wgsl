@@ -3509,6 +3509,93 @@ fn k_erode(@builtin(global_invocation_id) g: vec3<u32>) {
     store(j.out, g.x, g.y, o);
 }
 
+// ------------------------------------------------------------ mask edge --
+// MaskEdge (see mask_edge.rs). p[0] pass (0 across, 1 down, 2 the mix), p[1] sigma, p[2] side
+// (0 the object, 1 what is behind), p[3] mix, p[4] reach of a sharp edge, in pixels of the level.
+// Passes 0 and 1: a = the image (then pass 0's result), b = the mask, 3 x 3 tiles around; the
+// result: the side's average colour, and the fourth root of its weight in alpha.
+// Pass 2: a[4] the image, a[0] and a[1] the sides' colours, b = the mask, 3 x 3 tiles around.
+fn me_mask(j: Job, x: i32, y: i32) -> f32 {
+    return clamp(sample_nb(j.b, j.tx, j.ty, j.w, j.h, x, y).a, 0.0, 1.0);
+}
+
+fn me_smooth(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+}
+
+@compute @workgroup_size(16, 16, 1)
+fn k_mask_edge(@builtin(global_invocation_id) g: vec3<u32>) {
+    let j = jobs[g.z];
+    let gx = i32(j.tx * TILE + g.x);
+    let gy = i32(j.ty * TILE + g.y);
+    if (j.p[0] > 1.5) {
+        let src = load_or(j.a[4], g.x, g.y, vec4<f32>(0.0));
+        let m = me_mask(j, gx, gy);
+        let band = me_smooth(0.0, 0.02, min(m, 1.0 - m));
+        if (band <= 0.0) {
+            store(j.out, g.x, g.y, src);
+            return;
+        }
+        // how much of its range the mask crosses within the reach: all of it on a sharp edge
+        let r = i32(j.p[4]);
+        let d = i32(round(j.p[4] * 0.7071));
+        var lo = m;
+        var hi = m;
+        var ring = array<vec2<i32>, 8>(vec2<i32>(r, 0), vec2<i32>(d, d), vec2<i32>(0, r), vec2<i32>(-d, d), vec2<i32>(-r, 0), vec2<i32>(-d, -d), vec2<i32>(0, -r), vec2<i32>(d, -d));
+        for (var k = 0; k < 8; k = k + 1) {
+            let q = me_mask(j, gx + ring[k].x, gy + ring[k].y);
+            lo = min(lo, q);
+            hi = max(hi, q);
+        }
+        let soft = 1.0 - me_smooth(0.45, 0.85, hi - lo);
+        let object = load_or(j.a[0], g.x, g.y, vec4<f32>(0.0));
+        let behind = load_or(j.a[1], g.x, g.y, vec4<f32>(0.0));
+        // too far from any pure pixel of one side: its colour is not known, the image stays
+        let known = me_smooth(0.03, 0.1, min(object.a, behind.a));
+        let t = j.p[3] * band * soft * known;
+        if (t <= 0.0) {
+            store(j.out, g.x, g.y, src);
+            return;
+        }
+        let edge = object.rgb * m + behind.rgb * (1.0 - m);
+        store(j.out, g.x, g.y, vec4<f32>(src.rgb + (edge - src.rgb) * t, src.a));
+        return;
+    }
+    let down = j.p[0] > 0.5;
+    let sigma = j.p[1];
+    let r = min(i32(ceil(3.0 * sigma)), 255);
+    var sum = vec3<f32>(0.0);
+    var weight = 0.0;
+    var total = 0.0;
+    for (var d = -r; d <= r; d = d + 1) {
+        let sx = select(gx + d, gx, down);
+        let sy = select(gy, gy + d, down);
+        if (sx < 0 || sy < 0 || sx >= i32(j.w) || sy >= i32(j.h)) {
+            continue;
+        }
+        let u = f32(d) / sigma;
+        let wg = exp(-0.5 * u * u);
+        let c = sample_nb(j.a, j.tx, j.ty, j.w, j.h, sx, sy);
+        var s = c.a * c.a;
+        if (!down) {
+            let m = me_mask(j, sx, sy);
+            s = select(m, 1.0 - m, j.p[2] > 0.5);
+            s = s * s * s;
+            s = s * s;
+        }
+        let w = wg * s * s;
+        sum = sum + c.rgb * w;
+        weight = weight + w;
+        total = total + wg;
+    }
+    if (weight <= 1e-12) {
+        store(j.out, g.x, g.y, vec4<f32>(0.0));
+        return;
+    }
+    store(j.out, g.x, g.y, vec4<f32>(sum / weight, sqrt(sqrt(weight / total))));
+}
+
 // ---------------------------------------------------------------- bokeh --
 // Bokeh (see bokeh.rs). Aux block (j.pad2): 40-word header, normalizations,
 // tile tables (image, depth).

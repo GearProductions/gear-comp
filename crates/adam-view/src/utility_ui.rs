@@ -1,10 +1,10 @@
 //! Panels of the utility nodes: Premult / Unpremult, Switch, Dissolve, FrameHold, FrameRange,
-//! Keyer, Sharpen, Median.
+//! Keyer, Sharpen, MaskEdge, Median.
 
 use crate::i18n::{fill, t};
 use crate::{knob, knob_int};
 use adam_engine::{
-    DissolveParams, FrameHoldParams, FrameRangeParams, KeyerParams, MedianParams, PremultParams, SharpenParams, SwitchParams, KEYER_OPS, KEYER_OUTPUTS, MEDIAN_MAX_RADIUS, SWITCH_INPUTS,
+    DissolveParams, FrameHoldParams, FrameRangeParams, KeyerParams, MaskEdgeParams, MedianParams, PremultParams, SharpenParams, SwitchParams, KEYER_OPS, KEYER_OUTPUTS, MEDIAN_MAX_RADIUS, SWITCH_INPUTS,
 };
 use eframe::egui;
 
@@ -119,6 +119,16 @@ pub fn median_panel(ui: &mut egui::Ui, mp: &mut MedianParams) {
     crate::sections::band(ui, "Mix");
     knob(ui, &mut mp.mix, 0.0..=1.0, &t("mix"), 1.0);
     crate::guide_ui::checkbox(ui, &mut mp.mask_invert, "invert mask");
+}
+
+pub fn mask_edge_panel(ui: &mut egui::Ui, mp: &mut MaskEdgeParams) {
+    let d = MaskEdgeParams::default();
+    crate::sections::band(ui, "Edge");
+    ui.weak(t("A grade through a blurred mask draws a line along the edge. This mixes the two sides again, each with its own colour."));
+    knob(ui, &mut mp.size, 0.0..=200.0, &t("size"), d.size).on_hover_text(t("How far each side's colour is spread under the edge, in pixels: about half the width of the blurred edge, or more."));
+    knob(ui, &mut mp.sharp, 1.0..=32.0, &t("sharp edge"), d.sharp).on_hover_text(t("An edge the mask crosses within this many pixels on each side is sharp, and left as it is."));
+    crate::sections::band(ui, "Mix");
+    knob(ui, &mut mp.mix, 0.0..=1.0, &t("mix"), d.mix);
 }
 
 pub fn sharpen_panel(ui: &mut egui::Ui, sp: &mut SharpenParams) {
