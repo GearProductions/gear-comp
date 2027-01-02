@@ -43,7 +43,7 @@ pub const SETTLE_TIMEOUT_SECS: f64 = 120.0;
 pub const HIDDEN_TIMEOUT_SECS: f64 = 600.0;
 
 /// The commit the program was built from (build.rs), or "unknown".
-pub const COMMIT: &str = match option_env!("ADAM_GIT_COMMIT") {
+pub const COMMIT: &str = match option_env!("GEAR_COMP_GIT_COMMIT") {
     Some(c) => c,
     None => "unknown",
 };

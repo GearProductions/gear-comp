@@ -51,7 +51,7 @@ the build even when libclang is installed elsewhere.
 
 ## Run-time files next to the exe
 
-`gear-comp.exe` looks for shipped files in, in order: its own folder, `ADAM_INSTALL`, then an
+`gear-comp.exe` looks for shipped files in, in order: its own folder, `GEAR_COMP_INSTALL`, then an
 `Adam-install` folder beside one of its parent folders.
 
 | File | Without it |
@@ -59,14 +59,14 @@ the build even when libclang is installed elsewhere.
 | `avcodec-63.dll`, `avformat-63.dll`, `avutil-61.dll`, `swscale-10.dll` (+ the other FFmpeg DLLs) | **gear-comp.exe does not start at all** (no window, no message): they are linked at load time |
 | `data\ocio\config.ocio` | starts; colour management off, with a message |
 | `data\caustics\` (from the repository's `data\caustics`) | Caustics node unavailable |
-| `data\psf_lib\` (or `ADAM_PSF_LIB`) | Flare without its PSF library |
-| `data\cameras.xml` (or `ADAM_CAMERAS_XML`) | camera RAW: each camera's crop from the camera database (without it, the decoding library's crop) |
-| `runtime\python\python.exe` (or `ADAM_PYTHON`: a Python with `usd-core` and numpy) | no USD cameras / geometry, no Caustics bake |
-| `runtime\lavapipe\vulkan_lvp.dll` (or `ADAM_LAVAPIPE`: its folder) | no rendering on the processor on Windows (see "Rendering without a graphics card") |
+| `data\psf_lib\` (or `GEAR_COMP_PSF_LIB`) | Flare without its PSF library |
+| `data\cameras.xml` (or `GEAR_COMP_CAMERAS_XML`) | camera RAW: each camera's crop from the camera database (without it, the decoding library's crop) |
+| `runtime\python\python.exe` (or `GEAR_COMP_PYTHON`: a Python with `usd-core` and numpy) | no USD cameras / geometry, no Caustics bake |
+| `runtime\lavapipe\vulkan_lvp.dll` (or `GEAR_COMP_LAVAPIPE`: its folder) | no rendering on the processor on Windows (see "Rendering without a graphics card") |
 
 `setup_dev` puts the camera list beside the exe. `python tools/package_python.py <folder>` makes the
-bundled Python: `ADAM_PYTHON=<folder>\python.exe` (`<folder>/bin/python3`) lends it to a development build. The PSF library
-is not in the repository and not in the packages: on a machine whose Gear Comp has it, `ADAM_PSF_LIB` names its folder.
+bundled Python: `GEAR_COMP_PYTHON=<folder>\python.exe` (`<folder>/bin/python3`) lends it to a development build. The PSF library
+is not in the repository and not in the packages: on a machine whose Gear Comp has it, `GEAR_COMP_PSF_LIB` names its folder.
 
 ## Scripting: Python and kernels
 
@@ -75,27 +75,27 @@ endless loop in a script cannot take Gear Comp down (Stop restarts the host).
 
 | What | Where |
 |---|---|
-| The Python that runs scripts | `ADAM_PYTHON`, otherwise the bundled `runtime\python` |
-| The `adam` package | `ADAM_PYTHON_PACKAGE`, otherwise `python\adam` next to the exe (staged by `setup_dev`), otherwise the source tree's `python` |
+| The Python that runs scripts | `GEAR_COMP_PYTHON`, otherwise the bundled `runtime\python` |
+| The `gear_comp` package | `GEAR_COMP_PYTHON_PACKAGE`, otherwise `python\gear_comp` next to the exe (staged by `setup_dev`), otherwise the source tree's `python` |
 | User scripts | `%APPDATA%\GearComp\scripts` (`~/.config/gear-comp/scripts`): `startup.py`, `menu\…\Name.py` |
-| Studio scripts | each folder of `ADAM_SCRIPTS` (a PATH-style list): `startup.py`, `menu\`, `farm.py` |
+| Studio scripts | each folder of `GEAR_COMP_SCRIPTS` (a PATH-style list): `startup.py`, `menu\`, `farm.py` |
 | Script Editor state, panels | `%LOCALAPPDATA%\GearComp\script_editor.json`, `script_panels.json` |
 | Images exchanged with scripts | `<cache>\exchange\` (`.npy`) |
 
-`adam.pixels` and `adam.show` need numpy (the bundled Python has it). A development machine
-without the bundled Python can set `ADAM_PYTHON` to any Python 3.9+; without numpy only the
+`gear_comp.pixels` and `gear_comp.show` need numpy (the bundled Python has it). A development machine
+without the bundled Python can set `GEAR_COMP_PYTHON` to any Python 3.9+; without numpy only the
 pixel functions are missing.
 
 After a change to the agent tools (`agent::tool_specs`), regenerate the Python wrappers from
-the repository root: `ADAM_BLESS=1 cargo test -p adam-engine python_api`. The package's own tests:
+the repository root: `GEAR_COMP_BLESS=1 cargo test -p adam-engine python_api`. The package's own tests:
 `python -m unittest discover -s python/tests` (standard library only, no Gear Comp needed).
 
 Kernels are checked without a GPU: `gear-comp --check-kernel file.wgsl [--json]`.
 
-GPU failures: `ADAM_GPU_TIMEOUT=<seconds>` (default 60) bounds every wait on the GPU. For tests,
-`ADAM_TEST_DEVICE_LOSS` simulates a lost device (`after:<s>` / `mark:<s>` in the window,
+GPU failures: `GEAR_COMP_GPU_TIMEOUT=<seconds>` (default 60) bounds every wait on the GPU. For tests,
+`GEAR_COMP_TEST_DEVICE_LOSS` simulates a lost device (`after:<s>` / `mark:<s>` in the window,
 `once` / `always` on the farm). After a loss Gear Comp writes the scene's backup and its restart
-reopens it (`ADAM_RECOVER`, set by Gear Comp). The farm renders the failed frame again once on a new
+reopens it (`GEAR_COMP_RECOVER`, set by Gear Comp). The farm renders the failed frame again once on a new
 device, with the graph as it was (changes made by `--script` hooks kept), not the scene file.
 
 ## Rendering without a graphics card
@@ -113,19 +113,19 @@ corner cases here and there, as between two cards). Each one is 1.2 to 17 times 
 through lavapipe; that comp takes 0.28 s a frame, twice the card, the first frame 0.5 s. Much more
 when other programs keep the processor busy (8.6 s a frame was measured through lavapipe on the
 same machine under load). On a graphics card none of this runs: the pool and the kernels are the
-same as before (a test makes sure). `ADAM_NATIVE=0` sends every kernel through lavapipe,
-`ADAM_NATIVE_SKIP=k_blur,k_warp` only those (to find which Rust kernel a difference comes from);
-`ADAM_DISPATCH_LOG=sync` prints the time of each kernel.
+same as before (a test makes sure). `GEAR_COMP_NATIVE=0` sends every kernel through lavapipe,
+`GEAR_COMP_NATIVE_SKIP=k_blur,k_warp` only those (to find which Rust kernel a difference comes from);
+`GEAR_COMP_DISPATCH_LOG=sync` prints the time of each kernel.
 
 The Rust kernels follow the WGSL ones line by line (`native_cpu/mod.rs` says how to add one).
 When the WGSL of one of them changes, `cargo test -p adam-engine native_cpu` fails until its Rust
 follows (no GPU needed). `cargo test -p adam-render --test native_cpu` compares them with
-lavapipe: the most used ones by default (a few seconds), `ADAM_TEST_NATIVE=quick` every kernel
+lavapipe: the most used ones by default (a few seconds), `GEAR_COMP_TEST_NATIVE=quick` every kernel
 (about 40 s, the Linux CI job runs it), `full` every mode and filter, `bench` the time of each
-kernel per tile against lavapipe; `ADAM_TEST_NATIVE_CASES=Bokeh,Merge` keeps some cases only.
+kernel per tile against lavapipe; `GEAR_COMP_TEST_NATIVE_CASES=Bokeh,Merge` keeps some cases only.
 
 ```powershell
-gear-comp --scene shot.gcomp --gpu cpu        # or ADAM_GPU=cpu
+gear-comp --scene shot.gcomp --gpu cpu        # or GEAR_COMP_GPU=cpu
 gear-comp --list-gpus                         # the last line, cpu:, is the processor device
 ```
 
@@ -139,11 +139,11 @@ reads it back on the processor and reuses the buffer until the window size chang
 capture reads the same frame. The extra copy costs time and memory on this driver. Graphics
 cards, WARP and renders without a window keep their existing paths.
 
-To check the window on a Windows desktop, set `ADAM_GPU=cpu` in a fresh shell. Open a copy with
+To check the window on a Windows desktop, set `GEAR_COMP_GPU=cpu` in a fresh shell. Open a copy with
 `gear-comp --background --home test-home --open shot.gcomp --capture test-window --frames 1-3 --exit`.
 Use new output folders and a scene that has those three frames. Expect exit code 0,
 `complete: true` and all three frame numbers in `test-window/capture.json`. Inspect the PNGs.
-Repeat with `ADAM_GPU=0` and fresh folders for the graphics card.
+Repeat with `GEAR_COMP_GPU=0` and fresh folders for the graphics card.
 
 Where lavapipe comes from:
 
@@ -153,7 +153,7 @@ Where lavapipe comes from:
 | Linux | the distribution's Mesa Vulkan drivers: `mesa-vulkan-drivers` (Debian, Ubuntu, Fedora), `vulkan-swrast` (Arch); `setup_dev.sh --system` installs them |
 | macOS | none |
 
-On the processor the wait for one frame's work is 600 s instead of 60 (`ADAM_GPU_TIMEOUT`
+On the processor the wait for one frame's work is 600 s instead of 60 (`GEAR_COMP_GPU_TIMEOUT`
 decides), and the tile pool lives in the machine's memory: a quarter of it by default, never more
 than half, whatever `--pool` asks. Microsoft's own software device (WARP, "Microsoft Basic Render
 Driver") is used only when lavapipe is missing: Gear Comp's shaders did not finish a 1080p frame there
@@ -173,10 +173,10 @@ is a copy of the viewer's crate (`vendor/GEAR_VIEW_REV` says of which revision),
   for these formats at this time.
 - A library reaches Gear Comp in two ways. The quick way, for a library you build or are
   handed: put it in a `plugins` folder beside `gear-comp`, or anywhere, listed
-  (files or folders, separated like `PATH`) in `ADAM_PLUGINS`. The packaged way, for a library
+  (files or folders, separated like `PATH`) in `GEAR_COMP_PLUGINS`. The packaged way, for a library
   that is installed, updated and removed like a program: an add-on (see [Add-ons](#add-ons)),
   which says who publishes it and serves every Gear application that has the interface from
-  one install. The `plugins` folder is read first, then `ADAM_PLUGINS`, then the add-ons.
+  one install. The `plugins` folder is read first, then `GEAR_COMP_PLUGINS`, then the add-ons.
 - Libraries are loaded the first time a clip or the list of readable extensions is needed.
   Libraries built for interface 3 and for interface 2 both load. One that cannot be used (not
   a plugin, another interface version) is skipped, with a line on stderr.
@@ -227,7 +227,7 @@ application: they come from the crates `gear-addon` and `gear-addon-live`, copie
   - `format`: the library joins the [format plugins](#format-plugins);
   - `ofx`: the bundle's folder joins the folders searched for OpenFX plug-ins, after
     `OFX_PLUGIN_PATH` and the system's folder;
-  - `scripts`: the folder joins the script folders, after yours and those of `ADAM_SCRIPTS`
+  - `scripts`: the folder joins the script folders, after yours and those of `GEAR_COMP_SCRIPTS`
     (its `startup.py`, `menu/` and `farm.py` count as theirs do);
   - `helper`, for the slots `matte.model`, `crypto.model`, `edges.model` and `tracker.guide`:
     the program runs the AI models in its own process ([The AI models as an add-on](#the-ai-models-as-an-add-on));
@@ -243,7 +243,7 @@ application: they come from the crates `gear-addon` and `gear-addon-live`, copie
   `~/Library/Application Support/Gear/addons`, `~/.local/share/gear/addons`.
 - They are read once, when the program starts: a library in use cannot be swapped under a
   running program. What is installed, removed or switched off afterwards takes effect at the
-  next start. `ADAM_NO_ADDONS=1` leaves add-ons out.
+  next start. `GEAR_COMP_NO_ADDONS=1` leaves add-ons out.
 - *Add-ons > Manage add-ons…* lists them: version, publisher, what each gives Gear Comp, where it came
   from, whether it names its source code ("binary only" when it does not), whether it is in
   use and why not. It installs a package file after showing what the package is, switches an
@@ -327,7 +327,7 @@ The package is installed from *Add-ons > Manage add-ons… > Install from a file
 Tests: `cargo test -p adam-engine --lib addons` (each kind, switched off, a later version, an
 install: temporary folders) and `cargo test -p adam-engine --test addons` (an add-on around the
 test format plugin, found through `GEAR_ADDONS`, reads a clip). A build's test programs never
-read the computer's add-ons; `ADAM_NO_ADDONS=0` brings them back for a test that is about
+read the computer's add-ons; `GEAR_COMP_NO_ADDONS=0` brings them back for a test that is about
 them.
 
 ## The AI models as an add-on
@@ -344,7 +344,7 @@ files to compute new mattes.
 The window checks availability in `addons_ai.rs`. Standalone builds of `adam-matte` and
 `adam-track` keep their `onnx` feature; each `net` there prefers a registered helper, else the
 built-in model when the crate has it. For real-model `adam-render` examples and tests, set
-`GEAR_ADDONS` to the add-ons folder or `ADAM_AI_HELPER` to the helper executable.
+`GEAR_ADDONS` to the add-ons folder or `GEAR_COMP_AI_HELPER` to the helper executable.
 
 - The helper answers model calls (`matte.load`, `matte.encode`, `matte.attend`,
   `matte.decode`, `matte.remember`, `matte.restore`, `matte.ptr_pos`; `crypto.load`, `crypto.encode`,
@@ -381,7 +381,7 @@ built-in model when the crate has it. For real-model `adam-render` examples and 
   edge model and the trackers' two guides. They come from the `models` folder of Gear's model
   repository on Hugging Face, each with the licence files kept beside it there; the address,
   the models and their files are in `crates\adam-view\src\model_files.rs` and nowhere else.
-  `ADAM_MODELS_URL` replaces the address (a studio's own copy of that folder). The repository is
+  `GEAR_COMP_MODELS_URL` replaces the address (a studio's own copy of that folder). The repository is
   public: no account is needed. Without the add-on, Gear Comp downloads no models.
 
 Two build commands, never one. Cargo gives the crates of a single build command the union of
@@ -408,7 +408,7 @@ python addons\ai-models\pack.py --into "C:\adam-target\release\addons"
 python addons\ai-models\pack.py  # <target dir>\addons\gear.ai-models-<version>-windows-x86_64.gearaddon
 ```
 
-Tests need no model and no graphics card. `gear-comp-masks --stand-in` (or `ADAM_AI_STAND_IN=1`
+Tests need no model and no graphics card. `gear-comp-masks --stand-in` (or `GEAR_COMP_AI_STAND_IN=1`
 in its environment) answers with small arithmetic that has the models' shapes
 (`adam_matte::serve::standin`, `adam_track::serve::standin`):
 
@@ -430,7 +430,7 @@ cargo run --release -p adam-ai-helper --no-default-features --example transport
   arithmetic, plus array bytes in both directions. It uses 41 followed frames, both guide
   resolutions, a four-prompt analysis and a 2048-square edge picture. Startup is excluded.
 - To see the plumbing in the window with no model: `python addons\ai-models\pack.py --stand-in --into test-addons`,
-  then start Gear Comp with `ADAM_AI_STAND_IN=1` and `test-addons` in `GEAR_ADDONS`.
+  then start Gear Comp with `GEAR_COMP_AI_STAND_IN=1` and `test-addons` in `GEAR_ADDONS`.
   The panels come back; anything that would compute answers with the stand-in's arithmetic, so
   do not judge a picture by it. Never ship that package.
 
@@ -439,7 +439,7 @@ and never in CI), two checks, each asked for by name:
 
 ```powershell
 # each function of the Matte model and of the guide, in this process and through the helper
-$env:ADAM_AI_MODELS = "C:\models"   # holds matte\<name> and track\<name>
+$env:GEAR_COMP_AI_MODELS = "C:\models"   # holds matte\<name> and track\<name>
 cargo test --release -p adam-ai-helper --test real -- --nocapture
 
 # whole passes on a synthetic shot, written to a folder; then two folders compared
@@ -449,7 +449,7 @@ cargo run --release -p adam-ai-helper --example real_pass -- --compare out\local
 ```
 
 The second `real_pass` has no ONNX Runtime: it finds the add-on's program through `GEAR_ADDONS`
-as Gear Comp does (or takes the one `ADAM_AI_HELPER` names), and `--lifecycle` also kills the
+as Gear Comp does (or takes the one `GEAR_COMP_AI_HELPER` names), and `--lifecycle` also kills the
 programs to see them start again. With seven memories and sixteen pointers, a followed frame
 moves about 2.4 MB of arrays besides the 12.6 MB picture. In one Windows release run of the stand-in,
 median transport took 19.1 ms per followed frame, including 11.0 ms for encode. Excluding
@@ -478,11 +478,11 @@ Help > Send a report… and the notice of a newer release are in `adam-view/src/
 The repository it talks to is `GearProductions/gear-comp`. Another one (a fork) is named at compile time, with no source change:
 
 ```powershell
-$env:ADAM_REPO = "owner/name"; cargo build --release -p gear-comp
-$env:ADAM_REPO = "";           cargo build --release -p gear-comp   # no update check, no issue page
+$env:GEAR_COMP_REPO = "owner/name"; cargo build --release -p gear-comp
+$env:GEAR_COMP_REPO = "";           cargo build --release -p gear-comp   # no update check, no issue page
 ```
 
-`ADAM_SHOW_BETA=report,form,update` shows the report window, a filled form and the update notice
+`GEAR_COMP_SHOW_BETA=report,form,update` shows the report window, a filled form and the update notice
 without any network, for screenshots (`update-now`, `update-running`, `update-ready` and
 `update-failed` show the notice's other states; none of them can install anything).
 
@@ -581,7 +581,7 @@ The last 14 days are kept. Attach the day's file when reporting a problem.
 ## Tests
 
 `cargo test -p adam-engine`, `-p adam-view`, `-p adam-render`, `-p gear-comp`, `-p adam-collab` from
-the repository root (with `ADAM_PYTHON` set, the script-host and farm-hook tests run too; without a Python
+the repository root (with `GEAR_COMP_PYTHON` set, the script-host and farm-hook tests run too; without a Python
 they say so and skip). Tests marked `#[ignore]` need the network, a studio server or a user account; their
 doc comments say how to run them. `crates\adam-render\examples\*_check.rs` are visual and
 numeric checks run by hand (`cargo run --release -p adam-render --example <name>`).
@@ -594,21 +594,21 @@ suites' variadic functions) with the system's C compiler (MSVC, gcc or clang). O
 looked for in `OFX_PLUGIN_PATH` and the system's folder (`C:\Program Files\Common Files\OFX\Plugins`,
 `/usr/OFX/Plugins`, `/Library/OFX/Plugins`), described by `gear-comp-ofx-host`, which must sit beside
 `gear-comp` (`-p adam-ofx` builds it), and cached in `ofx_plugins.json` of the data folder;
-`ADAM_NO_OFX=1` leaves them out. Each plug-in binary renders in a `gear-comp-ofx-host --serve`
-process of its own, started on first use; `ADAM_OFX_TIMEOUT` (seconds, default 120) is how long
-a frame may take before that process is stopped, `ADAM_OFX_HOST` names another host program, and
-`ADAM_PROF=1` prints each OFX frame's timings. `cargo run --release -p adam-ofx --example
+`GEAR_COMP_NO_OFX=1` leaves them out. Each plug-in binary renders in a `gear-comp-ofx-host --serve`
+process of its own, started on first use; `GEAR_COMP_OFX_TIMEOUT` (seconds, default 120) is how long
+a frame may take before that process is stopped, `GEAR_COMP_OFX_HOST` names another host program, and
+`GEAR_COMP_PROF=1` prints each OFX frame's timings. `cargo run --release -p adam-ofx --example
 transport_bench` and `--example render_bench <adam_ofx_testplugin binary>` (after `cargo build
 --release -p adam-ofx --bins` and `-p adam-ofx-testplugin`) measure what a frame costs to go
 through the plug-ins' process.
 
-`ADAM_SCREENSHOT=<file.png>` makes Gear Comp capture its own window after `ADAM_SCREENSHOT_AT`
+`GEAR_COMP_SCREENSHOT=<file.png>` makes Gear Comp capture its own window after `GEAR_COMP_SCREENSHOT_AT`
 seconds (default 12), which is handy to check the interface from a script. With
-`ADAM_SCREENSHOT_EVERY=<seconds>` it keeps capturing into `<file>_001.png`, `<file>_002.png`…,
+`GEAR_COMP_SCREENSHOT_EVERY=<seconds>` it keeps capturing into `<file>_001.png`, `<file>_002.png`…,
 so a script can drive the window through `--call` (e.g. `select_nodes`, `view_node`,
 `viewer_settings`, `click_ui`) and look at each state. Run such a test copy of Gear Comp with its own
 `APPDATA` / `LOCALAPPDATA` (or `HOME`) so the user's settings and live link stay untouched.
-`ADAM_TRACE=<file>` logs the startup stages with timings.
+`GEAR_COMP_TRACE=<file>` logs the startup stages with timings.
 
 To inspect one frame in the interactive window, run
 `gear-comp --open shot.gcomp --frame 1042`. The playhead moves once the timeline is ready and
@@ -633,7 +633,7 @@ is left intact. With `--exit` the process exits with code 1 without waiting for 
 asking whether to restart. Interactive sessions keep their recovery options.
 
 The session log records the selected device. If the window lost its software renderer and a
-graphics card is available, set `ADAM_GPU=0` for the next launch of `gear-comp`. This restores
+graphics card is available, set `GEAR_COMP_GPU=0` for the next launch of `gear-comp`. This restores
 normal adapter selection for that process even if **Run on the processor** is enabled in
 Settings. The number here does not select a specific card. For a scene with Write nodes,
 `gear-comp --scene shot.gcomp --gpu cpu` renders those outputs without opening a window.
@@ -646,7 +646,7 @@ The limits for opening the scene, settling the window, staying hidden and waitin
 graphics device are unchanged.
 
 `--home <dir>` runs an isolated session: settings, data and caches under `<dir>/config`,
-`<dir>/data` and `<dir>/cache` (`ADAM_HOME`), the user's own folders untouched. Capture suspends
+`<dir>/data` and `<dir>/cache` (`GEAR_COMP_HOME`), the user's own folders untouched. Capture suspends
 routine backups and leaves the scene file as it was. `gear-comp --help` lists the options.
 
 `--background`, or `GEAR_BACKGROUND=1` in the environment, opens Gear Comp behind the other windows, not
@@ -709,13 +709,13 @@ podman run --rm -v "$PWD:/src" -v adam-target:/target adam-linux \
 ```
 
 Inside the container, the GPU tests run on Mesa's software Vulkan (lavapipe), bit-exact with the
-CPU references. The window opens under `Xvfb` (`ADAM_SCREENSHOT` works there too).
+CPU references. The window opens under `Xvfb` (`GEAR_COMP_SCREENSHOT` works there too).
 
 **Linux specifics:**
 
 - **Wayland:** Gear Comp runs under X11 (XWayland on a Wayland desktop), because Wayland gives
   windows no dropped files, no pointer warping (the virtual sliders) and no window placement
-  (detached panels). `ADAM_WAYLAND=1` runs natively on Wayland, without those three.
+  (detached panels). `GEAR_COMP_WAYLAND=1` runs natively on Wayland, without those three.
 - **Dialogs:** file dialogs go through the XDG desktop portal, or `zenity` when there is none.
   Message boxes (crash, out of memory) use `zenity`.
 - **GPU:** needs Vulkan. `WGPU_BACKEND=vulkan` forces it; a machine without a GPU runs on

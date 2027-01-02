@@ -25,7 +25,7 @@ set -euo pipefail
 SYSTEM=0
 BUILD=0
 PROFILE=release
-DEPS="${ADAM_DEPS:-$HOME/.local/share/adam-deps}"
+DEPS="${GEAR_COMP_DEPS:-$HOME/.local/share/adam-deps}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --system) SYSTEM=1 ;;
@@ -206,7 +206,7 @@ cat > "$DEPS/env.sh.part" <<EOF
 export FFMPEG_DIR="$FFMPEG"
 export LIBCLANG_PATH="$LIBCLANG"
 export CARGO_TARGET_DIR="$TARGET"
-export ADAM_DEPS="$DEPS"
+export GEAR_COMP_DEPS="$DEPS"
 EOF
 # test binaries and examples (target/<profile>/deps, /examples) are not next to lib/: they find
 # FFmpeg through the library path
@@ -236,9 +236,9 @@ mkdir -p "$OUT/data/ocio"
 cp -f "$OCIO" "$OUT/data/ocio/config.ocio"
 cp -f "$CAMERAS" "$OUT/data/cameras.xml"
 cp -Rf "$ROOT/data/caustics" "$OUT/data/"
-# the script host's Python package (python/adam), laid out as shipped
-mkdir -p "$OUT/python/adam"
-cp -f "$ROOT"/python/adam/*.py "$ROOT"/python/adam/*.pyi "$OUT/python/adam/"
+# the script host's Python package (python/gear_comp), laid out as shipped
+mkdir -p "$OUT/python/gear_comp"
+cp -f "$ROOT"/python/gear_comp/*.py "$ROOT"/python/gear_comp/*.pyi "$OUT/python/gear_comp/"
 # the exe's rpath has the lib/ beside it: a copy of the FFmpeg libraries there makes the folder movable
 mkdir -p "$OUT/lib"
 if [ "$OS" = Darwin ]; then cp -af "$FFMPEG"/lib/*.dylib "$OUT/lib/"; else cp -af "$FFMPEG"/lib/*.so* "$OUT/lib/"; fi

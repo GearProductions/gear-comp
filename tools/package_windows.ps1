@@ -7,7 +7,7 @@
 #   GearComp-Setup.exe                      with -Installer (Inno Setup 6): the same files, installed per user
 #
 #   -Python   the Python made by tools\package_python.py, shipped as runtime\python. Without it, USD,
-#             the Caustics bake and scripts need ADAM_PYTHON on the target machine.
+#             the Caustics bake and scripts need GEAR_COMP_PYTHON on the target machine.
 param(
     [Parameter(Mandatory)][string]$Out,
     [string]$Python = "",
@@ -25,7 +25,7 @@ $name = "GearComp-$version-windows-x86_64"
 function Step($m) { Write-Host "== $m" -ForegroundColor Cyan }
 
 # everything is looked for before anything is written
-$needed = @("gear-comp.exe", "gear-comp-ofx-host.exe", "gear_raw.dll", "addons\gear.ai-models\addon.toml", "runtime\lavapipe\vulkan_lvp.dll", "data\ocio\config.ocio", "data\cameras.xml", "data\caustics", "python\adam\__init__.py")
+$needed = @("gear-comp.exe", "gear-comp-ofx-host.exe", "gear_raw.dll", "addons\gear.ai-models\addon.toml", "runtime\lavapipe\vulkan_lvp.dll", "data\ocio\config.ocio", "data\cameras.xml", "data\caustics", "python\gear_comp\__init__.py")
 $missing = @($needed | Where-Object { -not (Test-Path (Join-Path $rel $_)) })
 if ($missing) { throw "missing in ${rel}: $($missing -join ', '). Run tools\setup_dev.ps1 -Build" }
 if ($Python -and -not (Test-Path (Join-Path $Python "python.exe"))) { throw "no python.exe in $Python" }
@@ -57,7 +57,7 @@ if (Test-Path $pkg) { throw "$pkg exists already: remove it first" }
 Step "Folder $pkg"
 $part = "$pkg.part"
 if (Test-Path $part) { Remove-Item -Recurse -Force $part }
-New-Item -ItemType Directory -Force "$part\data\ocio", "$part\runtime\lavapipe", "$part\python\adam", "$part\licenses\gear-comp", "$part\licenses\gear-raw" | Out-Null
+New-Item -ItemType Directory -Force "$part\data\ocio", "$part\runtime\lavapipe", "$part\python\gear_comp", "$part\licenses\gear-comp", "$part\licenses\gear-raw" | Out-Null
 Copy-Item "$rel\gear-comp.exe", "$rel\gear-comp-ofx-host.exe", "$rel\gear_raw.dll" $part
 # symbols: crash reports name the functions
 if (Test-Path "$rel\gear_comp.pdb") { Copy-Item "$rel\gear_comp.pdb" $part }
@@ -71,7 +71,7 @@ Copy-Item "$rel\runtime\lavapipe\vulkan_lvp.dll" "$part\runtime\lavapipe"
 Copy-Item "$rel\data\ocio\config.ocio" "$part\data\ocio"
 Copy-Item "$rel\data\cameras.xml" "$part\data"
 Copy-Item -Recurse (Join-Path $Root "data\caustics") "$part\data"
-Copy-Item "$Root\python\adam\*.py", "$Root\python\adam\*.pyi" "$part\python\adam"
+Copy-Item "$Root\python\gear_comp\*.py", "$Root\python\gear_comp\*.pyi" "$part\python\gear_comp"
 if ($Python) {
     Copy-Item -Recurse $Python "$part\runtime\python"
     Copy-Item -Force $runtime "$part\runtime\python"

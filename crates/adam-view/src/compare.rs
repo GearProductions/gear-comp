@@ -848,14 +848,14 @@ impl Compare {
         Ok(())
     }
 
-    /// Test hook: ADAM_COMPARE="<version label | input:N>,<wipe | side | diff>[,<wipe x 0-1>[,<angle>]]"
+    /// Test hook: GEAR_COMP_COMPARE="<version label | input:N>,<wipe | side | diff>[,<wipe x 0-1>[,<angle>]]"
     /// starts a comparison on the selected Read (or the first Read) after 3 s;
-    /// ADAM_COMPARE_EXPORT=<png> exports it at ADAM_COMPARE_EXPORT_AT seconds (10 by default).
+    /// GEAR_COMP_COMPARE_EXPORT=<png> exports it at GEAR_COMP_COMPARE_EXPORT_AT seconds (10 by default).
     pub fn test_hook(&mut self, ctx: &egui::Context, e: &mut Engine, selected: Option<usize>) -> Option<String> {
         use std::sync::atomic::{AtomicBool, Ordering};
         static STARTED: AtomicBool = AtomicBool::new(false);
         static EXPORTED: AtomicBool = AtomicBool::new(false);
-        let spec = std::env::var("ADAM_COMPARE").ok()?;
+        let spec = std::env::var("GEAR_COMP_COMPARE").ok()?;
         let now = ctx.input(|i| i.time);
         if now > 3.0 && !STARTED.swap(true, Ordering::SeqCst) {
             let is_read = |i: usize| matches!(e.graph.get(i).map(|n| &n.kind), Some(NodeKind::Read { .. }));
@@ -881,13 +881,13 @@ impl Compare {
             note!("compare: {msg:?}, versions {:?}", self.versions.iter().map(|v| &v.label).collect::<Vec<_>>());
             return msg;
         }
-        let at: f64 = std::env::var("ADAM_COMPARE_EXPORT_AT").ok().and_then(|v| v.parse().ok()).unwrap_or(10.0);
-        if let Some(p) = std::env::var_os("ADAM_COMPARE_EXPORT") {
+        let at: f64 = std::env::var("GEAR_COMP_COMPARE_EXPORT_AT").ok().and_then(|v| v.parse().ok()).unwrap_or(10.0);
+        if let Some(p) = std::env::var_os("GEAR_COMP_COMPARE_EXPORT") {
             if now > at && !EXPORTED.swap(true, Ordering::SeqCst) {
                 self.export_to(PathBuf::from(p));
             }
         }
-        if !STARTED.load(Ordering::SeqCst) || (std::env::var_os("ADAM_COMPARE_EXPORT").is_some() && !EXPORTED.load(Ordering::SeqCst)) {
+        if !STARTED.load(Ordering::SeqCst) || (std::env::var_os("GEAR_COMP_COMPARE_EXPORT").is_some() && !EXPORTED.load(Ordering::SeqCst)) {
             ctx.request_repaint();
         }
         None

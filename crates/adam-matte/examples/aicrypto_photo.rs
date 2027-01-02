@@ -2,7 +2,7 @@
 //! the frame), the time each step takes, and the Cryptomatte EXR at the photo's size.
 //!
 //! usage: aicrypto_photo <model dir> <photo.jpg> <out.exr> [threshold] [fr]
-//! ADAM_AICRYPTO_HD=1: with the HD edges (adam_matte::hd); ADAM_AICRYPTO_PREVIEW=<file.png>: the
+//! GEAR_COMP_AICRYPTO_HD=1: with the HD edges (adam_matte::hd); GEAR_COMP_AICRYPTO_PREVIEW=<file.png>: the
 //! objects in false colours, each object's colour weighted by its coverage.
 
 use adam_matte::crypto::{analyse, Model, Settings};
@@ -31,7 +31,7 @@ fn main() -> anyhow::Result<()> {
         times.push(last.elapsed().as_secs_f32());
         last = Instant::now();
     })?;
-    if std::env::var_os("ADAM_AICRYPTO_HD").is_some() {
+    if std::env::var_os("GEAR_COMP_AICRYPTO_HD").is_some() {
         anyhow::ensure!(model.has_hd(), "this model has no HD edges");
         let t = Instant::now();
         adam_matte::hd::refine(&mut model, &disp, w, h, &mut an, &mut |d, n| {
@@ -43,7 +43,7 @@ fn main() -> anyhow::Result<()> {
     }
     let t3 = Instant::now();
     // a second frame, the model warm (a shot's frames after the first)
-    if std::env::var_os("ADAM_AICRYPTO_AGAIN").is_some() {
+    if std::env::var_os("GEAR_COMP_AICRYPTO_AGAIN").is_some() {
         let t = Instant::now();
         analyse(&mut model, &disp, w, h, &settings, &mut |_, _| {})?;
         println!("again: {:.2} s", t.elapsed().as_secs_f32());
@@ -59,7 +59,7 @@ fn main() -> anyhow::Result<()> {
         model.detect(&f, &four, settings.threshold, &mut |_, _| {})?;
         println!("resize {t_r:.2} s, resize + encode {t_e:.2} s, four prompts {:.3} s", t.elapsed().as_secs_f32());
     }
-    if let Some(png) = std::env::var_os("ADAM_AICRYPTO_PREVIEW") {
+    if let Some(png) = std::env::var_os("GEAR_COMP_AICRYPTO_PREVIEW") {
         let mut out = vec![0f32; an.w * an.h * 3];
         for (k, (_, m)) in an.mattes.iter().enumerate() {
             let hue = (k as f32 * 0.618) % 1.0;
@@ -76,7 +76,7 @@ fn main() -> anyhow::Result<()> {
     let t3b = Instant::now();
     let (manifest, ranks) = an.ranks(w, h, adam_exr::crypto_id);
     // with the HD edges, the objects' own colours in their soft edges (the photo's sRGB made linear)
-    let edges = std::env::var_os("ADAM_AICRYPTO_HD").is_some().then(|| {
+    let edges = std::env::var_os("GEAR_COMP_AICRYPTO_HD").is_some().then(|| {
         let t = Instant::now();
         let lin: Vec<f32> = disp.iter().map(|&v| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }).collect();
         let e = adam_matte::unmix::edge_deltas(&lin, w, h, &ranks);

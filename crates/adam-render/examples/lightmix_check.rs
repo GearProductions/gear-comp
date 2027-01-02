@@ -4,7 +4,7 @@
 //! - "all passes": each light pass × its gain (off: black), the aggregates summed again, rgba
 //!   = the sum of the relit passes, the other layers and compare as they came;
 //! - the same at a reduced level (zoomed-out view) and in exact export.
-//! usage: lightmix_check <render.exr> (or ADAM_TEST_SHOT)
+//! usage: lightmix_check <render.exr> (or GEAR_COMP_TEST_SHOT)
 use adam_core::{level_size, tile_grid, TileCoord, TILE};
 use adam_engine::{Engine, HardShuffleParams, LightMixParams, NodeKind, Source, RGBA};
 
@@ -67,8 +67,8 @@ fn compare(got: &[f32], want: &[f32], chans: &[usize]) -> (f64, f32, f64) {
 }
 
 fn main() -> anyhow::Result<()> {
-    let Some(path) = std::env::args().nth(1).or_else(|| std::env::var("ADAM_TEST_SHOT").ok()) else {
-        eprintln!("usage: lightmix_check <render.exr> (or ADAM_TEST_SHOT)");
+    let Some(path) = std::env::args().nth(1).or_else(|| std::env::var("GEAR_COMP_TEST_SHOT").ok()) else {
+        eprintln!("usage: lightmix_check <render.exr> (or GEAR_COMP_TEST_SHOT)");
         std::process::exit(2);
     };
     let (mut e, _, gpu) = adam_render::headless_engine(2000)?;

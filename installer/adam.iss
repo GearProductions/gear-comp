@@ -89,8 +89,8 @@ Source: "..\THIRD-PARTY-NOTICES.html"; DestDir: "{app}"; Flags: ignoreversion
 ; Gear Comp's licence, and those of the libraries shipped separately (gear_raw.dll: LGPL-2.1)
 Source: "{#Src}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; the scripts' Python package (script host, run_python, render hooks): the modules only
-Source: "..\python\adam\*.py"; DestDir: "{app}\python\adam"; Flags: ignoreversion
-Source: "..\python\adam\*.pyi"; DestDir: "{app}\python\adam"; Flags: ignoreversion
+Source: "..\python\gear_comp\*.py"; DestDir: "{app}\python\gear_comp"; Flags: ignoreversion
+Source: "..\python\gear_comp\*.pyi"; DestDir: "{app}\python\gear_comp"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Gear Comp"; Filename: "{app}\gear-comp.exe"; WorkingDir: "{app}"

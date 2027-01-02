@@ -8,7 +8,7 @@ use eframe::egui::{self, Color32, FontFamily};
 use std::sync::Arc;
 
 /// The application's own accent: the mint at the heart of the gear in Gear Comp's icon.
-pub const ADAM_ACCENT: [u8; 3] = [0x30, 0xc9, 0xa6];
+pub const GEAR_COMP_ACCENT: [u8; 3] = [0x30, 0xc9, 0xa6];
 
 /// The amber, the default accent until 12/11/2026 (the betas'): offered among the accents.
 pub const AMBER: [u8; 3] = [0xe3, 0x9b, 0x4f];
@@ -108,7 +108,7 @@ pub fn apply(ctx: &egui::Context) {
 /// The look of `p` (colours, radii, density, text size), applied live: at start and whenever
 /// an interface preference changes, never on every frame.
 pub fn apply_ui(ctx: &egui::Context, p: &crate::gear_theme::UiPrefs) {
-    crate::gear_theme::apply_style(ctx, p, ADAM_ACCENT);
+    crate::gear_theme::apply_style(ctx, p, GEAR_COMP_ACCENT);
 }
 
 pub(crate) fn install_fonts(ctx: &egui::Context) {

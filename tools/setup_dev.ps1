@@ -216,10 +216,10 @@ Copy-Item -Recurse -Force (Join-Path $Root "data\caustics") "$out\data"
 # renders on the processor (adam_engine::soft_gpu): the install folder carries the same file
 New-Item -ItemType Directory -Force "$out\runtime\lavapipe" | Out-Null
 Copy-Item -Force $lavapipe "$out\runtime\lavapipe\vulkan_lvp.dll"
-# the script host's Python package (python\adam), laid out as shipped
-New-Item -ItemType Directory -Force "$out\python\adam" | Out-Null
-Copy-Item -Force (Join-Path $Root "python\adam\*.py") "$out\python\adam"
-Copy-Item -Force (Join-Path $Root "python\adam\*.pyi") "$out\python\adam"
+# the script host's Python package (python\gear_comp), laid out as shipped
+New-Item -ItemType Directory -Force "$out\python\gear_comp" | Out-Null
+Copy-Item -Force (Join-Path $Root "python\gear_comp\*.py") "$out\python\gear_comp"
+Copy-Item -Force (Join-Path $Root "python\gear_comp\*.pyi") "$out\python\gear_comp"
 if (Test-Path "$out\gear-comp.exe") {
     Write-Host "ready: $out\gear-comp.exe" -ForegroundColor Green
 } else {

@@ -1,7 +1,7 @@
 """Where scripts run: Gear Comp's script host, one Python process per Gear Comp session.
 
 Gear Comp starts it when first needed (a run in the Script Editor, a Scripts menu entry, a startup
-script, an agent's run_python) with its own Python (runtime/python; ADAM_PYTHON for another) and
+script, an agent's run_python) with its own Python (runtime/python; GEAR_COMP_PYTHON for another) and
 a private connection, so scripts call the tools with nothing to tick. Scripts never run inside
 Gear Comp's process: a crash or an endless loop in Python cannot take Gear Comp down, and Stop (Script
 Editor) kills the host, which starts again fresh at the next run.
@@ -16,20 +16,20 @@ Editor) kills the host, which starts again fresh at the next run.
   Python scripts. `gear-comp --agent scene.gcomp steps.json --allow-python` runs it headless.
 - Startup scripts: startup.py of the user's script folder (<config>/scripts: %APPDATA%\\GearComp\\
   scripts, ~/.config/gear-comp/scripts, ~/Library/Application Support/GearComp/scripts) then of each
-  folder of ADAM_SCRIPTS (a list like PATH), run when Gear Comp starts, each in its own namespace
+  folder of GEAR_COMP_SCRIPTS (a list like PATH), run when Gear Comp starts, each in its own namespace
   (`__file__` is set). They register menus, panels and event handlers. Scripts > Reload scripts
   starts the host again and runs them again. A scene file never runs Python.
 - Menu files: <scripts folder>/menu/Sub/Name.py is the entry Scripts > Sub > Name, run as a file
   when chosen; a first-lines comment `# shortcut: Ctrl+Alt+P` gives it a shortcut.
 - Farm hooks: `gear-comp --scene shot.gcomp --script hooks.py` (repeatable; also farm.py of each
-  ADAM_SCRIPTS folder) runs the scripts before rendering; their adam.on handlers get
+  GEAR_COMP_SCRIPTS folder) runs the scripts before rendering; their gear_comp.on handlers get
   render_started {scene, writes, frames}, render_frame_done {frame, write, path} and
   render_finished {ok, exit_code}. Handlers can use the tools that work without a window (scene,
   settings, measures; not the interface ones, and no node creation on the farm). A failing hook
   is a "Warning:" line (a "warning" event with --json), never a lost frame; at the end the
   render waits for the handlers still running, up to --script-timeout seconds (default 60).
 
-A file run gets its own namespace with `adam`, `__file__` and `args` (what the caller passed).
+A file run gets its own namespace with `gear_comp`, `__file__` and `args` (what the caller passed).
 Handlers (menus, panels, events) run one at a time in the host's main thread, in the order they
 come; a long one delays the next ones but never Gear Comp. Output outside a run (a thread's print)
 shows as a log line.
@@ -99,7 +99,7 @@ class Host:
         self._run = None  # {"id", "stdout": [...], "stderr": [...], "partial": {stream: str}}
         self._loose = {}  # (thread, stream): the start of a line written outside a run
         self._loose_lock = threading.Lock()
-        self._session = {"__name__": "__adam_session__"}
+        self._session = {"__name__": "__gear_comp_session__"}
         self._count = 0
 
     # ----------------------------------------------------------------- protocol out --
@@ -242,7 +242,7 @@ class Host:
                 with open(path, encoding="utf-8-sig") as f:
                     src = f.read()
                 name = path
-                glob = {"__name__": "__main__", "__file__": path, "adam": _adam(), "args": msg.get("args")}
+                glob = {"__name__": "__main__", "__file__": path, "gear_comp": _gear_comp(), "args": msg.get("args")}
             else:
                 src = msg.get("code") or ""
                 first = max(1, int(msg.get("first_line") or 1))
@@ -250,7 +250,7 @@ class Host:
                 self._count += 1
                 name = "<script {}>".format(self._count)
                 glob = self._session
-                glob.setdefault("adam", _adam())
+                glob.setdefault("gear_comp", _gear_comp())
                 if msg.get("args") is not None:
                     glob["args"] = msg.get("args")
             linecache.cache[name] = (len(src), None, src.splitlines(True), name)
@@ -338,10 +338,10 @@ class Host:
         self._send_registry_if_changed()
 
 
-def _adam():
-    import adam
+def _gear_comp():
+    import gear_comp
 
-    return adam
+    return gear_comp
 
 
 def _cap(s, n=1000000):
@@ -356,8 +356,8 @@ def _safe_repr(v):
 
 
 def _jsonable(o):
-    if hasattr(o, "_adam_id"):
-        return o._adam_id
+    if hasattr(o, "_gear_comp_id"):
+        return o._gear_comp_id
     if hasattr(o, "tolist"):
         return o.tolist()
     if isinstance(o, (set, tuple)):
@@ -375,8 +375,8 @@ def _json_value(v):
 
 
 def _strict(o):
-    if hasattr(o, "_adam_id"):
-        return o._adam_id
+    if hasattr(o, "_gear_comp_id"):
+        return o._gear_comp_id
     if hasattr(o, "tolist") and hasattr(o, "dtype"):
         return o.tolist()
     if isinstance(o, (tuple, set)):
@@ -412,7 +412,7 @@ def _error_info(e, name):
 
 def main():
     """Runs the host on this process's stdin / stdout (see adam_engine::script_host)."""
-    import adam.ui
+    import gear_comp.ui
 
     # the protocol keeps the real stdout; anything else written to file 1 (C code, a
     # subprocess) goes to stderr, which Gear Comp reads as the host's log
@@ -429,7 +429,7 @@ def main():
     os.dup2(nothing, 0)
     os.close(nothing)
     host = Host(out)
-    adam.ui._HOST = host
+    gear_comp.ui._HOST = host
     sys.stdout = _Capture(host, "stdout")
     sys.stderr = _Capture(host, "stderr")
     inbox = queue.Queue()
@@ -445,7 +445,7 @@ def main():
                 host.log("error", "script host: unreadable message from Gear Comp: {}".format(line[:200]))
         inbox.put(None)
 
-    threading.Thread(target=read, name="adam-host-stdin", daemon=True).start()
+    threading.Thread(target=read, name="gear-comp-host-stdin", daemon=True).start()
     while True:
         msg = inbox.get()
         if msg is None:

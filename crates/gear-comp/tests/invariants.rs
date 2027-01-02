@@ -7,7 +7,7 @@
 //! Also `gear-comp --agent`: every line it writes (the opened scene, a step's result or error).
 //!
 //! The real program, run as a process. `--call` reaches an open Gear Comp's side over the real bridge
-//! (`ADAM_RELAY_PORT`, `ADAM_RELAY_TOKEN`); `--agent` opens a real scene file in its headless
+//! (`GEAR_COMP_RELAY_PORT`, `GEAR_COMP_RELAY_TOKEN`); `--agent` opens a real scene file in its headless
 //! engine, which needs a graphics card (lavapipe in the Linux container).
 //!
 //! Also the launch of the real program (Linux and macOS): it closes its data folder to the other
@@ -47,8 +47,8 @@ fn call_adam_answering(answer: Result<Value, String>) -> Output {
     });
     Command::new(env!("CARGO_BIN_EXE_gear-comp"))
         .args(["--call", "scene_overview", "{}"])
-        .env("ADAM_RELAY_PORT", port.to_string())
-        .env("ADAM_RELAY_TOKEN", token)
+        .env("GEAR_COMP_RELAY_PORT", port.to_string())
+        .env("GEAR_COMP_RELAY_TOKEN", token)
         .output()
         .unwrap()
 }
@@ -170,7 +170,7 @@ fn an_isolated_session_leaves_the_users_folders_alone() {
         .env("XDG_CONFIG_HOME", user.join("config"))
         .env("XDG_DATA_HOME", user.join("data"))
         .env("XDG_CACHE_HOME", user.join("cache"))
-        .env_remove("ADAM_CACHE")
+        .env_remove("GEAR_COMP_CACHE")
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");

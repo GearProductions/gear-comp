@@ -1,5 +1,5 @@
 //! Scenes of other software opened in Gear Comp: a converter script per file extension
-//! (`<ext>2adam.py`, in `data/importers` of the install folder, or the `ADAM_IMPORTERS`
+//! (`<ext>2adam.py`, in `data/importers` of the install folder, or the `GEAR_COMP_IMPORTERS`
 //! folder), run by Gear Comp's Python in the background. It writes the .gcomp scene and a summary
 //! beside it, named after the converter (`<scene>.<ext>2adam.json`: counts and the nodes
 //! approximated or replaced), shown in a panel.
@@ -15,13 +15,13 @@ pub fn importer_for(path: &Path) -> Option<PathBuf> {
         return None;
     }
     let name = format!("{ext}2adam.py");
-    let dirs = std::env::var_os("ADAM_IMPORTERS").map(PathBuf::from).into_iter().chain(adam_engine::install::find("data/importers"));
+    let dirs = std::env::var_os("GEAR_COMP_IMPORTERS").map(PathBuf::from).into_iter().chain(adam_engine::install::find("data/importers"));
     dirs.map(|d| d.join(&name)).find(|p| p.is_file())
 }
 
 /// Extensions that have a converter (for the Open dialog filter).
 pub fn extensions() -> Vec<String> {
-    let dirs = std::env::var_os("ADAM_IMPORTERS").map(PathBuf::from).into_iter().chain(adam_engine::install::find("data/importers"));
+    let dirs = std::env::var_os("GEAR_COMP_IMPORTERS").map(PathBuf::from).into_iter().chain(adam_engine::install::find("data/importers"));
     let mut v: Vec<String> = dirs
         .filter_map(|d| std::fs::read_dir(d).ok())
         .flatten()
@@ -226,9 +226,9 @@ impl crate::App {
 
     /// Each frame: request, choice, conversion in progress, result, report panel.
     pub(crate) fn import_frame(&mut self, ctx: &egui::Context) {
-        // ADAM_TEST_IMPORT=<file>: converted as if dropped once Gear Comp has started, the result
-        // in the ADAM_DIAG log, then Gear Comp quits (tests)
-        if let Some(f) = std::env::var_os("ADAM_TEST_IMPORT") {
+        // GEAR_COMP_TEST_IMPORT=<file>: converted as if dropped once Gear Comp has started, the result
+        // in the GEAR_COMP_DIAG log, then Gear Comp quits (tests)
+        if let Some(f) = std::env::var_os("GEAR_COMP_TEST_IMPORT") {
             use std::sync::atomic::{AtomicU8, Ordering};
             static STEP: AtomicU8 = AtomicU8::new(0);
             let idle = self.boot.is_none() && self.opening.is_none() && self.importing.is_none();

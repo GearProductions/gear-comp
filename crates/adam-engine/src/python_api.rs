@@ -1,9 +1,9 @@
-//! The Python API generated from the agent tools: `adam/tools.py` (one function per tool, its
-//! description as docstring) and `adam/tools.pyi` (typed stubs), both checked into
-//! `python/adam`, and the scripting reference served by the `scripting_reference` tool.
+//! The Python API generated from the agent tools: `gear_comp/tools.py` (one function per tool, its
+//! description as docstring) and `gear_comp/tools.pyi` (typed stubs), both checked into
+//! `python/gear_comp`, and the scripting reference served by the `scripting_reference` tool.
 //!
 //! The tools are described once, in `agent::tool_specs`. After a tool change, write the files
-//! again with `ADAM_BLESS=1 cargo test -p adam-engine python_api` (from the repository root); without it the
+//! again with `GEAR_COMP_BLESS=1 cargo test -p adam-engine python_api` (from the repository root); without it the
 //! test fails while the files differ from what the tools give.
 
 use serde_json::Value;
@@ -163,10 +163,10 @@ fn signature(args: &[Arg], typed: bool) -> String {
 
 const HEADER: &str = "# Generated from Gear Comp's agent tools (adam_engine::agent::tool_specs) by adam_engine::python_api.
 # Do not edit: after a tool change, write it again from the repository root with
-#   ADAM_BLESS=1 cargo test -p adam-engine python_api
+#   GEAR_COMP_BLESS=1 cargo test -p adam-engine python_api
 ";
 
-/// The text of `adam/tools.py`.
+/// The text of `gear_comp/tools.py`.
 pub fn tools_py() -> String {
     let mut s = String::from(HEADER);
     s.push_str(
@@ -174,7 +174,7 @@ pub fn tools_py() -> String {
 
 Each function runs the tool in Gear Comp (the open window, or the program running the script) and
 returns its JSON result as Python values (dict, list, str, int, float, bool, None). A refusal
-raises adam.ToolError with Gear Comp's message, which says what to do next. Arguments are the tool's,
+raises gear_comp.ToolError with Gear Comp's message, which says what to do next. Arguments are the tool's,
 required ones by position or keyword, optional ones by keyword; an argument named like a Python
 keyword takes a trailing underscore: connect(from_=1, to=2, input=0).
 \"\"\"
@@ -200,7 +200,7 @@ def _args(values):
     s
 }
 
-/// The text of `adam/tools.pyi`.
+/// The text of `gear_comp/tools.pyi`.
 pub fn tools_pyi() -> String {
     let mut s = String::from(HEADER);
     s.push_str("from typing import Any, Dict, List, Optional, Union\n");
@@ -218,11 +218,11 @@ pub fn tools_pyi() -> String {
 
 /// The Python package's modules whose docstrings make the reference, by topic.
 const MODULES: &[(&str, &str, &str)] = &[
-    ("overview", "the package, connecting, calling tools, errors", include_str!("../../../python/adam/__init__.py")),
-    ("scene", "Scene and Node objects over the tools", include_str!("../../../python/adam/scene.py")),
-    ("pixels", "pixels as numpy arrays, arrays back as nodes", include_str!("../../../python/adam/pixels.py")),
-    ("ui", "menus, shortcuts, panels, events, log (script host only)", include_str!("../../../python/adam/ui.py")),
-    ("host", "where scripts run: Script Editor, run_python, startup scripts, farm hooks", include_str!("../../../python/adam/host.py")),
+    ("overview", "the package, connecting, calling tools, errors", include_str!("../../../python/gear_comp/__init__.py")),
+    ("scene", "Scene and Node objects over the tools", include_str!("../../../python/gear_comp/scene.py")),
+    ("pixels", "pixels as numpy arrays, arrays back as nodes", include_str!("../../../python/gear_comp/pixels.py")),
+    ("ui", "menus, shortcuts, panels, events, log (script host only)", include_str!("../../../python/gear_comp/ui.py")),
+    ("host", "where scripts run: Script Editor, run_python, startup scripts, farm hooks", include_str!("../../../python/gear_comp/host.py")),
 ];
 
 /// The first docstring of a Python module (after its comment lines).
@@ -244,14 +244,14 @@ fn module_doc(src: &str) -> &str {
 
 /// Every tool as a Python signature with its first sentence.
 fn tools_listing() -> String {
-    let mut s = String::from("adam.tools: one function per agent tool (the tool's full description is its docstring: help(adam.tools.<name>)).\nRequired arguments by position or keyword, optional ones by keyword; results are the tool's JSON.\n\n");
+    let mut s = String::from("gear_comp.tools: one function per agent tool (the tool's full description is its docstring: help(gear_comp.tools.<name>)).\nRequired arguments by position or keyword, optional ones by keyword; results are the tool's JSON.\n\n");
     for (name, desc, schema) in crate::agent::tool_specs() {
         if NOT_IN_PYTHON.contains(&name) {
             continue;
         }
         let args = args_of(&schema);
         let first = desc.split(". ").next().unwrap_or(desc).trim_end_matches('.');
-        s.push_str(&format!("adam.tools.{name}({}) — {first}.\n", signature(&args, false)));
+        s.push_str(&format!("gear_comp.tools.{name}({}) — {first}.\n", signature(&args, false)));
     }
     s
 }
@@ -284,11 +284,11 @@ pub fn reference(topic: Option<&str>) -> Result<Value, String> {
 mod python_api {
     use super::*;
 
-    /// The checked-in tools.py / tools.pyi are what the tools give. ADAM_BLESS=1 writes them.
+    /// The checked-in tools.py / tools.pyi are what the tools give. GEAR_COMP_BLESS=1 writes them.
     #[test]
     fn fichiers_generes_a_jour() {
-        let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../python/adam"));
-        let bless = std::env::var_os("ADAM_BLESS").is_some_and(|v| v == "1");
+        let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../python/gear_comp"));
+        let bless = std::env::var_os("GEAR_COMP_BLESS").is_some_and(|v| v == "1");
         let mut stale = Vec::new();
         for (file, text) in [("tools.py", tools_py()), ("tools.pyi", tools_pyi())] {
             let p = dir.join(file);
@@ -301,7 +301,7 @@ mod python_api {
                 }
             }
         }
-        assert!(stale.is_empty(), "{stale:?} differ from the agent tools: from the repository root, run  ADAM_BLESS=1 cargo test -p adam-engine python_api  and commit them");
+        assert!(stale.is_empty(), "{stale:?} differ from the agent tools: from the repository root, run  GEAR_COMP_BLESS=1 cargo test -p adam-engine python_api  and commit them");
     }
 
     #[test]
@@ -325,13 +325,13 @@ mod python_api {
     fn reference_par_sujet() {
         let r = reference(None).unwrap();
         assert_eq!(r["topic"], "overview");
-        assert!(r["text"].as_str().unwrap().contains("adam.tools"));
+        assert!(r["text"].as_str().unwrap().contains("gear_comp.tools"));
         assert!(r["topics"].get("pixels").is_some());
         for (t, _) in topics() {
             let r = reference(Some(t)).unwrap();
             assert!(r["text"].as_str().unwrap().len() > 200, "topic {t} too short");
         }
-        assert!(reference(Some("tools")).unwrap()["text"].as_str().unwrap().contains("adam.tools.node_details(id)"));
+        assert!(reference(Some("tools")).unwrap()["text"].as_str().unwrap().contains("gear_comp.tools.node_details(id)"));
         assert!(reference(Some("nope")).unwrap_err().contains("unknown topic"));
         assert_eq!(module_doc("# c\n# d\n\"\"\"Doc.\n\nMore.\n\"\"\"\nx = 1"), "Doc.\n\nMore.");
     }

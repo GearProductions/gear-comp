@@ -286,9 +286,9 @@ fn the_scene_shortcuts_wait_and_a_typed_level_is_one_step() -> Result<()> {
 /// Only the JSON crosses into the scratch folder. Audio verification uses the
 /// original directory to resolve the unchanged relative paths.
 #[test]
-#[ignore = "set ADAM_TEST_SCORES to a path list of rendered score JSON files"]
+#[ignore = "set GEAR_COMP_TEST_SCORES to a path list of rendered score JSON files"]
 fn rendered_score_round_trip() -> Result<()> {
-    let paths = std::env::var_os("ADAM_TEST_SCORES").expect("ADAM_TEST_SCORES");
+    let paths = std::env::var_os("GEAR_COMP_TEST_SCORES").expect("GEAR_COMP_TEST_SCORES");
     for source in std::env::split_paths(&paths) {
         let copy = fixture("round_trip", &fs::read_to_string(&source)?);
         exercise_controls(copy.clone())?;

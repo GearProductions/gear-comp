@@ -11,8 +11,8 @@ use eframe::egui;
 /// Color button: Gear Comp's picker (wheel, RGB, HSV, TMI).
 pub(crate) fn rgba_knob(ui: &mut egui::Ui, id: &str, v: &mut [f32; 4], range: std::ops::RangeInclusive<f32>, label: &str, default: f32) {
     let split_id = egui::Id::new(("ngrade_split", id));
-    // ADAM_TEST_SPLIT: channels split right away (test screenshots)
-    let mut split = ui.data(|d| d.get_temp::<bool>(split_id)).unwrap_or(std::env::var_os("ADAM_TEST_SPLIT").is_some() && id == "gain");
+    // GEAR_COMP_TEST_SPLIT: channels split right away (test screenshots)
+    let mut split = ui.data(|d| d.get_temp::<bool>(split_id)).unwrap_or(std::env::var_os("GEAR_COMP_TEST_SPLIT").is_some() && id == "gain");
     // different r, g, b (a wheel, the picker): one knob could not show them. Not in the
     // panel's marking pass (anim_ui): its markers differ on every channel
     if (v[0] != v[1] || v[1] != v[2]) && !crate::anim_ui::probing() {
@@ -85,7 +85,7 @@ pub fn panel(ui: &mut egui::Ui, np: &mut GradeClassicParams) {
     );
     // two views of the same values: sliders, or wheels (the last one used stays)
     let tab_id = egui::Id::new("grade_classic_tab");
-    let mut wheels = ui.data(|d| d.get_temp::<bool>(tab_id)).unwrap_or_else(|| std::env::var_os("ADAM_TEST_WHEELS").is_some());
+    let mut wheels = ui.data(|d| d.get_temp::<bool>(tab_id)).unwrap_or_else(|| std::env::var_os("GEAR_COMP_TEST_WHEELS").is_some());
     crate::sections::band_with(ui, "Correction", |ui| {
         crate::theme::segmented(ui, &mut wheels, &[(false, t("Sliders")), (true, t("Wheels"))], true);
     });

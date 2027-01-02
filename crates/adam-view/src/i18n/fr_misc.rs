@@ -536,7 +536,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("In the viewer: Ctrl+click = start (0), Ctrl+Shift+click = end (1), taken on the pass; drag the 0 / 1 markers.", "Dans le viewer : Ctrl+clic = début (0), Ctrl+Maj+clic = fin (1), pris sur la passe ; les repères 0 / 1 se glissent."),
     ("COMPO (PNG)", "COMPO (PNG)"),
     ("EXCHANGE (TIFF 16)", "EXCHANGE (TIFF 16)"),
-    ("Tags: {proj} {cam} (folders of the render path after the studio root, ADAM_STUDIO_ROOT), {vers} (scene version), {extra}", "Étiquettes : {proj} {cam} (dossiers du chemin du rendu après la racine du studio, ADAM_STUDIO_ROOT), {vers} (version de la scène), {extra}"),
+    ("Tags: {proj} {cam} (folders of the render path after the studio root, GEAR_COMP_STUDIO_ROOT), {vers} (scene version), {extra}", "Étiquettes : {proj} {cam} (dossiers du chemin du rendu après la racine du studio, GEAR_COMP_STUDIO_ROOT), {vers} (version de la scène), {extra}"),
     ("extra folder", "dossier en plus"),
     ("→ {}", "→ {}"),
     ("export what the viewer shows (its display / view)", "exporter ce que montre le viewer (son display / view)"),

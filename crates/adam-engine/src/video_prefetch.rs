@@ -141,7 +141,7 @@ fn raw_worker(q: Arc<RawQueue>) {
             }
             fl.insert(k.clone());
         }
-        let trace = std::env::var_os("ADAM_PREFETCH_TRACE").is_some();
+        let trace = std::env::var_os("GEAR_COMP_PREFETCH_TRACE").is_some();
         let t0 = std::time::Instant::now();
         {
             if !readers.contains_key(&plan.path) {

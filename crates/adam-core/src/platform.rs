@@ -10,7 +10,7 @@
 //! When the variables they come from are missing, the folders fall back to the system's
 //! temporary folder, so callers always get a path.
 //!
-//! `ADAM_HOME` (set by `gear-comp --home <dir>`) puts all three in one folder for that run alone:
+//! `GEAR_COMP_HOME` (set by `gear-comp --home <dir>`) puts all three in one folder for that run alone:
 //! `<dir>/config`, `<dir>/data` and `<dir>/cache`, on every system. Nothing of the user's own
 //! settings, data or caches is then read or written.
 //!
@@ -27,9 +27,9 @@ fn home() -> Option<PathBuf> {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).filter(|h| !h.is_empty()).map(PathBuf::from)
 }
 
-/// The isolated session's folder (`ADAM_HOME`, set by `gear-comp --home`), if any.
+/// The isolated session's folder (`GEAR_COMP_HOME`, set by `gear-comp --home`), if any.
 pub fn session_home() -> Option<PathBuf> {
-    std::env::var_os("ADAM_HOME").filter(|h| !h.is_empty()).map(PathBuf::from)
+    std::env::var_os("GEAR_COMP_HOME").filter(|h| !h.is_empty()).map(PathBuf::from)
 }
 
 /// The settings, data and cache folders of an isolated session in `home`.
@@ -74,7 +74,7 @@ pub fn data_dir() -> PathBuf {
     d.unwrap_or_else(|| std::env::temp_dir().join("GearComp"))
 }
 
-/// Default root of the disk caches when neither the settings nor `ADAM_CACHE` give one: a folder
+/// Default root of the disk caches when neither the settings nor `GEAR_COMP_CACHE` give one: a folder
 /// of the user's own, which every account can write (not the root of C:).
 pub fn cache_root() -> PathBuf {
     if let Some(h) = session_home() {
@@ -122,9 +122,9 @@ pub fn dir_writable(dir: &Path) -> bool {
     ok
 }
 
-/// The disk cache folder in use: `ADAM_CACHE` (set from the settings) or `cache_root()`.
+/// The disk cache folder in use: `GEAR_COMP_CACHE` (set from the settings) or `cache_root()`.
 pub fn cache_dir() -> PathBuf {
-    std::env::var_os("ADAM_CACHE").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(cache_root)
+    std::env::var_os("GEAR_COMP_CACHE").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(cache_root)
 }
 
 /// Whether `data_dir()` is the temporary-folder fallback (no home folder): a folder every account

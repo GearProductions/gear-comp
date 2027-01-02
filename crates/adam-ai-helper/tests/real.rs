@@ -3,12 +3,12 @@
 //! compared and each call timed.
 //!
 //! This is the only test that runs a model, and it runs nowhere by accident: it needs a build
-//! with ONNX Runtime AND the variable `ADAM_AI_MODELS` naming a folder that holds `matte/<name>`
+//! with ONNX Runtime AND the variable `GEAR_COMP_AI_MODELS` naming a folder that holds `matte/<name>`
 //! and `track/<name>` (as `models` beside Gear Comp does). Without the variable it says so and
 //! passes. It uses the graphics card: never set the variable on a machine whose card must be
 //! left alone, and never in CI.
 //!
-//!   $env:ADAM_AI_MODELS = "C:\models"; cargo test --release -p adam-ai-helper --test real -- --nocapture
+//!   $env:GEAR_COMP_AI_MODELS = "C:\models"; cargo test --release -p adam-ai-helper --test real -- --nocapture
 #![cfg(all(windows, feature = "onnx"))]
 
 use adam_matte::helper::Program;
@@ -281,8 +281,8 @@ fn guide(dir: &Path) {
 
 #[test]
 fn the_real_models_answer_the_same_through_the_helper() {
-    let Some(root) = std::env::var_os("ADAM_AI_MODELS").map(PathBuf::from) else {
-        eprintln!("ADAM_AI_MODELS not set: no model is run (this test needs the models and a graphics card)");
+    let Some(root) = std::env::var_os("GEAR_COMP_AI_MODELS").map(PathBuf::from) else {
+        eprintln!("GEAR_COMP_AI_MODELS not set: no model is run (this test needs the models and a graphics card)");
         return;
     };
     println!("models in {}", root.display());
@@ -315,7 +315,7 @@ fn the_real_models_answer_the_same_through_the_helper() {
             Some(dir) => println!("  an {what} is in {}: this test does not compare it yet", dir.display()),
         }
     }
-    assert!(ran > 0, "ADAM_AI_MODELS names a folder with no model in matte/ or track/");
+    assert!(ran > 0, "GEAR_COMP_AI_MODELS names a folder with no model in matte/ or track/");
     // nothing of ours is left running: every model above was dropped with its process
     std::thread::sleep(std::time::Duration::from_millis(500));
 }

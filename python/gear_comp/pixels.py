@@ -1,14 +1,14 @@
 """Pixels as numpy arrays, and arrays back into the scene (numpy needed: Gear Comp's Python has it).
 
-    a = adam.pixels(node)                          # H x W x C float32, scene-linear ACEScg
-    a = adam.pixels(node, rect=[0, 0, 256, 128])   # x0, y0, x1, y1 in full-resolution pixels, y down
-    a = adam.pixels(node, frame=1010, layer="depth")
+    a = gear_comp.pixels(node)                          # H x W x C float32, scene-linear ACEScg
+    a = gear_comp.pixels(node, rect=[0, 0, 256, 128])   # x0, y0, x1, y1 in full-resolution pixels, y down
+    a = gear_comp.pixels(node, frame=1010, layer="depth")
     print(a.shape, a[..., :3].mean())
-    n = adam.show(a * 0.5, name="half")            # a new node in the scene showing the array
+    n = gear_comp.show(a * 0.5, name="half")            # a new node in the scene showing the array
 
 The array's first row is the top of the image (y down, as image_stats and pick_pixel count).
-adam.pixels goes through the tool export_pixels, which writes a .npy file into Gear Comp's cache folder;
-the file is read, then removed. adam.show writes the array as a .npy file in Gear Comp's cache folder
+gear_comp.pixels goes through the tool export_pixels, which writes a .npy file into Gear Comp's cache folder;
+the file is read, then removed. gear_comp.show writes the array as a .npy file in Gear Comp's cache folder
 (<cache>/python) and calls import_pixels, which makes a node of it ({"id"} back, as a Node); the
 file stays, the node reads it. Arrays: H x W (one channel) or H x W x C with C from 1 to 4,
 any numeric type (converted to float32).
@@ -20,7 +20,7 @@ an Expression node, or a Kernel node.
 import os
 import time
 
-from ._bridge import AdamError, cache_dir, call
+from ._bridge import GearCompError, cache_dir, call
 
 
 def _numpy():
@@ -29,7 +29,7 @@ def _numpy():
 
         return numpy
     except ImportError:
-        raise AdamError("numpy is needed for adam.pixels and adam.show: use Gear Comp's own Python (it has numpy), or pip install numpy")
+        raise GearCompError("numpy is needed for gear_comp.pixels and gear_comp.show: use Gear Comp's own Python (it has numpy), or pip install numpy")
 
 
 def _id(node):
@@ -71,7 +71,7 @@ def pixels(node, rect=None, frame=None, layer="rgba"):
             pass
     want = (r.get("height"), r.get("width"), r.get("channels"))
     if None not in want and tuple(arr.shape) != tuple(want):
-        raise AdamError("export_pixels gave an array of shape {} where {} was announced".format(arr.shape, want))
+        raise GearCompError("export_pixels gave an array of shape {} where {} was announced".format(arr.shape, want))
     return arr
 
 
@@ -87,7 +87,7 @@ def show(array, name=None, x=None, y=None):
     if a.ndim == 2:
         a = a[:, :, None]
     if a.ndim != 3 or not 1 <= a.shape[2] <= 4 or a.shape[0] < 1 or a.shape[1] < 1:
-        raise ValueError("adam.show takes an H x W or H x W x C array with C from 1 to 4, not shape {}".format(a.shape))
+        raise ValueError("gear_comp.show takes an H x W or H x W x C array with C from 1 to 4, not shape {}".format(a.shape))
     a = np.ascontiguousarray(a, dtype=np.float32)
     folder = os.path.join(cache_dir(), "python")
     os.makedirs(folder, exist_ok=True)

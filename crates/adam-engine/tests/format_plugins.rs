@@ -1,5 +1,5 @@
 //! Format plugins through real libraries: the test plugin (crate adam-format-testplugin, built
-//! here) loaded from `ADAM_PLUGINS`, its clips opened and read as the engine reads any clip, a
+//! here) loaded from `GEAR_COMP_PLUGINS`, its clips opened and read as the engine reads any clip, a
 //! file it refuses left to the other readers, and a library of another interface version
 //! skipped with its reason. No graphics card is used.
 //!
@@ -33,7 +33,7 @@ struct Setup {
     dir: PathBuf,
 }
 
-/// Builds the libraries and names them in `ADAM_PLUGINS` before the engine first looks for
+/// Builds the libraries and names them in `GEAR_COMP_PLUGINS` before the engine first looks for
 /// plugins (they are loaded once per process).
 fn setup() -> &'static Setup {
     static S: OnceLock<Setup> = OnceLock::new();

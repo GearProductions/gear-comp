@@ -78,8 +78,9 @@ const NAMES: [&str; 3] = ["colorinteropid", "oiio:colorspace", "colorspace"];
 /// The interchange id of a part that holds no colour.
 const DATA: &str = "data";
 
-/// The attribute every EXR of a Write has.
-const WRITTEN_HERE: &str = "adam/version";
+/// The attribute every EXR of a Write has; the second one is of the files written before the
+/// program took its name, which still need their colours read right.
+const WRITTEN_HERE: [&str; 2] = ["gear-comp/version", "adam/version"];
 
 impl ExrTag {
     /// What the header of one part says.
@@ -88,7 +89,7 @@ impl ExrTag {
             p.text_attributes.iter().find(|(k, v)| k.eq_ignore_ascii_case(want) && !v.trim().is_empty() && !v.trim().eq_ignore_ascii_case("unknown"))
         };
         let name = NAMES.iter().find_map(|n| named(n)).map(|(_, v)| v.trim().to_string()).unwrap_or_default();
-        let copied = !name.is_empty() && p.text_attributes.iter().any(|(k, _)| k == WRITTEN_HERE);
+        let copied = !name.is_empty() && p.text_attributes.iter().any(|(k, _)| WRITTEN_HERE.contains(&k.as_str()));
         ExrTag { name, copied, chromaticities: p.chromaticities }
     }
 

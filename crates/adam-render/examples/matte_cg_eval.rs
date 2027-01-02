@@ -119,9 +119,9 @@ fn main() -> anyhow::Result<()> {
                     let Some((x, y)) = deepest(&hard, tw, th) else { anyhow::bail!("{name}: nothing selected on the first frame") };
                     let s = w as f32 / tw as f32;
                     let click = [[(x as f32 + 0.5) * s, (y as f32 + 0.5) * s, 1.0]];
-                    // ADAM_EVAL_PICK: the artist picks, of the three candidates, the one closest
+                    // GEAR_COMP_EVAL_PICK: the artist picks, of the three candidates, the one closest
                     // to the truth (instead of the largest)
-                    if std::env::var_os("ADAM_EVAL_PICK").is_some() {
+                    if std::env::var_os("GEAR_COMP_EVAL_PICK").is_some() {
                         let low = adam_matte::image::LOW;
                         let iou = |o: &adam_matte::Out| {
                             let (mut i, mut u) = (0, 0);
@@ -143,9 +143,9 @@ fn main() -> anyhow::Result<()> {
                         }
                         eprintln!("{name}: candidate {} (J {:.3} at click)", best.1, best.0);
                         tr.pick = Some(best.1);
-                        // ADAM_EVAL_ZOOM: the same click again on a full-resolution crop around
+                        // GEAR_COMP_EVAL_ZOOM: the same click again on a full-resolution crop around
                         // the picked candidate (this many times its box), at the click only
-                        if let Some(z) = std::env::var("ADAM_EVAL_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
+                        if let Some(z) = std::env::var("GEAR_COMP_EVAL_ZOOM").ok().and_then(|v| v.parse::<f32>().ok()) {
                             let mut t = adam_matte::Tracker::new(1);
                             t.pick = Some(best.1);
                             let o = t.click(mm, 0, &img, &feats, &click)?;
@@ -204,7 +204,7 @@ fn main() -> anyhow::Result<()> {
                 e.set_frame(fr);
                 e.graph.rehash(&e.sources);
                 let alpha: Vec<f32> = e.read_level(mt, LEVEL).2.iter().map(|p| p[3]).collect();
-                if std::env::var("ADAM_EVAL_DUMP").ok().and_then(|v| v.parse::<usize>().ok()) == Some(i) {
+                if std::env::var("GEAR_COMP_EVAL_DUMP").ok().and_then(|v| v.parse::<usize>().ok()) == Some(i) {
                     for (tag, v) in [("matte", &alpha), ("truth", &truth[i])] {
                         let g: Vec<u8> = v.iter().map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8).collect();
                         image::GrayImage::from_raw(tw as u32, th as u32, g).unwrap().save(out.join(format!("{name}_{i}_{tag}_edges{d}.png")))?;

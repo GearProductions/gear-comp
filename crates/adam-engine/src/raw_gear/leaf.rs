@@ -129,13 +129,13 @@ mod tests {
         assert_eq!(orientation_of(b"PKTS"), None);
     }
 
-    /// A real Leaf file (`ADAM_TEST_RAW_LEAF`): read by the engine as the sensor lies, stood up
+    /// A real Leaf file (`GEAR_COMP_TEST_RAW_LEAF`): read by the engine as the sensor lies, stood up
     /// here as its metadata says (an Aptus 22 taken upright: 5336 × 4000 once turned). A file
     /// without the packet (a Credo, whose files are another format) stays as it was.
     #[test]
     #[ignore = "needs a Leaf file"]
     fn a_real_leaf_file() {
-        let Some(path) = std::env::var_os("ADAM_TEST_RAW_LEAF").map(std::path::PathBuf::from) else { return };
+        let Some(path) = std::env::var_os("GEAR_COMP_TEST_RAW_LEAF").map(std::path::PathBuf::from) else { return };
         let (meta, quads) = crate::raw::read_raw(&path).unwrap();
         let before = (meta.width, meta.height, meta.orientation);
         let (meta, quads) = upright(meta, quads, &path);

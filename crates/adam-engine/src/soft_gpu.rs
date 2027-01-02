@@ -21,16 +21,16 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-/// Longest wait for a processor device by default (`ADAM_GPU_TIMEOUT` still decides): a frame
+/// Longest wait for a processor device by default (`GEAR_COMP_GPU_TIMEOUT` still decides): a frame
 /// that takes 0.2 s on a card takes 1 to 10 s here (more on a busy machine), a heavy 4K one minutes.
 pub const CPU_TIMEOUT_S: f64 = 600.0;
 
-/// What `--gpu` (or `ADAM_GPU` when no choice is given) names the processor with.
+/// What `--gpu` (or `GEAR_COMP_GPU` when no choice is given) names the processor with.
 pub const CPU_NAME: &str = "cpu";
 
-/// The processor is asked for: `gpu` is "cpu", or no choice is given and `ADAM_GPU=cpu`.
+/// The processor is asked for: `gpu` is "cpu", or no choice is given and `GEAR_COMP_GPU=cpu`.
 pub fn asked(gpu: Option<&str>) -> bool {
-    let env = std::env::var("ADAM_GPU").ok();
+    let env = std::env::var("GEAR_COMP_GPU").ok();
     let choice = gpu.map(str::trim).filter(|g| !g.is_empty()).or(env.as_deref().map(str::trim));
     choice.is_some_and(|g| g.eq_ignore_ascii_case(CPU_NAME))
 }
@@ -59,7 +59,7 @@ pub fn device_features(adapter: &wgpu::Adapter) -> wgpu::Features {
 
 /// Whether the engine computes kernels in Rust on this device (`native_cpu`): only on a processor
 /// device whose buffers can be mapped while the kernels use them (`device_features`), unless
-/// `ADAM_NATIVE=0`. Never on a graphics card: its pool and dispatches stay exactly as they were.
+/// `GEAR_COMP_NATIVE=0`. Never on a graphics card: its pool and dispatches stay exactly as they were.
 pub fn rust_kernels(info: &wgpu::AdapterInfo, features: wgpu::Features, native_env: Option<&str>) -> bool {
     is_cpu(info) && features.contains(wgpu::Features::MAPPABLE_PRIMARY_BUFFERS) && native_env.is_none_or(|v| v.trim() != "0")
 }
@@ -70,11 +70,11 @@ pub fn is_usable_cpu(info: &wgpu::AdapterInfo) -> bool {
 }
 
 /// The lavapipe library shipped in the install folder (Windows; a Linux package may ship one
-/// too): `ADAM_LAVAPIPE` (its folder), else `runtime/lavapipe` beside the exe or above it (the
+/// too): `GEAR_COMP_LAVAPIPE` (its folder), else `runtime/lavapipe` beside the exe or above it (the
 /// tests and examples of a build sit in `deps/` and `examples/` under the staged folder).
 pub fn bundled() -> Option<PathBuf> {
     let rel = format!("runtime/lavapipe/{}", library_name());
-    if let Some(dir) = std::env::var_os("ADAM_LAVAPIPE").filter(|d| !d.is_empty()).map(PathBuf::from) {
+    if let Some(dir) = std::env::var_os("GEAR_COMP_LAVAPIPE").filter(|d| !d.is_empty()).map(PathBuf::from) {
         return Some(dir.join(library_name())).filter(|p| p.is_file());
     }
     crate::install::find(&rel).or_else(|| {

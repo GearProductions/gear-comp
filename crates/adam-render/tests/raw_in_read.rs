@@ -120,11 +120,11 @@ fn dir() -> PathBuf {
 
 #[test]
 fn a_read_that_develops_gives_what_a_raw_node_gives() {
-    // the engine's own kernels (the farm on the processor), then with ADAM_TEST_NATIVE=full the
+    // the engine's own kernels (the farm on the processor), then with GEAR_COMP_TEST_NATIVE=full the
     // shaders too (as on a graphics card, through the processor's Vulkan)
-    let full = std::env::var("ADAM_TEST_NATIVE").as_deref() == Ok("full");
+    let full = std::env::var("GEAR_COMP_TEST_NATIVE").as_deref() == Ok("full");
     for native in if full { &["1", "0"][..] } else { &["1"][..] } {
-        std::env::set_var("ADAM_NATIVE", native);
+        std::env::set_var("GEAR_COMP_NATIVE", native);
         same_pixels();
     }
 }
@@ -138,7 +138,7 @@ fn same_pixels() {
         }
     };
     assert!(gpu.contains("processor"), "{gpu}");
-    eprintln!("on {gpu}, ADAM_NATIVE={}", std::env::var("ADAM_NATIVE").unwrap_or_default());
+    eprintln!("on {gpu}, GEAR_COMP_NATIVE={}", std::env::var("GEAR_COMP_NATIVE").unwrap_or_default());
     let d = dir();
     let file = d.join("shot.dng");
     let (w, h) = (300usize, 200usize);

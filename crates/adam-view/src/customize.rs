@@ -24,7 +24,7 @@ const ROW_H: f32 = 34.0;
 /// Gear Sim's orange fall below 3:1 on the lighter warm greys, GEAR gold on the light ones), and
 /// pink.
 const SWATCHES: [(&str, [u8; 3]); 6] = [
-    ("Gear Comp mint", crate::theme::ADAM_ACCENT),
+    ("Gear Comp mint", crate::theme::GEAR_COMP_ACCENT),
     ("Amber", crate::theme::AMBER),
     ("Sky blue", [0x5c, 0xb2, 0xeb]),
     ("Leaf green", [0x6c, 0xbf, 0x84]),
@@ -305,7 +305,7 @@ impl App {
                 u.theme = if k == 1 { Theme::Light } else { Theme::Dark };
             }
         });
-        let current = u.accent.unwrap_or(crate::theme::ADAM_ACCENT);
+        let current = u.accent.unwrap_or(crate::theme::GEAR_COMP_ACCENT);
         row(ui, t("Accent"), 62.0, |ui, _| {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 6.0;

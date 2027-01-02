@@ -27,7 +27,7 @@ pub fn behind() -> bool {
 /// user's, and a run made to stay behind leaves them alone, also once clicked. An isolated session
 /// (`--home`) has its own.
 pub fn keeps_layout() -> bool {
-    keeps(asked(), std::env::var_os("ADAM_HOME").is_some())
+    keeps(asked(), std::env::var_os("GEAR_COMP_HOME").is_some())
 }
 
 fn keeps(asked: bool, isolated: bool) -> bool {

@@ -263,7 +263,7 @@ jobs:
     # Debian 12 too
     container: almalinux:9
     env:
-      ADAM_DEPS: /opt/adam-deps
+      GEAR_COMP_DEPS: /opt/adam-deps
       CARGO_TARGET_DIR: /opt/adam-target
     steps:
       - name: Tools of the container
@@ -277,14 +277,14 @@ jobs:
           git config --global --add safe.directory '*'
           cargo fetch --locked
           bash tools/setup_dev.sh --system --build
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           cargo build --release -p gear-raw
       - name: Python with USD
         run: python3.12 tools/package_python.py /opt/python
       - name: Package
         shell: bash
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           bash tools/package_linux.sh --python /opt/python --out /opt/pkg
           for f in /opt/pkg/*.tar.gz; do mv "$f" "${{ github.event_name == 'pull_request' && 'pull-request-' || '' }}$(basename "$f")"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -342,11 +342,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@c45f46d541e3dc26a86abfd256b18729ac90892f # 1.99.0
       - name: Build
         run: |
-          echo "ADAM_DEPS=$RUNNER_TEMP/deps" >> "$GITHUB_ENV"
-          export ADAM_DEPS="$RUNNER_TEMP/deps" CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+          echo "GEAR_COMP_DEPS=$RUNNER_TEMP/deps" >> "$GITHUB_ENV"
+          export GEAR_COMP_DEPS="$RUNNER_TEMP/deps" CARGO_TARGET_DIR="$RUNNER_TEMP/target"
           cargo fetch --locked
           bash tools/setup_dev.sh --system --build
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           cargo build --release -p gear-raw
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -355,7 +355,7 @@ jobs:
         run: python3 tools/package_python.py "$RUNNER_TEMP/python"
       - name: Package
         run: |
-          . "$ADAM_DEPS/env.sh"
+          . "$GEAR_COMP_DEPS/env.sh"
           bash tools/package_macos.sh --python "$RUNNER_TEMP/python" --out "$RUNNER_TEMP/pkg"
       - name: Try the application
         run: |

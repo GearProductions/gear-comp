@@ -1,6 +1,6 @@
 //! remove_animation takes a setting by its name, as set_expression does (`width`, `exposure`): it
 //! was taken as a pointer from the node's top (`/width`), matched nothing, and answered
-//! `removed: false` with the animation left in place (adam.Node.remove_animation("exposure")).
+//! `removed: false` with the animation left in place (gear_comp.Node.remove_animation("exposure")).
 use adam_engine::{ConstantParams, NodeKind};
 use serde_json::json;
 

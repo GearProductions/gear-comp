@@ -1,6 +1,6 @@
 """Scene and Node: readable objects over the agent tools (each method is one or two tool calls).
 
-    scene = adam.Scene()
+    scene = gear_comp.Scene()
     scene.nodes()                         # every node, as Node objects
     scene.nodes(type="Read")              # by type (node_types names), name="plate" by name part
     read = scene["Read1"]                 # by name or id (KeyError when missing)
@@ -22,7 +22,7 @@
     grade.set_key("kind/ColorGrade/exposure", frame=1001, value=0.0)
     grade.set_expression("kind/ColorGrade/exposure", "sin(time) * 0.5")
 
-A Node stands for its id wherever a tool wants one: adam.tools.node_details(grade) works. Names
+A Node stands for its id wherever a tool wants one: gear_comp.tools.node_details(grade) works. Names
 and types are those of the listing the Node came from; node.refresh() reads them again.
 Nothing here caches the scene: each property asks Gear Comp, so what a script reads is current.
 """
@@ -64,13 +64,13 @@ class Node:
     """One node of the scene, by id."""
 
     def __init__(self, id, name=None, type=None):
-        self._adam_id = int(id)
+        self._gear_comp_id = int(id)
         self._name = name
         self._type = type
 
     @property
     def id(self):
-        return self._adam_id
+        return self._gear_comp_id
 
     def _listing(self):
         d = self.details()
@@ -169,7 +169,7 @@ class Node:
         return call("pick_pixel", a)["value"]
 
     def pixels(self, rect=None, frame=None, layer="rgba"):
-        """Its pixels as a numpy array (see adam.pixels)."""
+        """Its pixels as a numpy array (see gear_comp.pixels)."""
         from .pixels import pixels
 
         return pixels(self, rect=rect, frame=frame, layer=layer)
@@ -192,7 +192,7 @@ class Node:
         return isinstance(other, Node) and other.id == self.id
 
     def __hash__(self):
-        return hash(("adam.Node", self.id))
+        return hash(("gear_comp.Node", self.id))
 
     def __int__(self):
         return self.id
@@ -349,4 +349,4 @@ class Scene:
         return call("add_note", a)
 
     def __repr__(self):
-        return "<adam.Scene>"
+        return "<gear_comp.Scene>"

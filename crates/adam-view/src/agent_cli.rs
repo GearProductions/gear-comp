@@ -19,7 +19,7 @@ pub fn load_scene(e: &mut Engine, scene: &Path) -> anyhow::Result<Vec<String>> {
 }
 
 /// `gear-comp --agent-chat <scene.gcomp> <provider> <model> <address> <message>`: one request
-/// to the assistant without a window (the key, if any, from ADAM_ASSISTANT_KEY); the scene is
+/// to the assistant without a window (the key, if any, from GEAR_COMP_ASSISTANT_KEY); the scene is
 /// changed in memory only, the conversation printed.
 pub fn run_chat(args: &[String]) -> anyhow::Result<()> {
     serve_without_window();
@@ -32,7 +32,7 @@ pub fn run_chat(args: &[String]) -> anyhow::Result<()> {
     load_scene(&mut e, Path::new(scene))?;
     let catalog = crate::graph_ui::agent_catalog(&e);
     let mut a = crate::assistant::Assistant::default();
-    a.prefs = crate::assistant::AssistantPrefs { provider: provider.clone(), model: model.clone(), base_url: url.clone(), api_key: std::env::var("ADAM_ASSISTANT_KEY").unwrap_or_default(), live: false, ollama_url: String::new(), panel_open: false, python: false };
+    a.prefs = crate::assistant::AssistantPrefs { provider: provider.clone(), model: model.clone(), base_url: url.clone(), api_key: std::env::var("GEAR_COMP_ASSISTANT_KEY").unwrap_or_default(), live: false, ollama_url: String::new(), panel_open: false, python: false };
     a.input = message.clone();
     a.submit();
     let t0 = std::time::Instant::now();

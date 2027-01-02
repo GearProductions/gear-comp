@@ -274,7 +274,7 @@ impl Default for WriterSettings {
 /// H.264 encoders tried in order (those this FFmpeg build has): the hardware ones (NVIDIA,
 /// Apple, AMD, Intel), Windows Media Foundation, then OpenH264 (software, everywhere), and
 /// last libx264 when the FFmpeg is a GPL build (Homebrew's: a Mac without VideoToolbox, such as
-/// a virtual machine, has no other). `ADAM_H264_ENCODER` (names separated by commas) replaces
+/// a virtual machine, has no other). `GEAR_COMP_H264_ENCODER` (names separated by commas) replaces
 /// the list. The LGPL FFmpeg shipped with Gear Comp has no libx264; encoders that need hardware
 /// frames (VAAPI, Vulkan, D3D12) are not used.
 pub fn h264_encoders() -> Vec<String> {
@@ -282,7 +282,7 @@ pub fn h264_encoders() -> Vec<String> {
     if init().is_err() {
         return Vec::new();
     }
-    let want: Vec<String> = match std::env::var("ADAM_H264_ENCODER") {
+    let want: Vec<String> = match std::env::var("GEAR_COMP_H264_ENCODER") {
         Ok(v) if !v.trim().is_empty() => v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect(),
         _ => ORDER.iter().map(|s| s.to_string()).collect(),
     };

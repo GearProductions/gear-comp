@@ -114,7 +114,7 @@ impl RawMeta {
 
 /// Crop from the camera database (`cameras.xml`: one `<Camera make model>` per camera with a
 /// `<Crop x y width height>`): (x, y, width, height), width / height ≤ 0 counted from the right
-/// / bottom edge. The file named by `ADAM_CAMERAS_XML`, else `data/cameras.xml` beside the
+/// / bottom edge. The file named by `GEAR_COMP_CAMERAS_XML`, else `data/cameras.xml` beside the
 /// program; without either, None.
 fn listed_crop(make: &str, model: &str) -> Option<(i64, i64, i64, i64)> {
     use std::sync::OnceLock;
@@ -122,7 +122,7 @@ fn listed_crop(make: &str, model: &str) -> Option<(i64, i64, i64, i64)> {
     let xml = XML
         .get_or_init(|| {
             let mut paths: Vec<std::path::PathBuf> = crate::install::find("data/cameras.xml").into_iter().collect();
-            if let Ok(p) = std::env::var("ADAM_CAMERAS_XML") {
+            if let Ok(p) = std::env::var("GEAR_COMP_CAMERAS_XML") {
                 paths.insert(0, p.into());
             }
             paths.iter().find_map(|p| std::fs::read_to_string(p).ok())

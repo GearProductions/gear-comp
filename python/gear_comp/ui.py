@@ -6,12 +6,12 @@ menus and panels belong to the Gear Comp that runs the script.
 
 Menus:
 
-    @adam.menu("Pipeline/Publish shot", shortcut="Ctrl+Alt+P")
+    @gear_comp.menu("Pipeline/Publish shot", shortcut="Ctrl+Alt+P")
     def publish():
         ...
 
 adds Scripts > Pipeline > Publish shot ("/" makes submenus). The shortcut is refused (and said in
-the Script Editor) when Gear Comp already uses it. adam.menu(path, fn) is the same without decorator.
+the Script Editor) when Gear Comp already uses it. gear_comp.menu(path, fn) is the same without decorator.
 Registering a path again replaces its function. A .py file saved in <scripts>/menu/ is an entry
 too, without any code: the Script Editor's "Save as menu entry" writes one.
 
@@ -19,10 +19,10 @@ Panels: declarative, Gear Comp draws them and keeps their values.
 
     def act(widget, value, values):
         if widget == "go":
-            adam.log("version up:", values["comment"])
+            gear_comp.log("version up:", values["comment"])
             shot.update(status="done")
 
-    shot = adam.panel("Shot tools", [
+    shot = gear_comp.panel("Shot tools", [
         {"type": "label", "id": "status", "text": "idle"},
         {"type": "text", "id": "comment", "label": "Comment"},
         {"type": "number", "id": "gain", "label": "Gain", "min": 0, "max": 4, "step": 0.1, "value": 1},
@@ -42,9 +42,9 @@ text); panel.values is what Gear Comp last sent. The panel opens from Scripts > 
 
 Events: handlers run in the script host, one at a time, never holding Gear Comp up.
 
-    @adam.on("node_created")
+    @gear_comp.on("node_created")
     def created(event):
-        adam.log("new nodes:", event["ids"])
+        gear_comp.log("new nodes:", event["ids"])
 
 Events and their data (each also has "event": its name): scene_opened {path}, scene_saved
 {path}, node_created {ids}, node_deleted {ids}, node_changed {ids} (grouped, after a pause),
@@ -53,13 +53,13 @@ ran), render_started {...}, render_frame_done {frame, path, ...}, render_finishe
 the window, render events come from Render > Render (write, first, last / frame, path / ok,
 message); on the farm from gear-comp (scene, frames / frame, write, path / ok, exit_code).
 
-adam.log(*parts, level="info") writes a line in the Script Editor's output (level "warning" or
+gear_comp.log(*parts, level="info") writes a line in the Script Editor's output (level "warning" or
 "error" shows it in colour; on the farm, a Warning: line).
 """
 
 import json
 
-# the script host (adam.host) while it runs; None elsewhere
+# the script host (gear_comp.host) while it runs; None elsewhere
 _HOST = None
 
 EVENTS = (
@@ -81,7 +81,7 @@ WIDGET_TYPES = "label, button, text, number, checkbox, combo, separator, row"
 def _host(what):
     if _HOST is None:
         raise RuntimeError(
-            "adam.{} only works in Gear Comp's script host (Script Editor, run_python, startup scripts, menu entries, farm hooks); from a terminal, use adam.tools and adam.Scene".format(what)
+            "gear_comp.{} only works in Gear Comp's script host (Script Editor, run_python, startup scripts, menu entries, farm hooks); from a terminal, use gear_comp.tools and gear_comp.Scene".format(what)
         )
     return _HOST
 
@@ -95,7 +95,7 @@ def menu(path, fn=None, shortcut=None):
 
     def add(f):
         if not callable(f):
-            raise TypeError("adam.menu: {!r} is not a function".format(f))
+            raise TypeError("gear_comp.menu: {!r} is not a function".format(f))
         _host("menu").add_menu(path.strip("/ "), f, shortcut)
         return f
 
@@ -112,7 +112,7 @@ def on(event, fn=None):
 
     def add(f):
         if not callable(f):
-            raise TypeError("adam.on: {!r} is not a function".format(f))
+            raise TypeError("gear_comp.on: {!r} is not a function".format(f))
         _host("on").add_handler(event, f)
         return f
 
@@ -244,7 +244,7 @@ class Panel:
         _host("panel").panel_update(self.id, v)
 
     def __repr__(self):
-        return "<adam.Panel {!r}>".format(self.title)
+        return "<gear_comp.Panel {!r}>".format(self.title)
 
 
 def panel(title, widgets, on_action=None, id=None):

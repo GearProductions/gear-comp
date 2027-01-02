@@ -298,7 +298,7 @@ impl crate::App {
     pub fn corpo_menu(&mut self, ui: &mut egui::Ui) {
         if !self.corpo.active() {
             if crate::guide_ui::button(ui, "Join a session…").clicked() {
-                self.corpo.join_dialog = Some((std::env::var("ADAM_SERVER").unwrap_or_default(), default_user(), std::env::var("ADAM_SERVER_KEY").unwrap_or_default()));
+                self.corpo.join_dialog = Some((std::env::var("GEAR_COMP_SERVER").unwrap_or_default(), default_user(), std::env::var("GEAR_COMP_SERVER_KEY").unwrap_or_default()));
                 ui.close();
             }
             return;

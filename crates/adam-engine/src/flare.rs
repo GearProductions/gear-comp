@@ -392,7 +392,7 @@ impl FlareParams {
             .unwrap_or(0);
         let name = format!("psf_b{b}_r{li}.exr");
         let mut dirs: Vec<PathBuf> = Vec::new();
-        if let Some(d) = std::env::var_os("ADAM_PSF_LIB") {
+        if let Some(d) = std::env::var_os("GEAR_COMP_PSF_LIB") {
             dirs.push(PathBuf::from(d));
         }
         dirs.extend(crate::install::find("data/psf_lib"));

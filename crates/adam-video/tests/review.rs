@@ -547,7 +547,7 @@ fn verify_aac_recovers_the_mix_clock_and_measures_error() -> Result<()> {
     let job = json!({"frames":vec!["plate.png";5],"fps":[30000,1001],"soundtrack":"track.wav","preset":"mp4_h264","output":"review.mp4"});
     std::fs::write(dir.join("job.json"), job.to_string())?;
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_gear-comp-review")).current_dir(&dir).env("ADAM_H264_ENCODER", "libopenh264,libx264").args(args).output()
+        Command::new(env!("CARGO_BIN_EXE_gear-comp-review")).current_dir(&dir).env("GEAR_COMP_H264_ENCODER", "libopenh264,libx264").args(args).output()
     };
     let export = run(&["job.json"])?;
     assert!(export.status.success(), "{export:?}");
@@ -593,7 +593,7 @@ fn header_workers_apply_only_to_the_png_check_and_keep_edit_order() -> Result<()
     let run = |workers: &str| {
         Command::new(env!("CARGO_BIN_EXE_gear-comp-review"))
             .current_dir(&dir)
-            .env("ADAM_REVIEW_HEADER_WORKERS", workers)
+            .env("GEAR_COMP_REVIEW_HEADER_WORKERS", workers)
             .args(["--check", "job.json"])
             .output()
     };
@@ -613,7 +613,7 @@ fn header_workers_apply_only_to_the_png_check_and_keep_edit_order() -> Result<()
     for workers in ["-1", "17", "many"] {
         let r = run(workers)?;
         assert_eq!(r.status.code(), Some(1));
-        assert!(String::from_utf8_lossy(&r.stdout).contains("ADAM_REVIEW_HEADER_WORKERS"));
+        assert!(String::from_utf8_lossy(&r.stdout).contains("GEAR_COMP_REVIEW_HEADER_WORKERS"));
     }
     job["frames"][7] = json!("absent.png");
     job["frames"][9] = json!("wrong.ext");

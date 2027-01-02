@@ -25,13 +25,13 @@ pub fn cache_file() -> std::path::PathBuf {
     adam_core::platform::data_dir().join("ofx_plugins.json")
 }
 
-/// Starts the scan on a thread of its own (startup is not slowed); `ADAM_NO_OFX=1` leaves the
+/// Starts the scan on a thread of its own (startup is not slowed); `GEAR_COMP_NO_OFX=1` leaves the
 /// plug-ins out.
 pub fn start_scan() {
     // the add-ons' bundles join the folders searched, and their programs' nodes the plug-ins
     adam_engine::addons::start();
-    if std::env::var("ADAM_NO_OFX").is_ok_and(|v| v == "1") {
-        adam_core::session_log::line("ofx", "OpenFX plug-ins left out (ADAM_NO_OFX=1)");
+    if std::env::var("GEAR_COMP_NO_OFX").is_ok_and(|v| v == "1") {
+        adam_core::session_log::line("ofx", "OpenFX plug-ins left out (GEAR_COMP_NO_OFX=1)");
         adam_ofx::registry::set(Arc::default());
         return;
     }

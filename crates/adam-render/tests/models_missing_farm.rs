@@ -33,7 +33,7 @@ fn models_that_cannot_be_read_stop_the_render() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     // (this test binary's own folder: the user's cache is never touched)
-    std::env::set_var("ADAM_NODE_CACHE", dir.join("nodes"));
+    std::env::set_var("GEAR_COMP_NODE_CACHE", dir.join("nodes"));
     let Ok((_e, _, _)) = adam_render::headless_engine(64) else { return };
     let d = dir.to_string_lossy().replace('\\', "/");
     // there, and not a USD scene (nor is there anything to read it with where Python is not found)

@@ -72,7 +72,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("It is not in the add-ons folder of this computer's user.", "No está en la carpeta de complementos del usuario de este equipo."),
     ("Takes effect the next time Gear Comp starts.", "Surte efecto la próxima vez que se inicie Gear Comp."),
     ("Format libraries outside add-ons", "Bibliotecas de formatos fuera de los complementos"),
-    ("None. A library put in the plugins folder beside the program, or named in ADAM_PLUGINS, shows here.", "Ninguna. Aquí se muestra una biblioteca colocada en la carpeta plugins junto al programa o indicada en ADAM_PLUGINS."),
+    ("None. A library put in the plugins folder beside the program, or named in GEAR_COMP_PLUGINS, shows here.", "Ninguna. Aquí se muestra una biblioteca colocada en la carpeta plugins junto al programa o indicada en GEAR_COMP_PLUGINS."),
     ("Reads", "Lee"),
     ("Libraries that could not be used", "Bibliotecas que no se pudieron usar"),
     ("From the add-on {}", "Del complemento {}"),

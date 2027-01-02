@@ -37,9 +37,9 @@ fn main() -> anyhow::Result<()> {
     let mut res = Vec::new();
     for (name, cpu) in [("processor", true), ("card", false)] {
         if cpu {
-            std::env::set_var("ADAM_FLARE_CPU", "1");
+            std::env::set_var("GEAR_COMP_FLARE_CPU", "1");
         } else {
-            std::env::remove_var("ADAM_FLARE_CPU");
+            std::env::remove_var("GEAR_COMP_FLARE_CPU");
         }
         // the pool emptied: the node computed again (its own caches are per way)
         e.clear_cache();

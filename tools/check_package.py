@@ -31,7 +31,7 @@ STEPS = [
     {"tool": "set_params", "args": {"id": "$k.id", "changes": [{"path": "/kind/Kernel/source", "value": KERNEL}]}},
 ]
 HOOK = """
-import sys, pathlib, adam, numpy
+import sys, pathlib, gear_comp, numpy
 from pxr import Usd, UsdGeom
 s = Usd.Stage.CreateInMemory()
 UsdGeom.Camera.Define(s, "/cam")
@@ -47,14 +47,14 @@ def main() -> int:
     a = p.parse_args()
     exe = a.program.resolve()
     # a person's own environment: no library path, no variable of the build
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("ADAM", "GEAR", "DYLD_", "LD_", "FFMPEG", "PYTHON", "OCIO", "CARGO"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GEAR", "DYLD_", "LD_", "FFMPEG", "PYTHON", "OCIO", "CARGO"))}
     if sys.platform == "win32":
         root = os.environ["SystemRoot"]
         env["PATH"] = os.pathsep.join([os.path.join(root, "System32"), root])
     # the build machines' virtual graphics cards can take over a minute to compile the first image's shaders,
     # longer than the program waits for a card by default (60 s)
     if not a.gpu:
-        env["ADAM_GPU_TIMEOUT"] = "240"
+        env["GEAR_COMP_GPU_TIMEOUT"] = "240"
     work = Path(tempfile.mkdtemp(prefix="gear comp é "))
     for name in ("HOME", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
         if name in env or name == "HOME":
@@ -99,7 +99,7 @@ def main() -> int:
         picture.unlink(missing_ok=True)
         log = open(work / "window.txt", "w+", encoding="utf-8", errors="replace")
         # a software driver compiles the shaders slowly: the first image can take 40 s
-        opened = subprocess.Popen([str(exe)], cwd=work, env=env | {"ADAM_SCREENSHOT": str(picture), "ADAM_SCREENSHOT_AT": "60", "ADAM_TRACE": str(work / "trace.txt")}, stdout=log, stderr=log)
+        opened = subprocess.Popen([str(exe)], cwd=work, env=env | {"GEAR_COMP_SCREENSHOT": str(picture), "GEAR_COMP_SCREENSHOT_AT": "60", "GEAR_COMP_TRACE": str(work / "trace.txt")}, stdout=log, stderr=log)
         end = time.time() + 180
         while time.time() < end and opened.poll() is None and not (picture.is_file() and picture.stat().st_size):
             time.sleep(1)

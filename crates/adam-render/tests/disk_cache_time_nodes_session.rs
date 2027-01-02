@@ -20,8 +20,8 @@ fn a_held_plate_frame_rendered_again_is_cached_again_in_the_same_session() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     // (this test binary's own folder: the user's is never touched)
-    std::env::set_var("ADAM_NODE_CACHE", dir.join("nodes"));
-    std::env::set_var("ADAM_NODE_CACHE_GB", "1");
+    std::env::set_var("GEAR_COMP_NODE_CACHE", dir.join("nodes"));
+    std::env::set_var("GEAR_COMP_NODE_CACHE_GB", "1");
     let Ok((mut e, _, _)) = adam_render::headless_engine(256) else { return };
     for f in 1001..=1006 {
         plate(&dir.join(format!("plate.{f}.exr")), (f - 1000) as f32 * 0.1);

@@ -1,11 +1,11 @@
-//! The kernels computed in Rust on a processor device (adam_engine's native_cpu; `ADAM_NATIVE=0`
+//! The kernels computed in Rust on a processor device (adam_engine's native_cpu; `GEAR_COMP_NATIVE=0`
 //! turns them off) give the images lavapipe gives with the WGSL kernels: to a half's last bit,
 //! except where a case says how close it must be (`Fit`). Every case is rendered twice on the
 //! processor, through lavapipe then with the Rust kernels, at levels 0 and 1, every tile, and
 //! compared inside the image.
 //!
 //! The cases are in the other files of tests/native_cpu/, one per family of nodes. Modes
-//! (`ADAM_TEST_NATIVE`):
+//! (`GEAR_COMP_TEST_NATIVE`):
 //! - unset: the cases of basic.rs only (the most used kernels, a few seconds), for everyone's
 //!   `cargo test`: lavapipe compiles each kernel it runs at its first use, about 40 s for them all;
 //! - `quick`: every kernel in a few settings, and the test fails while a Rust kernel is dispatched
@@ -14,7 +14,7 @@
 //! - `bench`: `full`, and every kernel timed per tile on a 1920 × 1080 plate, its compilation
 //!   excluded, lavapipe against Rust (a Rust kernel earns its place by being faster).
 //!
-//! `ADAM_TEST_NATIVE_CASES=Bokeh,Merge` keeps only the cases whose name contains one of the words.
+//! `GEAR_COMP_TEST_NATIVE_CASES=Bokeh,Merge` keeps only the cases whose name contains one of the words.
 //! Skipped without a processor device (lavapipe). The regions test compares small reads
 //! with a whole image on the same device.
 
@@ -108,7 +108,7 @@ impl Cases<'_> {
         &self.dir
     }
 
-    /// Every setting (`ADAM_TEST_NATIVE=full`), or a few per kernel.
+    /// Every setting (`GEAR_COMP_TEST_NATIVE=full`), or a few per kernel.
     pub fn full(&self) -> bool {
         self.full
     }
@@ -206,7 +206,7 @@ type Timed = std::collections::BTreeMap<String, (f64, usize)>;
 /// Every case through lavapipe (`native` false) or with the Rust kernels, the dispatch log's
 /// kernel names and, for the bench, the kernels' times; None without a processor device.
 fn render(native: bool, dir: &Path, mode: Mode) -> Option<(Rendered, Vec<&'static str>, Timed)> {
-    std::env::set_var("ADAM_NATIVE", if native { "1" } else { "0" });
+    std::env::set_var("GEAR_COMP_NATIVE", if native { "1" } else { "0" });
     let pool = if mode == Mode::Bench { 4096 } else { 1024 };
     let (mut e, _, gpu) = adam_render::headless_engine_on(Some(pool), Some("cpu")).ok()?;
     assert!(gpu.contains("processor"), "{gpu}");
@@ -267,10 +267,10 @@ fn render(native: bool, dir: &Path, mode: Mode) -> Option<(Rendered, Vec<&'stati
     Some((out, log, timed))
 }
 
-/// `ADAM_TEST_NATIVE_CASES=Bokeh,Merge`: only the cases whose name contains one of these words
+/// `GEAR_COMP_TEST_NATIVE_CASES=Bokeh,Merge`: only the cases whose name contains one of these words
 /// (the check that every Rust kernel runs is then skipped).
 fn only_cases() -> Option<Vec<String>> {
-    let v = std::env::var("ADAM_TEST_NATIVE_CASES").ok()?;
+    let v = std::env::var("GEAR_COMP_TEST_NATIVE_CASES").ok()?;
     let words: Vec<String> = v.split(',').map(|w| w.trim().to_string()).filter(|w| !w.is_empty()).collect();
     (!words.is_empty()).then_some(words)
 }
@@ -286,14 +286,14 @@ fn to_half(v: f32) -> f32 {
 #[test]
 fn native_kernels_match_lavapipe() {
     let _guard = DEVICE.lock().unwrap_or_else(|e| e.into_inner());
-    let mode = match std::env::var("ADAM_TEST_NATIVE").as_deref() {
+    let mode = match std::env::var("GEAR_COMP_TEST_NATIVE").as_deref() {
         Ok("quick") => Mode::Quick,
         Ok("full") => Mode::Full,
         Ok("bench") => Mode::Bench,
         _ => Mode::Smoke,
     };
     // the dispatch log: which kernels each run dispatched (and, for the bench, each one timed)
-    std::env::set_var("ADAM_DISPATCH_LOG", if mode == Mode::Bench { "sync" } else { "1" });
+    std::env::set_var("GEAR_COMP_DISPATCH_LOG", if mode == Mode::Bench { "sync" } else { "1" });
     let dir = std::env::temp_dir().join(format!("adam_native_cpu_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let Some((reference, _, t_ref)) = render(false, &dir, mode) else {
@@ -301,7 +301,7 @@ fn native_kernels_match_lavapipe() {
         return;
     };
     let (native, log, t_nat) = render(true, &dir, mode).expect("the same device twice");
-    std::env::remove_var("ADAM_NATIVE");
+    std::env::remove_var("GEAR_COMP_NATIVE");
     let _ = std::fs::remove_dir_all(&dir);
     let missing: Vec<&str> =
         adam_engine::native_kernel_labels().into_iter().filter(|k| !log.contains(k) && (mode != Mode::Quick || !FULL_ONLY.contains(k))).collect();

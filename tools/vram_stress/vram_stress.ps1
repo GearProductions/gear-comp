@@ -1,7 +1,7 @@
 # Graphics card memory stress bench for Gear Comp (Windows, NVIDIA).
 #
 # Runs the real window (gear-comp) step after step with its own data folder, drives it with its
-# test knobs (ADAM_TEST_AICRYPTO…) and `gear-comp --call`, and samples the card's memory every
+# test knobs (GEAR_COMP_TEST_AICRYPTO…) and `gear-comp --call`, and samples the card's memory every
 # second with nvidia-smi. For each step: the card's memory before, at its highest, and after
 # Gear Comp closed, whether the card was lost, and the "almost full" warnings.
 #
@@ -117,13 +117,13 @@ $ai = $nodes -join ","
 $one = $nodes[0]
 $t = @{
     "idle"          = { Step "idle" @{} 60 }
-    "ai_same"       = { Step "ai_same" @{ ADAM_TEST_AICRYPTO = $one; ADAM_TEST_AICRYPTO_RUNS = "3"; ADAM_TEST_AICRYPTO_GAP = "10" } 900 "aicrypto runs done" }
-    "ai_two"        = { Step "ai_two" @{ ADAM_TEST_AICRYPTO = $ai; ADAM_TEST_AICRYPTO_RUNS = "4"; ADAM_TEST_AICRYPTO_GAP = "10" } 1200 "aicrypto runs done" }
-    "ai_overlap"    = { Step "ai_overlap" @{ ADAM_TEST_AICRYPTO = $ai; ADAM_TEST_AICRYPTO_RUNS = "2"; ADAM_TEST_AICRYPTO_GAP = "1"; ADAM_TEST_AICRYPTO_OVERLAP = "1" } 900 "aicrypto runs done" }
-    "ai_small_pool" = { Step "ai_small_pool" @{ ADAM_POOL_MB = "3000"; ADAM_TEST_AICRYPTO = $ai; ADAM_TEST_AICRYPTO_RUNS = "2"; ADAM_TEST_AICRYPTO_GAP = "5" } 900 "aicrypto runs done" }
-    "ai_big_pool"   = { Step "ai_big_pool" @{ ADAM_POOL_MB = "20000"; ADAM_TEST_AICRYPTO = $ai; ADAM_TEST_AICRYPTO_RUNS = "2"; ADAM_TEST_AICRYPTO_GAP = "5" } 900 "aicrypto runs done" }
+    "ai_same"       = { Step "ai_same" @{ GEAR_COMP_TEST_AICRYPTO = $one; GEAR_COMP_TEST_AICRYPTO_RUNS = "3"; GEAR_COMP_TEST_AICRYPTO_GAP = "10" } 900 "aicrypto runs done" }
+    "ai_two"        = { Step "ai_two" @{ GEAR_COMP_TEST_AICRYPTO = $ai; GEAR_COMP_TEST_AICRYPTO_RUNS = "4"; GEAR_COMP_TEST_AICRYPTO_GAP = "10" } 1200 "aicrypto runs done" }
+    "ai_overlap"    = { Step "ai_overlap" @{ GEAR_COMP_TEST_AICRYPTO = $ai; GEAR_COMP_TEST_AICRYPTO_RUNS = "2"; GEAR_COMP_TEST_AICRYPTO_GAP = "1"; GEAR_COMP_TEST_AICRYPTO_OVERLAP = "1" } 900 "aicrypto runs done" }
+    "ai_small_pool" = { Step "ai_small_pool" @{ GEAR_COMP_POOL_MB = "3000"; GEAR_COMP_TEST_AICRYPTO = $ai; GEAR_COMP_TEST_AICRYPTO_RUNS = "2"; GEAR_COMP_TEST_AICRYPTO_GAP = "5" } 900 "aicrypto runs done" }
+    "ai_big_pool"   = { Step "ai_big_pool" @{ GEAR_COMP_POOL_MB = "20000"; GEAR_COMP_TEST_AICRYPTO = $ai; GEAR_COMP_TEST_AICRYPTO_RUNS = "2"; GEAR_COMP_TEST_AICRYPTO_GAP = "5" } 900 "aicrypto runs done" }
     # a background render of a Write fed by the scene's first node, started while the model runs
-    "ai_bg_render"  = { Step "ai_bg_render" @{ ADAM_TEST_AICRYPTO = $one; ADAM_TEST_AICRYPTO_RUNS = "1" } 900 "aicrypto runs done" {
+    "ai_bg_render"  = { Step "ai_bg_render" @{ GEAR_COMP_TEST_AICRYPTO = $one; GEAR_COMP_TEST_AICRYPTO_RUNS = "1" } 900 "aicrypto runs done" {
             param($h, $exe)
             function C($tool, $json) {
                 # Windows PowerShell drops the quotes of a native program's arguments: the JSON quoted by hand
@@ -197,7 +197,7 @@ $t = @{
         $end = (Get-Date).AddMinutes($Minutes); $k = 0
         while ((Get-Date) -lt $end) {
             $k++
-            Step "loop${k}_ai" @{ ADAM_TEST_AICRYPTO = $ai; ADAM_TEST_AICRYPTO_RUNS = "4"; ADAM_TEST_AICRYPTO_GAP = "3" } 1200 "aicrypto runs done"
+            Step "loop${k}_ai" @{ GEAR_COMP_TEST_AICRYPTO = $ai; GEAR_COMP_TEST_AICRYPTO_RUNS = "4"; GEAR_COMP_TEST_AICRYPTO_GAP = "3" } 1200 "aicrypto runs done"
         }
     }
 }

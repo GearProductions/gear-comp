@@ -1,19 +1,33 @@
 # Generated from Gear Comp's agent tools (adam_engine::agent::tool_specs) by adam_engine::python_api.
 # Do not edit: after a tool change, write it again from the repository root with
-#   ADAM_BLESS=1 cargo test -p adam-engine python_api
-from typing import Any, Dict, List, Optional, Union
+#   GEAR_COMP_BLESS=1 cargo test -p adam-engine python_api
+"""Gear Comp's agent tools, one function per tool.
+
+Each function runs the tool in Gear Comp (the open window, or the program running the script) and
+returns its JSON result as Python values (dict, list, str, int, float, bool, None). A refusal
+raises gear_comp.ToolError with Gear Comp's message, which says what to do next. Arguments are the tool's,
+required ones by position or keyword, optional ones by keyword; an argument named like a Python
+keyword takes a trailing underscore: connect(from_=1, to=2, input=0).
+"""
+
+from ._bridge import call as _call
 
 
-def scene_overview() -> Any:
+def _args(values):
+    # arguments left out (None) are not sent: the tool uses its default
+    return {k: v for k, v in values.items() if v is not None}
+
+
+def scene_overview():
     """List every node of the scene: id, name, type, position, inputs (ids), disabled, label (the free
     text under the node, when set); plus the current frame, the viewed node, the viewers (each one's
     inputs 1-9 as node ids, its active input, and which viewer is current), the nodes whose output
     is buffered in memory, the shot's frame range and the in/out points (null = whole shot).
     """
-    ...
+    return _call("scene_overview", _args({}))
 
 
-def node_details(id: int) -> Any:
+def node_details(id):
     """Full settings of a node as JSON ("kind" holds the typed settings, paths usable with set_params),
     its input names and sources, its layers, its image size, its frame range ("frame_range", null
     without a sequence or clip upstream), the files it and the nodes upstream of it read
@@ -29,16 +43,16 @@ def node_details(id: int) -> Any:
     Arguments:
         id (integer, required): node id
     """
-    ...
+    return _call("node_details", _args({"id": id}))
 
 
-def node_types() -> Any:
+def node_types():
     """Node types that create_node accepts.
     """
-    ...
+    return _call("node_types", _args({}))
 
 
-def find_nodes(*, downstream_of: Optional[int] = None, name: Optional[str] = None, type: Optional[str] = None, upstream_of: Optional[int] = None) -> Any:
+def find_nodes(*, downstream_of=None, name=None, type=None, upstream_of=None):
     """Find nodes whose name contains `name` (any case) and/or of type `type`; with `upstream_of`, only
     among that node and what feeds it; with `downstream_of`, only among what it feeds.
 
@@ -48,10 +62,10 @@ def find_nodes(*, downstream_of: Optional[int] = None, name: Optional[str] = Non
         type (string)
         upstream_of (integer)
     """
-    ...
+    return _call("find_nodes", _args({"downstream_of": downstream_of, "name": name, "type": type, "upstream_of": upstream_of}))
 
 
-def insert_node(type: str, after: int, *, changes: Optional[List[Dict[str, Any]]] = None, inputs: Optional[List[Optional[int]]] = None, name: Optional[str] = None, only_into: Optional[int] = None) -> Any:
+def insert_node(type, after, *, changes=None, inputs=None, name=None, only_into=None):
     """Create a node right after node `after`: it takes `after` as its main input and everything
     `after` fed now comes from it (with `only_into`, just that one consumer). Optional extra inputs
     (e.g. a mask) by slot, settings changes as in set_params, and name.
@@ -64,10 +78,10 @@ def insert_node(type: str, after: int, *, changes: Optional[List[Dict[str, Any]]
         name (string)
         only_into (integer)
     """
-    ...
+    return _call("insert_node", _args({"type": type, "after": after, "changes": changes, "inputs": inputs, "name": name, "only_into": only_into}))
 
 
-def create_node(type: str, *, inputs: Optional[List[Optional[int]]] = None, name: Optional[str] = None, position: Optional[List[float]] = None) -> Any:
+def create_node(type, *, inputs=None, name=None, position=None):
     """Create a node of a type from node_types. inputs: source node ids by input slot (null to leave
     one empty). Without a position it is placed under its first input, clear of other nodes. A Read
     starts without a file: set its /kind/Read/path with set_params (#### for the frame number of a
@@ -79,10 +93,10 @@ def create_node(type: str, *, inputs: Optional[List[Optional[int]]] = None, name
         name (string)
         position (list of number (2 items))
     """
-    ...
+    return _call("create_node", _args({"type": type, "inputs": inputs, "name": name, "position": position}))
 
 
-def set_params(id: int, changes: List[Dict[str, Any]]) -> Any:
+def set_params(id, changes):
     """Change settings of a node. Each change: a JSON pointer into node_details' value (e.g.
     "/kind/ColorOp/exposure" or "/params/0") and the new value (number, string, bool, array or
     object).
@@ -91,10 +105,10 @@ def set_params(id: int, changes: List[Dict[str, Any]]) -> Any:
         id (integer, required): node id
         changes (list of object, required)
     """
-    ...
+    return _call("set_params", _args({"id": id, "changes": changes}))
 
 
-def set_key(id: int, path: str, frame: float, value: float, *, interp: Optional[str] = None) -> Any:
+def set_key(id, path, frame, value, *, interp=None):
     """Set an animation key on a numeric setting (JSON pointer as in set_params) at a frame. `interp`:
     shape of the segment leaving this key, as in the curve editor: bezier (smooth, the default),
     linear, constant (value held until the next key), ease (zero slope at both ends), catmull_rom
@@ -107,10 +121,10 @@ def set_key(id: int, path: str, frame: float, value: float, *, interp: Optional[
         value (number, required)
         interp (one of: bezier, linear, constant, ease, catmull_rom)
     """
-    ...
+    return _call("set_key", _args({"id": id, "path": path, "frame": frame, "value": value, "interp": interp}))
 
 
-def move_keys(id: int, *, from_: Optional[float] = None, offset: Optional[float] = None, path: Optional[str] = None, pivot: Optional[float] = None, scale: Optional[float] = None, to: Optional[float] = None) -> Any:
+def move_keys(id, *, from_=None, offset=None, path=None, pivot=None, scale=None, to=None):
     """Move animation keys in time, as the Dope Sheet does: the keys of node `id` (only setting `path`
     when given, a JSON pointer as in set_params) between frames `from` and `to` (both included; all
     when left out) go to pivot + (frame − pivot) × `scale` + `offset`, rounded to whole frames.
@@ -126,10 +140,10 @@ def move_keys(id: int, *, from_: Optional[float] = None, offset: Optional[float]
         scale (number)
         to (number)
     """
-    ...
+    return _call("move_keys", _args({"id": id, "from": from_, "offset": offset, "path": path, "pivot": pivot, "scale": scale, "to": to}))
 
 
-def delete_key(id: int, path: str, frame: float) -> Any:
+def delete_key(id, path, frame):
     """Delete the animation key of a setting at one frame (the other keys stay; with no key left the
     setting keeps its current value).
 
@@ -138,20 +152,20 @@ def delete_key(id: int, path: str, frame: float) -> Any:
         path (string, required)
         frame (number, required)
     """
-    ...
+    return _call("delete_key", _args({"id": id, "path": path, "frame": frame}))
 
 
-def remove_animation(id: int, path: str) -> Any:
+def remove_animation(id, path):
     """Remove the animation of a setting, keys and expression (it keeps its current value).
 
     Arguments:
         id (integer, required): node id
         path (string, required)
     """
-    ...
+    return _call("remove_animation", _args({"id": id, "path": path}))
 
 
-def set_expression(id: int, path: str, expression: str) -> Any:
+def set_expression(id, path, expression):
     """Link a numeric setting to an expression computed on every frame: "Transform1.translate.x * 2",
     "frame / 24", "sin(time * 2 * pi) * 0.1 + curve". It reads frame, fps, time (= frame / fps),
     curve (the setting's own keys, or without keys its value when the expression was set), pi, e,
@@ -169,10 +183,10 @@ def set_expression(id: int, path: str, expression: str) -> Any:
         path (string, required)
         expression (string, required)
     """
-    ...
+    return _call("set_expression", _args({"id": id, "path": path, "expression": expression}))
 
 
-def copy_setting(from_: int, from_path: str, to: int, to_path: str, what: str) -> Any:
+def copy_setting(from_, from_path, to, to_path, what):
     """Copy one numeric setting onto another, as dragging a setting onto another in the Properties
     panel does. `what`: value (the value it has now; the target's expression goes, its keys stay
     with a key at the current frame), animation (its keys and expression; a setting without
@@ -188,10 +202,10 @@ def copy_setting(from_: int, from_path: str, to: int, to_path: str, what: str) -
         to_path (string, required)
         what (one of: value, animation, link, required)
     """
-    ...
+    return _call("copy_setting", _args({"from": from_, "from_path": from_path, "to": to, "to_path": to_path, "what": what}))
 
 
-def connect(from_: int, to: int, input: int) -> Any:
+def connect(from_, to, input):
     """Connect node `from` to input slot `input` of node `to` (slot numbers as listed by node_details).
 
     Arguments:
@@ -199,20 +213,20 @@ def connect(from_: int, to: int, input: int) -> Any:
         to (integer, required)
         input (integer, required)
     """
-    ...
+    return _call("connect", _args({"from": from_, "to": to, "input": input}))
 
 
-def disconnect(to: int, input: int) -> Any:
+def disconnect(to, input):
     """Empty input slot `input` of node `to`.
 
     Arguments:
         to (integer, required)
         input (integer, required)
     """
-    ...
+    return _call("disconnect", _args({"to": to, "input": input}))
 
 
-def file_paths(action: str, *, find: Optional[str] = None, ids: Optional[List[int]] = None, match_case: Optional[bool] = None, preview: Optional[bool] = None, replace: Optional[str] = None) -> Any:
+def file_paths(action, *, find=None, ids=None, match_case=None, preview=None, replace=None):
     """Move or edit the file paths of Read and Write nodes (`ids`; default: every Read and Write of the
     scene for “replace”, required otherwise). `action`: “version_up”, “version_down”,
     “version_latest” (the v001-style version of the path, folder and file name together: a Read goes
@@ -233,29 +247,29 @@ def file_paths(action: str, *, find: Optional[str] = None, ids: Optional[List[in
         preview (boolean)
         replace (string)
     """
-    ...
+    return _call("file_paths", _args({"action": action, "find": find, "ids": ids, "match_case": match_case, "preview": preview, "replace": replace}))
 
 
-def set_disabled(id: int, disabled: bool) -> Any:
+def set_disabled(id, disabled):
     """Put a node aside (disabled: the image passes through it unchanged) or bring it back.
 
     Arguments:
         id (integer, required): node id
         disabled (boolean, required)
     """
-    ...
+    return _call("set_disabled", _args({"id": id, "disabled": disabled}))
 
 
-def delete_node(id: int) -> Any:
+def delete_node(id):
     """Delete a node; its main input is reconnected to what it fed. Prefer set_disabled when unsure.
 
     Arguments:
         id (integer, required): node id
     """
-    ...
+    return _call("delete_node", _args({"id": id}))
 
 
-def rename_node(id: int, name: str, *, label: Optional[str] = None) -> Any:
+def rename_node(id, name, *, label=None):
     """Rename a node; with `label`, also sets the free text shown under it in the graph (an empty label
     removes it).
 
@@ -264,10 +278,10 @@ def rename_node(id: int, name: str, *, label: Optional[str] = None) -> Any:
         name (string, required)
         label (string)
     """
-    ...
+    return _call("rename_node", _args({"id": id, "name": name, "label": label}))
 
 
-def layout_nodes(action: str, *, first: Optional[bool] = None, ids: Optional[List[int]] = None) -> Any:
+def layout_nodes(action, *, first=None, ids=None):
     """Node Graph layout commands, as the keys do. `action`: "auto_place" (L: `ids`, or every node
     without ids, placed under the source of their main input, siblings side by side, nodes without
     input left in place), "splay" (U: the other `ids`, in order, feed the inputs of the last one,
@@ -285,10 +299,10 @@ def layout_nodes(action: str, *, first: Optional[bool] = None, ids: Optional[Lis
         first (boolean)
         ids (list of integer)
     """
-    ...
+    return _call("layout_nodes", _args({"action": action, "first": first, "ids": ids}))
 
 
-def move_nodes(ids: List[int], dx: float, dy: float) -> Any:
+def move_nodes(ids, dx, dy):
     """Move nodes in the graph by (dx, dy).
 
     Arguments:
@@ -296,10 +310,10 @@ def move_nodes(ids: List[int], dx: float, dy: float) -> Any:
         dx (number, required)
         dy (number, required)
     """
-    ...
+    return _call("move_nodes", _args({"ids": ids, "dx": dx, "dy": dy}))
 
 
-def duplicate_tree(id: int, *, share_sources: Optional[bool] = None) -> Any:
+def duplicate_tree(id, *, share_sources=None):
     """Duplicate the tree ending at node `id` (it and everything upstream; with share_sources the copy
     reuses the same Read nodes). The copy is laid to the right of the whole graph with room to read
     it. Returns the old → new ids and the copy's output.
@@ -308,10 +322,10 @@ def duplicate_tree(id: int, *, share_sources: Optional[bool] = None) -> Any:
         id (integer, required): node id
         share_sources (boolean)
     """
-    ...
+    return _call("duplicate_tree", _args({"id": id, "share_sources": share_sources}))
 
 
-def recompose(read: int) -> Any:
+def recompose(read):
     """Build a new recomposition tree from a Read node (its render passes summed back per lobe), laid
     out clear of the graph. Returns its output node (a Merge “alpha of A”: the summed passes' colour
     from B, the beauty's alpha from A, since the passes carry no alpha) and what each part is. A
@@ -322,10 +336,10 @@ def recompose(read: int) -> Any:
     Arguments:
         read (integer, required)
     """
-    ...
+    return _call("recompose", _args({"read": read}))
 
 
-def camera_from_exr(*, camera_id: Optional[int] = None, path: Optional[str] = None, read_id: Optional[int] = None) -> Any:
+def camera_from_exr(*, camera_id=None, path=None, read_id=None):
     """Make a Camera from a 3D render's EXR metadata, for a render that came without its scene: the
     camera each frame's header carries (worldToCamera, worldToNDC, and when written the focal
     length, film back, f-stop, focus distance and clipping planes), one sample per frame, read
@@ -343,10 +357,10 @@ def camera_from_exr(*, camera_id: Optional[int] = None, path: Optional[str] = No
         path (string)
         read_id (integer): Read node id
     """
-    ...
+    return _call("camera_from_exr", _args({"camera_id": camera_id, "path": path, "read_id": read_id}))
 
 
-def view_node(id: int, *, input: Optional[int] = None, viewer: Optional[int] = None) -> Any:
+def view_node(id, *, input=None, viewer=None):
     """Show a node in the viewer. `viewer` (1 to the scene's count, see scene_overview): that viewer
     becomes the current one first; `input` (1-9): the viewer input it goes to, which becomes the
     active one (default: the active input).
@@ -356,19 +370,19 @@ def view_node(id: int, *, input: Optional[int] = None, viewer: Optional[int] = N
         input (integer)
         viewer (integer)
     """
-    ...
+    return _call("view_node", _args({"id": id, "input": input, "viewer": viewer}))
 
 
-def set_frame(frame: int) -> Any:
+def set_frame(frame):
     """Go to a frame.
 
     Arguments:
         frame (integer, required)
     """
-    ...
+    return _call("set_frame", _args({"frame": frame}))
 
 
-def set_views(*, view: Optional[str] = None, views: Optional[List[str]] = None) -> Any:
+def set_views(*, view=None, views=None):
     """The scene's views (stereo: ["left", "right"]; [] for none) and/or the view shown. Reads pick
     their file with %V / %v in their path; Writes write one file per view. Returns the views and the
     view shown.
@@ -377,10 +391,10 @@ def set_views(*, view: Optional[str] = None, views: Optional[List[str]] = None) 
         view (string)
         views (list of string)
     """
-    ...
+    return _call("set_views", _args({"view": view, "views": views}))
 
 
-def playback(action: str) -> Any:
+def playback(action):
     """Play the shot in the viewer like the Space / L / J keys: `action` = "play", "reverse", "stop" or
     "status". Returns whether it plays, the current frame, the frame rate actually displayed
     (average over the last second, 0 when stopped) and the shot's fps; call "status" again after a
@@ -389,10 +403,10 @@ def playback(action: str) -> Any:
     Arguments:
         action (one of: play, reverse, stop, status, required)
     """
-    ...
+    return _call("playback", _args({"action": action}))
 
 
-def set_in_out(*, clear: Optional[bool] = None, clear_in: Optional[bool] = None, clear_out: Optional[bool] = None, in_: Optional[int] = None, out: Optional[int] = None) -> Any:
+def set_in_out(*, clear=None, clear_in=None, clear_out=None, in_=None, out=None):
     """Set the playback range, as the I and O keys do: `in` and/or `out` (frames; one alone keeps the
     other end), or `clear: true` to play the whole shot again; `clear_in` / `clear_out` (as Alt+I /
     Alt+O) put back only the start or only the end of the shot. Returns the range in force and the
@@ -405,10 +419,10 @@ def set_in_out(*, clear: Optional[bool] = None, clear_in: Optional[bool] = None,
         in_ (integer)
         out (integer)
     """
-    ...
+    return _call("set_in_out", _args({"clear": clear, "clear_in": clear_in, "clear_out": clear_out, "in": in_, "out": out}))
 
 
-def image_stats(id: int, *, layer: Optional[str] = None, rect: Optional[List[float]] = None) -> Any:
+def image_stats(id, *, layer=None, rect=None):
     """Measure a node's image (layer rgba by default) over the whole image or a rectangle [x0, y0, x1,
     y1] in full-resolution pixels (y down): per channel mean, min, max, 1st/50th/99th percentiles;
     luminance, saturation and hue (degrees) means; clipped and broken (NaN/inf) pixel shares. Values
@@ -419,10 +433,10 @@ def image_stats(id: int, *, layer: Optional[str] = None, rect: Optional[List[flo
         layer (string)
         rect (list of number (4 items))
     """
-    ...
+    return _call("image_stats", _args({"id": id, "layer": layer, "rect": rect}))
 
 
-def compare_images(a: int, b: int, *, rect: Optional[List[float]] = None) -> Any:
+def compare_images(a, b, *, rect=None):
     """Compare two nodes' images (same rectangle option): mean per channel of each, their ratio (b /
     a), luminance ratio, saturation and hue differences, mean absolute difference.
 
@@ -431,10 +445,10 @@ def compare_images(a: int, b: int, *, rect: Optional[List[float]] = None) -> Any
         b (integer, required)
         rect (list of number (4 items))
     """
-    ...
+    return _call("compare_images", _args({"a": a, "b": b, "rect": rect}))
 
 
-def pick_pixel(id: int, x: int, y: int, *, layer: Optional[str] = None) -> Any:
+def pick_pixel(id, x, y, *, layer=None):
     """Pixel value (4 channels) of a node's layer at (x, y), full-resolution pixels, y down.
 
     Arguments:
@@ -443,10 +457,10 @@ def pick_pixel(id: int, x: int, y: int, *, layer: Optional[str] = None) -> Any:
         y (integer, required)
         layer (string)
     """
-    ...
+    return _call("pick_pixel", _args({"id": id, "x": x, "y": y, "layer": layer}))
 
 
-def measure_analyze(id: int, *, first: Optional[int] = None, last: Optional[int] = None) -> Any:
+def measure_analyze(id, *, first=None, last=None):
     """Analyse a Measure node over frames `first` to `last` (both included): at each frame its point or
     region of its input is read at full resolution and reduced by its statistic (average, minimum,
     maximum per channel, or luminance average), and the result is keyed on its `value` (r, g, b, a),
@@ -461,10 +475,10 @@ def measure_analyze(id: int, *, first: Optional[int] = None, last: Optional[int]
         first (integer)
         last (integer)
     """
-    ...
+    return _call("measure_analyze", _args({"id": id, "first": first, "last": last}))
 
 
-def highlight_nodes(*, ids: Optional[List[int]] = None, param: Optional[str] = None, text: Optional[str] = None, ui: Optional[str] = None) -> Any:
+def highlight_nodes(*, ids=None, param=None, text=None, ui=None):
     """Show the user nodes: an orange frame around them in the node graph, which centers on them, and a
     bubble with `text` (what they are, what to do). With `param` (a JSON pointer as in set_params,
     or the setting's visible name), the first node is selected and that setting is framed in its
@@ -478,10 +492,10 @@ def highlight_nodes(*, ids: Optional[List[int]] = None, param: Optional[str] = N
         text (string)
         ui (string)
     """
-    ...
+    return _call("highlight_nodes", _args({"ids": ids, "param": param, "text": text, "ui": ui}))
 
 
-def start_tour(steps: List[Dict[str, Any]], *, title: Optional[str] = None) -> Any:
+def start_tour(steps, *, title=None):
     """Guided tour to explain how to do something: steps shown one at a time, the user clicks Next /
     Previous. Each step frames its nodes (ids, optional), a setting (param, optional) and / or an
     element of the interface (ui, optional: a menu, menu entry, button, check box, tab, window or
@@ -491,19 +505,19 @@ def start_tour(steps: List[Dict[str, Any]], *, title: Optional[str] = None) -> A
         steps (list of object, required)
         title (string)
     """
-    ...
+    return _call("start_tour", _args({"steps": steps, "title": title}))
 
 
-def selected_nodes() -> Any:
+def selected_nodes():
     """The nodes the user has selected in the node graph right now (id, name, type) and the active one
     (shown in the Properties panel). Use it when the user says “this node”, “these nodes”, “the
     selection”, “what I selected”. scene_overview also returns “selected” and “active”. Only in Gear
     Comp's window.
     """
-    ...
+    return _call("selected_nodes", _args({}))
 
 
-def select_nodes(ids: List[int]) -> Any:
+def select_nodes(ids):
     """Select nodes in the node graph, as a click would: the first one becomes the active node, whose
     settings the Properties panel shows, and the graph is centred on it. To show the user where a
     node and its settings are, or before a click_ui on its panel. Only in Gear Comp's window.
@@ -511,10 +525,10 @@ def select_nodes(ids: List[int]) -> Any:
     Arguments:
         ids (list of integer, required)
     """
-    ...
+    return _call("select_nodes", _args({"ids": ids}))
 
 
-def highlight_ui(ui: str, *, text: Optional[str] = None) -> Any:
+def highlight_ui(ui, *, text=None):
     """Show the user an element of Gear Comp's interface: an orange frame around it, on top of
     everything, and a bubble with `text`. `ui` names it by its visible text, in English as in this
     tool list or as shown on screen: a menu ("Assistant"), a menu entry as a path ("Assistant >
@@ -526,20 +540,20 @@ def highlight_ui(ui: str, *, text: Optional[str] = None) -> Any:
         ui (string, required)
         text (string)
     """
-    ...
+    return _call("highlight_ui", _args({"ui": ui, "text": text}))
 
 
-def list_ui() -> Any:
+def list_ui():
     """The elements of the interface on screen now (visible texts of menus, buttons, check boxes, tabs,
     windows, labels), to name one in highlight_ui, click_ui or a tour step's “ui” (marked “user
     only” or “runs Python” when click_ui refuses it); and what became of the last click_ui. Also the
     add-ons' `panels` open and their programs' `addons` sessions (see panel). Only in Gear Comp's
     window.
     """
-    ...
+    return _call("list_ui", _args({}))
 
 
-def click_ui(ui: str) -> Any:
+def click_ui(ui):
     """Click an element of Gear Comp's interface for the user, as they would with the mouse (they see
     an orange ring where it clicks): `ui` names it as in highlight_ui; a path clicks along it
     ("Assistant > Connection…" opens the menu, then clicks the entry). Use it when the user asks you
@@ -555,16 +569,16 @@ def click_ui(ui: str) -> Any:
     Arguments:
         ui (string, required)
     """
-    ...
+    return _call("click_ui", _args({"ui": ui}))
 
 
-def clear_highlights() -> Any:
+def clear_highlights():
     """Remove the highlights and stop the guided tour.
     """
-    ...
+    return _call("clear_highlights", _args({}))
 
 
-def viewer_settings(*, b_input: Optional[int] = None, blend: Optional[float] = None, compare: Optional[str] = None, difference_gain: Optional[float] = None, exposure: Optional[float] = None, gamma: Optional[float] = None, guide: Optional[str] = None, ignore_pixel_aspect: Optional[bool] = None, input_process: Optional[str] = None, input_process_on: Optional[bool] = None, mask: Optional[str] = None, mask_darkness: Optional[float] = None, matte: Optional[bool] = None, matte_channel: Optional[str] = None, matte_color: Optional[List[float]] = None, matte_opacity: Optional[float] = None, overlay: Optional[str] = None, overlays: Optional[bool] = None, pixel_aspect: Optional[float] = None, skip_frames: Optional[int] = None, view_3d: Optional[Dict[str, Any]] = None, wipe_angle: Optional[float] = None, wipe_position: Optional[List[float]] = None) -> Any:
+def viewer_settings(*, b_input=None, blend=None, compare=None, difference_gain=None, exposure=None, gamma=None, guide=None, ignore_pixel_aspect=None, input_process=None, input_process_on=None, mask=None, mask_darkness=None, matte=None, matte_channel=None, matte_color=None, matte_opacity=None, overlay=None, overlays=None, pixel_aspect=None, skip_frames=None, view_3d=None, wipe_angle=None, wipe_position=None):
     """Read or change how the viewer shows the image (display only: the scene and the exports are
     unchanged). With no argument, returns the current settings. `exposure` (stops) and `gamma`
     (display gamma, after the display transform); `overlay`: none, zebra (stripes where scene values
@@ -614,10 +628,10 @@ def viewer_settings(*, b_input: Optional[int] = None, blend: Optional[float] = N
         wipe_angle (number)
         wipe_position (list of number)
     """
-    ...
+    return _call("viewer_settings", _args({"b_input": b_input, "blend": blend, "compare": compare, "difference_gain": difference_gain, "exposure": exposure, "gamma": gamma, "guide": guide, "ignore_pixel_aspect": ignore_pixel_aspect, "input_process": input_process, "input_process_on": input_process_on, "mask": mask, "mask_darkness": mask_darkness, "matte": matte, "matte_channel": matte_channel, "matte_color": matte_color, "matte_opacity": matte_opacity, "overlay": overlay, "overlays": overlays, "pixel_aspect": pixel_aspect, "skip_frames": skip_frames, "view_3d": view_3d, "wipe_angle": wipe_angle, "wipe_position": wipe_position}))
 
 
-def list_scenes(*, folder: Optional[str] = None) -> Any:
+def list_scenes(*, folder=None):
     """List Gear Comp scenes (.gcomp) the user can open. Includes the current scene, open tabs ("open",
     see scene_tabs), recent scenes and files in a folder (the current scene's folder by default),
     newest first.
@@ -625,10 +639,10 @@ def list_scenes(*, folder: Optional[str] = None) -> Any:
     Arguments:
         folder (string)
     """
-    ...
+    return _call("list_scenes", _args({"folder": folder}))
 
 
-def open_scene(path: str) -> Any:
+def open_scene(path):
     """Open another scene (full path, or a file name in the current scene's folder): in a new tab when
     the open scene has a file or changes (the user's setting; a scene already open in a tab is shown
     instead), otherwise in place of the current one, the user asked first whether to save its
@@ -638,10 +652,10 @@ def open_scene(path: str) -> Any:
     Arguments:
         path (string, required)
     """
-    ...
+    return _call("open_scene", _args({"path": path}))
 
 
-def add_note(text: str, *, near: Optional[List[int]] = None, position: Optional[List[float]] = None) -> Any:
+def add_note(text, *, near=None, position=None):
     """Leave a lasting note in the node graph (saved with the scene), e.g. to explain a setup: placed
     to the right of the nodes `near`, or at `position` (graph units). Signed ADM. The user can move,
     edit or delete it.
@@ -651,10 +665,10 @@ def add_note(text: str, *, near: Optional[List[int]] = None, position: Optional[
         near (list of integer)
         position (list of number (2 items))
     """
-    ...
+    return _call("add_note", _args({"text": text, "near": near, "position": position}))
 
 
-def set_project(*, first: Optional[int] = None, fps: Optional[float] = None, last: Optional[int] = None) -> Any:
+def set_project(*, first=None, fps=None, last=None):
     """The scene's project settings, as in the timeline: `fps` (playback rate, frames per second) and
     the animation range `first` / `last` used when no sequence gives one. Only what is given
     changes. Returns the settings now.
@@ -664,10 +678,10 @@ def set_project(*, first: Optional[int] = None, fps: Optional[float] = None, las
         fps (number)
         last (integer)
     """
-    ...
+    return _call("set_project", _args({"first": first, "fps": fps, "last": last}))
 
 
-def link_nodes(action: str, id: int, *, force: Optional[bool] = None, master: Optional[int] = None) -> Any:
+def link_nodes(action, id, *, force=None, master=None):
     """Linked clones, as the graph's right-click menu: `duplicate` makes a copy of `id` linked to it
     (same settings, following its changes; the copy's own changes stay as overrides), placed under
     it; `clone` makes a clone of `id` under it (the settings shared both ways: a change on either
@@ -681,10 +695,10 @@ def link_nodes(action: str, id: int, *, force: Optional[bool] = None, master: Op
         force (boolean)
         master (integer)
     """
-    ...
+    return _call("link_nodes", _args({"action": action, "id": id, "force": force, "master": master}))
 
 
-def group_nodes(action: str, *, id: Optional[int] = None, ids: Optional[List[int]] = None, label: Optional[str] = None, node: Optional[int] = None, path: Optional[str] = None) -> Any:
+def group_nodes(action, *, id=None, ids=None, label=None, node=None, path=None):
     """Groups, as Ctrl+G / Ctrl+Alt+G in the graph. `action`: `collapse` puts the nodes `ids` (of one
     graph level) into a new Group node where they were (each node feeding them from outside becomes
     an input of the group, what they fed is fed by the group) and returns its id; `expand` gives
@@ -702,10 +716,10 @@ def group_nodes(action: str, *, id: Optional[int] = None, ids: Optional[List[int
         node (integer)
         path (string)
     """
-    ...
+    return _call("group_nodes", _args({"action": action, "id": id, "ids": ids, "label": label, "node": node, "path": path}))
 
 
-def node_style(ids: List[int], *, bookmark: Optional[bool] = None, color: Optional[List[int]] = None, hide_input: Optional[bool] = None, hide_mask: Optional[bool] = None, show_file: Optional[bool] = None, thumbnail: Optional[bool] = None) -> Any:
+def node_style(ids, *, bookmark=None, color=None, hide_input=None, hide_mask=None, show_file=None, thumbnail=None):
     """How nodes look in the graph, as the user sets it: `color` [r, g, b] 0-255 (C key; null puts back
     the type's colour), `hide_input` (Alt+H: the input wires hidden except masks, shown when
     selected), `hide_mask` (Alt+Shift+H: the mask wire hidden, shown when selected), `thumbnail`
@@ -722,10 +736,10 @@ def node_style(ids: List[int], *, bookmark: Optional[bool] = None, color: Option
         show_file (boolean)
         thumbnail (boolean)
     """
-    ...
+    return _call("node_style", _args({"ids": ids, "bookmark": bookmark, "color": color, "hide_input": hide_input, "hide_mask": hide_mask, "show_file": show_file, "thumbnail": thumbnail}))
 
 
-def add_backdrop(ids: List[int], *, color: Optional[List[int]] = None, title: Optional[str] = None) -> Any:
+def add_backdrop(ids, *, color=None, title=None):
     """A backdrop (Shift+B): a translucent frame behind the nodes `ids`, titled `title` (default
     Backdrop), with a margin; moving it in the graph carries along what it contains. `color` [r, g,
     b] 0-255.
@@ -735,10 +749,10 @@ def add_backdrop(ids: List[int], *, color: Optional[List[int]] = None, title: Op
         color (list of integer (3 items))
         title (string)
     """
-    ...
+    return _call("add_backdrop", _args({"ids": ids, "color": color, "title": title}))
 
 
-def save_scene(*, mode: Optional[str] = None, path: Optional[str] = None) -> Any:
+def save_scene(*, mode=None, path=None):
     """Save the scene as in the File menu. `save` (the default) writes to the open file, whatever its
     ending. An untitled scene needs `path`. `save_as` writes to `path` and opens it; a new file ends
     in .gcomp. `new_version` saves the scene as its next version beside it (shot_v001.gcomp ->
@@ -748,18 +762,18 @@ def save_scene(*, mode: Optional[str] = None, path: Optional[str] = None) -> Any
         mode (one of: save, save_as, new_version)
         path (string)
     """
-    ...
+    return _call("save_scene", _args({"mode": mode, "path": path}))
 
 
-def new_scene() -> Any:
+def new_scene():
     """A new empty scene, as File > New: in a new tab when the open scene has a file or changes (the
     user's setting), otherwise in its place; if it would replace a scene with unsaved changes, the
     user is asked whether to save them first and may cancel. Only in Gear Comp's window.
     """
-    ...
+    return _call("new_scene", _args({}))
 
 
-def scene_tabs(*, action: Optional[str] = None, scene: Optional[Union[str, int]] = None) -> Any:
+def scene_tabs(*, action=None, scene=None):
     """The scenes open in Gear Comp's window, one tab each: `list` (the default: index, name, file,
     unsaved changes, which one is shown), `switch` to the scene `scene` (its index or name from the
     list, its file name or path), `new` (a new tab with an empty scene), `close` the scene `scene`
@@ -771,10 +785,10 @@ def scene_tabs(*, action: Optional[str] = None, scene: Optional[Union[str, int]]
         action (one of: list, switch, new, close)
         scene (string or integer)
     """
-    ...
+    return _call("scene_tabs", _args({"action": action, "scene": scene}))
 
 
-def history(action: str, *, steps: Optional[int] = None) -> Any:
+def history(action, *, steps=None):
     """The user's undo history, as Ctrl+Z / Ctrl+Shift+Z: `undo` or `redo` `steps` steps (default 1);
     `status` only tells how many steps each way. Every change, the user's and the agents', is a
     step. Only in Gear Comp's window.
@@ -783,10 +797,10 @@ def history(action: str, *, steps: Optional[int] = None) -> Any:
         action (one of: undo, redo, status, required)
         steps (integer)
     """
-    ...
+    return _call("history", _args({"action": action, "steps": steps}))
 
 
-def render(action: str, *, background: Optional[bool] = None, id: Optional[int] = None, job: Optional[int] = None) -> Any:
+def render(action, *, background=None, id=None, job=None):
     """Render Write nodes, as the Render menu: `start` renders the Write `id` in the window (the
     interface waits; Esc cancels) or, with `background`, in its own process (the interface stays
     free; `id` omitted renders every Write); `status` tells whether a render runs in the window and
@@ -802,10 +816,10 @@ def render(action: str, *, background: Optional[bool] = None, id: Optional[int] 
         id (integer): node id
         job (integer)
     """
-    ...
+    return _call("render", _args({"action": action, "background": background, "id": id, "job": job}))
 
 
-def farm_submit(queue: str, *, args: Optional[List[str]] = None, device: Optional[Union[str, int]] = None, frames: Optional[str] = None, min_free_mb: Optional[int] = None, outputs: Optional[List[str]] = None) -> Any:
+def farm_submit(queue, *, args=None, device=None, frames=None, min_free_mb=None, outputs=None):
     """Send the saved scene to a render queue: a folder on shared storage that render machines watch
     (`gear-comp --worker <folder>` runs on each). Writes one job file in `queue`/todo/; a worker
     with a free graphics card takes it, renders it and keeps its status up to date (farm_status).
@@ -827,10 +841,10 @@ def farm_submit(queue: str, *, args: Optional[List[str]] = None, device: Optiona
         min_free_mb (integer)
         outputs (list of string)
     """
-    ...
+    return _call("farm_submit", _args({"queue": queue, "args": args, "device": device, "frames": frames, "min_free_mb": min_free_mb, "outputs": outputs}))
 
 
-def farm_status(queue: str, *, id: Optional[str] = None) -> Any:
+def farm_status(queue, *, id=None):
     """A render queue's jobs and workers (see farm_submit): with `id`, that job (folder todo / running
     / done / failed, the machine running it, the job and its status: state queued / running / done /
     failed / cancelled, frames_done, frames_total, current_frame, outputs written, error); without,
@@ -842,10 +856,10 @@ def farm_status(queue: str, *, id: Optional[str] = None) -> Any:
         queue (string, required)
         id (string)
     """
-    ...
+    return _call("farm_status", _args({"queue": queue, "id": id}))
 
 
-def kernel_check(source: str) -> Any:
+def kernel_check(source):
     """Check a Kernel node's WGSL code without the GPU and without changing the scene (about a
     millisecond): ok, the image inputs, settings and probes its annotations declare (// @input A, B;
     // @param name: f32 = 0.5 [0, 1]; // @probe name = C at (x, y)), whether it reads G.frame,
@@ -858,10 +872,10 @@ def kernel_check(source: str) -> Any:
     Arguments:
         source (string, required): the kernel's WGSL code
     """
-    ...
+    return _call("kernel_check", _args({"source": source}))
 
 
-def kernel_test(source: str, *, compare: Optional[int] = None, frame: Optional[int] = None, inputs: Optional[List[Union[int, str]]] = None, size: Optional[List[int]] = None, values: Optional[Dict[str, Any]] = None) -> Any:
+def kernel_test(source, *, compare=None, frame=None, inputs=None, size=None, values=None):
     """Compile a Kernel's code on the graphics card and run it once, without changing the scene or its
     undo history: on synthetic images ("ramp": u, v, 1 − u; "noise"; "checker": 32-pixel squares of
     0.1 / 0.9; "solid:r,g,b,a") of `size` (default [256, 256]), or on nodes of the scene (ids; the
@@ -880,10 +894,10 @@ def kernel_test(source: str, *, compare: Optional[int] = None, frame: Optional[i
         size (list of integer (2 items))
         values (object)
     """
-    ...
+    return _call("kernel_test", _args({"source": source, "compare": compare, "frame": frame, "inputs": inputs, "size": size, "values": values}))
 
 
-def run_workflow(id: int) -> Any:
+def run_workflow(id):
     """Start the run of an Add-on Task node: its input frames over its range are exported, handed to
     the add-on whose task it runs, and the result frames come back into the cache; the node then
     serves them instead of passing its input through. Returns at once (the window serves the run);
@@ -894,10 +908,10 @@ def run_workflow(id: int) -> Any:
     Arguments:
         id (integer, required): node id
     """
-    ...
+    return _call("run_workflow", _args({"id": id}))
 
 
-def workflow_status(*, id: Optional[int] = None) -> Any:
+def workflow_status(*, id=None):
     """Add-on Task runs: with `id`, that node's run (under way, or the last one finished: state,
     progress 0..1, label, eta_s, error) and whether its result is on disk; without, every run under
     way and the session's log.
@@ -905,10 +919,10 @@ def workflow_status(*, id: Optional[int] = None) -> Any:
     Arguments:
         id (integer)
     """
-    ...
+    return _call("workflow_status", _args({"id": id}))
 
 
-def collect_workflow_result(id: int) -> Any:
+def collect_workflow_result(id):
     """Copy an Add-on Task node's result (its frames and job.json) out of the cache into a folder
     beside the saved scene, task_results/<node>_<key>/, and add a Read of that copy beside the node,
     at the node's range. The Read names the folder relative to the scene, so the scene opens the
@@ -922,10 +936,10 @@ def collect_workflow_result(id: int) -> Any:
     Arguments:
         id (integer, required)
     """
-    ...
+    return _call("collect_workflow_result", _args({"id": id}))
 
 
-def matte_add_object(id: int) -> Any:
+def matte_add_object(id):
     """Add an object to a Matte node (the node's matte is the union of its objects', each followed by
     the model on its own). Returns its id, for matte_click and matte_track. matte_click makes the
     first object itself when the node has none.
@@ -933,10 +947,10 @@ def matte_add_object(id: int) -> Any:
     Arguments:
         id (integer, required): node id
     """
-    ...
+    return _call("matte_add_object", _args({"id": id}))
 
 
-def matte_click(id: int, frame: int, x: float, y: float, *, object: Optional[int] = None, positive: Optional[bool] = None) -> Any:
+def matte_click(id, frame, x, y, *, object=None, positive=None):
     """Click on a Matte node's object at frame `frame`, as in the viewer: `x`, `y` in full-resolution
     pixels of the node's input, y DOWN (0 at the top, as pick_pixel and image_stats; the node stores
     y up), `positive` true (default: this is the object) or false (this is not it, e.g. a part to
@@ -953,10 +967,10 @@ def matte_click(id: int, frame: int, x: float, y: float, *, object: Optional[int
         object (integer)
         positive (boolean)
     """
-    ...
+    return _call("matte_click", _args({"id": id, "frame": frame, "x": x, "y": y, "object": object, "positive": positive}))
 
 
-def matte_clear(id: int, *, frame: Optional[int] = None, object: Optional[int] = None) -> Any:
+def matte_clear(id, *, frame=None, object=None):
     """Remove clicks of a Matte node, with the mattes that came from them: `object` and `frame`: that
     object's clicks on that frame; `frame` alone: every object's clicks on that frame; `object`
     alone: the object, its clicks and its mattes; neither: every object, click and matte.
@@ -966,10 +980,10 @@ def matte_clear(id: int, *, frame: Optional[int] = None, object: Optional[int] =
         frame (integer)
         object (integer)
     """
-    ...
+    return _call("matte_clear", _args({"id": id, "frame": frame, "object": object}))
 
 
-def matte_track(id: int, *, direction: Optional[str] = None, first: Optional[int] = None, from_: Optional[int] = None, last: Optional[int] = None, object: Optional[int] = None) -> Any:
+def matte_track(id, *, direction=None, first=None, from_=None, last=None, object=None):
     """Follow a Matte node's objects through the shot with the segmentation model on this computer, as
     the panel's Track buttons: `direction` forward (from the frame after `from` to `last`), backward
     (from the frame before `from` to `first`), all (the default: the whole shot, from the first key
@@ -994,18 +1008,18 @@ def matte_track(id: int, *, direction: Optional[str] = None, first: Optional[int
         last (integer)
         object (integer)
     """
-    ...
+    return _call("matte_track", _args({"id": id, "direction": direction, "first": first, "from": from_, "last": last, "object": object}))
 
 
-def matte_status() -> Any:
+def matte_status():
     """The Matte tracking: in Gear Comp's window whether a run goes on (node, frames done, progress
     0..1) and the panel's last message (error true when it failed); without a window nothing runs
     between calls, and `last` is the report of the last matte_track.
     """
-    ...
+    return _call("matte_status", _args({}))
 
 
-def script_editor(*, code: Optional[str] = None, mode: Optional[str] = None) -> Any:
+def script_editor(*, code=None, mode=None):
     """Read or write the code in the Script Editor (Scripts > Script Editor), for the user to read,
     change and run themselves. Without `code`: returns the editor's code, its file (null: unsaved),
     lines, error_line (the line its last run failed at), running, and `output`, the last lines of
@@ -1022,31 +1036,32 @@ def script_editor(*, code: Optional[str] = None, mode: Optional[str] = None) -> 
         code (string)
         mode (one of: replace, append)
     """
-    ...
+    return _call("script_editor", _args({"code": code, "mode": mode}))
 
 
-def scripting_reference(*, topic: Optional[str] = None) -> Any:
-    """The Python scripting reference: calling the tools from Python (adam.tools.<tool>, adam.Scene /
-    Node), pixels as numpy arrays (adam.pixels, adam.show), Scripts menu entries, panels and events
-    (adam.menu, adam.panel, adam.on), startup scripts and render-farm hooks. `topic`: overview
-    (default), scene, pixels, ui, host, tools (every tool as a Python signature) or all. Read-only.
+def scripting_reference(*, topic=None):
+    """The Python scripting reference: calling the tools from Python (gear_comp.tools.<tool>,
+    gear_comp.Scene / Node), pixels as numpy arrays (gear_comp.pixels, gear_comp.show), Scripts menu
+    entries, panels and events (gear_comp.menu, gear_comp.panel, gear_comp.on), startup scripts and
+    render-farm hooks. `topic`: overview (default), scene, pixels, ui, host, tools (every tool as a
+    Python signature) or all. Read-only.
 
     Arguments:
         topic (string)
     """
-    ...
+    return _call("scripting_reference", _args({"topic": topic}))
 
 
-def addon_commands() -> Any:
+def addon_commands():
     """The commands the installed add-ons offer (start a server, free the graphics card, step to the
     next cut…): {addons: [{id, name, commands: [{name, summary, schema (its arguments), changes
     (true: it writes files or changes the scene)}]}]}. Nothing is started by asking. An add-on whose
     commands cannot be read has an “error”.
     """
-    ...
+    return _call("addon_commands", _args({}))
 
 
-def addon_command(addon: str, command: str, arguments: Dict[str, Any]) -> Any:
+def addon_command(addon, command, arguments):
     """Run a command of an add-on (addon_commands lists them) and return its answer, with `session`,
     how often its program was started (see panel). Its program starts if it was not running, and no
     panel of it needs to be open; the window stays usable meanwhile. An error starts with its code
@@ -1057,10 +1072,10 @@ def addon_command(addon: str, command: str, arguments: Dict[str, Any]) -> Any:
         command (string, required)
         arguments (object, required)
     """
-    ...
+    return _call("addon_command", _args({"addon": addon, "command": command, "arguments": arguments}))
 
 
-def panel(key: str, *, open: Optional[bool] = None) -> Any:
+def panel(key, *, open=None):
     """Open the panel of an add-on in Gear Comp's window, or close it with `open` false (default true):
     `key` names it, "<add-on>/<panel>" (an unknown key is answered with this session's panels).
     Returns what list_ui says of the add-ons: `panels`, the keys of the panels open now, and
@@ -1071,10 +1086,10 @@ def panel(key: str, *, open: Optional[bool] = None) -> Any:
         key (string, required)
         open (boolean)
     """
-    ...
+    return _call("panel", _args({"key": key, "open": open}))
 
 
-def checkpoint(*, label: Optional[str] = None) -> Any:
+def checkpoint(*, label=None):
     """Remember the graph as it is now (nodes, settings, connections, animation, like an undo step) to
     come back to it with revert: try a change, measure it, revert if it is worse. Kept in memory for
     this session only, not in the scene file: the last 50 (the oldest are dropped). Returns its id,
@@ -1083,10 +1098,10 @@ def checkpoint(*, label: Optional[str] = None) -> Any:
     Arguments:
         label (string)
     """
-    ...
+    return _call("checkpoint", _args({"label": label}))
 
 
-def revert(id: int) -> Any:
+def revert(id):
     """Put the graph back exactly as it was at a checkpoint (id from checkpoint or list_checkpoints):
     nodes, settings, connections, animation. The current frame stays and the Reads open their files
     again. The checkpoint is kept (revert to it again later). In Gear Comp's window it is one undo
@@ -1095,17 +1110,17 @@ def revert(id: int) -> Any:
     Arguments:
         id (integer, required)
     """
-    ...
+    return _call("revert", _args({"id": id}))
 
 
-def list_checkpoints() -> Any:
+def list_checkpoints():
     """The checkpoints kept, oldest first: id, label, node count, frame, scene, seconds since, and
     whether it belongs to the open scene.
     """
-    ...
+    return _call("list_checkpoints", _args({}))
 
 
-def batch(calls: List[Dict[str, Any]], *, stop_on_error: Optional[bool] = None) -> Any:
+def batch(calls, *, stop_on_error=None):
     """Run several tools in one call, in order: `calls` = [{"tool": name, "args": {…}}] (at most 1000),
     each one exactly as if called alone (same checks and permissions; the window-only tools work in
     Gear Comp's window). With stop_on_error (default true) the batch stops at the first failure; the
@@ -1119,10 +1134,10 @@ def batch(calls: List[Dict[str, Any]], *, stop_on_error: Optional[bool] = None) 
         calls (list of object, required)
         stop_on_error (boolean)
     """
-    ...
+    return _call("batch", _args({"calls": calls, "stop_on_error": stop_on_error}))
 
 
-def export_pixels(id: int, *, force: Optional[bool] = None, frame: Optional[int] = None, layer: Optional[str] = None, level: Optional[int] = None, overwrite: Optional[bool] = None, path: Optional[str] = None, rect: Optional[List[float]] = None) -> Any:
+def export_pixels(id, *, force=None, frame=None, layer=None, level=None, overwrite=None, path=None, rect=None):
     """Write a node's pixels to a NumPy .npy file for a script to analyse (numpy.load): float32, shape
     (height, width, channels), C order, top image row first, scene-linear ACEScg values. `layer`:
     rgba (default, 4 channels) or a layer name from node_details (its channels, 1 to 4); `rect`:
@@ -1145,10 +1160,10 @@ def export_pixels(id: int, *, force: Optional[bool] = None, frame: Optional[int]
         path (string)
         rect (list of number (4 items))
     """
-    ...
+    return _call("export_pixels", _args({"id": id, "force": force, "frame": frame, "layer": layer, "level": level, "overwrite": overwrite, "path": path, "rect": rect}))
 
 
-def import_pixels(path: str, *, name: Optional[str] = None, x: Optional[float] = None, y: Optional[float] = None) -> Any:
+def import_pixels(path, *, name=None, x=None, y=None):
     """Bring an image from a NumPy .npy file (numpy.save) into the scene as a new Read node: float32 or
     float16, shape (height, width), (height, width, 1), (height, width, 3) or (height, width, 4), C
     order, top image row first, scene-linear ACEScg values. At most 8192 × 8192 pixels (2^26). One
@@ -1164,4 +1179,4 @@ def import_pixels(path: str, *, name: Optional[str] = None, x: Optional[float] =
         x (number)
         y (number)
     """
-    ...
+    return _call("import_pixels", _args({"path": path, "name": name, "x": x, "y": y}))

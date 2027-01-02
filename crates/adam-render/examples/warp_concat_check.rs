@@ -1,6 +1,6 @@
 //! warp_concat_check: concatenation of stacked warp nodes and 2D motion blur, on the GPU.
 //! (a) Transform scale 0.5 → Transform scale 2: concatenated, the input comes back (one
-//!     resampling at the identity); separate (ADAM_NO_CONCAT's switch), the detail is lost;
+//!     resampling at the identity); separate (GEAR_COMP_NO_CONCAT's switch), the detail is lost;
 //! (b) a concatenated chain equals one Transform with the composed settings;
 //!     a Reformat upstream keeps its black bars once concatenated;
 //! (c) motion blur with one instant, a closed shutter or a still chain equals no blur, bit for bit;

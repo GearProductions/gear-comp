@@ -54,7 +54,7 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("linear ACEScg, float", "線性 ACEScg，浮點"),
     ("linear ACEScg (from {}), float", "線性 ACEScg（來自 {}），浮點"),
     ("{}: no format plugin reads this file", "{}：沒有格式外掛程式可讀取此檔案"),
-    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in ADAM_PLUGINS", "{}：{} 需由格式附加元件讀取，但未安裝任何適用的附加元件。請將附加元件的外掛程式庫放在程式旁的「plugins」資料夾中，或在 ADAM_PLUGINS 中指定"),
+    ("{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in GEAR_COMP_PLUGINS", "{}：{} 需由格式附加元件讀取，但未安裝任何適用的附加元件。請將附加元件的外掛程式庫放在程式旁的「plugins」資料夾中，或在 GEAR_COMP_PLUGINS 中指定"),
     ("{}: {} is read by a format add-on, and no loaded plugin reads it. Found but skipped: {}", "{}：{} 需由格式附加元件讀取，但已載入的外掛程式都無法讀取。已找到但略過：{}"),
     ("{}: {} gives it in the colour space “{}”, which Gear Comp does not convert", "{}：{} 以色彩空間「{}」提供，Gear Comp 不會轉換此色彩空間"),
     ("{}: {} opened it with no frames or no size", "{}：{} 開啟時沒有影格或沒有大小"),

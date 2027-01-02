@@ -4,7 +4,7 @@
 //! panic, which ended Gear Comp; here an error is recorded and a lost device stops the engine
 //! cleanly (`Engine::gpu_lost`), so the window can save the scene and the farm retry the frame.
 //!
-//! Waits for the card go through `Engine::wait_gpu`: a timeout (`ADAM_GPU_TIMEOUT`, 60 s), and
+//! Waits for the card go through `Engine::wait_gpu`: a timeout (`GEAR_COMP_GPU_TIMEOUT`, 60 s), and
 //! wgpu's own panic when the wait finds the device lost is caught there.
 
 use crate::Engine;
@@ -20,7 +20,7 @@ const KEEP_ERRORS: usize = 64;
 /// Errors written to the session log and stderr (the following ones are only counted).
 const LOG_ERRORS: u64 = 20;
 
-/// Longest wait for the card: `ADAM_GPU_TIMEOUT` seconds, 60 by default. A wait past it is an
+/// Longest wait for the card: `GEAR_COMP_GPU_TIMEOUT` seconds, 60 by default. A wait past it is an
 /// error (a GPU job far too long, or a hung driver), never an endless hang.
 pub fn wait_timeout() -> Duration {
     wait_timeout_for(false)
@@ -30,7 +30,7 @@ pub fn wait_timeout() -> Duration {
 /// there takes several times as long as on a card, and far longer on a busy machine.
 pub fn wait_timeout_for(on_cpu: bool) -> Duration {
     let default = if on_cpu { crate::soft_gpu::CPU_TIMEOUT_S } else { 60.0 };
-    let s = std::env::var("ADAM_GPU_TIMEOUT").ok().and_then(|v| v.trim().parse::<f64>().ok()).filter(|s| *s > 0.0).unwrap_or(default);
+    let s = std::env::var("GEAR_COMP_GPU_TIMEOUT").ok().and_then(|v| v.trim().parse::<f64>().ok()).filter(|s| *s > 0.0).unwrap_or(default);
     Duration::from_secs_f64(s)
 }
 
@@ -153,11 +153,11 @@ fn install_panic_filter() {
     });
 }
 
-/// `ADAM_TEST_DEVICE_LOSS=once`: the first engine of the process loses its device at its first
+/// `GEAR_COMP_TEST_DEVICE_LOSS=once`: the first engine of the process loses its device at its first
 /// frame; `always`: every engine does (farm retry tests). Other values are the window's.
 fn test_loss_armed() -> bool {
     static USED: AtomicBool = AtomicBool::new(false);
-    match std::env::var("ADAM_TEST_DEVICE_LOSS").ok().as_deref().map(str::trim) {
+    match std::env::var("GEAR_COMP_TEST_DEVICE_LOSS").ok().as_deref().map(str::trim) {
         Some("always") => true,
         Some("once") => !USED.swap(true, Ordering::SeqCst),
         _ => false,
@@ -235,7 +235,7 @@ impl Engine {
         match guarded(|| self.device.poll(wgpu::PollType::Wait { submission_index: None, timeout: Some(t) })) {
             Ok(Ok(_)) => {}
             Ok(Err(wgpu::PollError::Timeout)) => {
-                let m = format!("the graphics card did not finish its work within {:.0} s (a GPU job far too long, or a hung driver; ADAM_GPU_TIMEOUT sets the limit)", t.as_secs_f64());
+                let m = format!("the graphics card did not finish its work within {:.0} s (a GPU job far too long, or a hung driver; GEAR_COMP_GPU_TIMEOUT sets the limit)", t.as_secs_f64());
                 self.gpu.record_error(m.clone());
                 return Err(format!("GPU error: {m}"));
             }
@@ -276,7 +276,7 @@ impl Engine {
         self.gpu.mark_lost(reason.to_string());
     }
 
-    /// `ADAM_TEST_DEVICE_LOSS` (once / always): this engine's device lost at its first frame.
+    /// `GEAR_COMP_TEST_DEVICE_LOSS` (once / always): this engine's device lost at its first frame.
     pub(crate) fn test_device_loss_hook(&mut self) {
         if std::mem::take(&mut self.test_loss_armed) {
             self.simulate_device_loss();

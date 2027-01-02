@@ -575,7 +575,7 @@ impl Engine {
         }
         let image = sm.finish();
         let average = (image.used.par_iter().map(|v| *v as f64).sum::<f64>() / image.used.len().max(1) as f64) as f32;
-        if std::env::var_os("ADAM_PROF").is_some() {
+        if std::env::var_os("GEAR_COMP_PROF").is_some() {
             eprintln!(
                 "temporal smooth, frame {f}, {}x{}: {:.0} ms (frames read {:.0} ms, motion {:.0} ms), {average:.2} frames used of {}",
                 own.w,

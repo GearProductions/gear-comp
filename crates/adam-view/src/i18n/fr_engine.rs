@@ -57,8 +57,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("linear ACEScg (from {}), float", "ACEScg linéaire (depuis {}), float"),
     ("{}: no format plugin reads this file", "{} : aucun plug-in de format ne lit ce fichier"),
     (
-        "{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in ADAM_PLUGINS",
-        "{} : le format {} est lu par un module complémentaire de format, et aucun n'est installé pour lui. Placez la bibliothèque du module dans un dossier « plugins » à côté du programme, ou nommez-la dans ADAM_PLUGINS",
+        "{}: {} is read by a format add-on, and none is installed for it. Put the add-on's plugin library in a “plugins” folder beside the program, or name it in GEAR_COMP_PLUGINS",
+        "{} : le format {} est lu par un module complémentaire de format, et aucun n'est installé pour lui. Placez la bibliothèque du module dans un dossier « plugins » à côté du programme, ou nommez-la dans GEAR_COMP_PLUGINS",
     ),
     (
         "{}: {} is read by a format add-on, and no loaded plugin reads it. Found but skipped: {}",

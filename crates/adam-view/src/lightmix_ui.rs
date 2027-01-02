@@ -274,8 +274,8 @@ impl App {
         if PENDING.with(|p| p.replace(false)) {
             self.create_light_mix();
         }
-        // ADAM_SHOW_TAB=LightMixer: the window shown at opening (tests)
-        if std::env::var("ADAM_SHOW_TAB").is_ok_and(|v| v.eq_ignore_ascii_case("lightmixer")) {
+        // GEAR_COMP_SHOW_TAB=LightMixer: the window shown at opening (tests)
+        if std::env::var("GEAR_COMP_SHOW_TAB").is_ok_and(|v| v.eq_ignore_ascii_case("lightmixer")) {
             static ONCE: std::sync::Once = std::sync::Once::new();
             ONCE.call_once(|| self.show_light_mixer());
         }

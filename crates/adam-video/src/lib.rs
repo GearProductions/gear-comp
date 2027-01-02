@@ -196,9 +196,9 @@ impl Decoder {
             input.seek(0, ..1)?;
         }
         // several threads for large formats (ProRes 4K / 8K)
-        // ADAM_VIDEO_THREADS=frame: frame threading (experiments); by default slice threading (one frame
+        // GEAR_COMP_VIDEO_THREADS=frame: frame threading (experiments); by default slice threading (one frame
         // decoded at a time, split across all cores)
-        let kind = if frames || std::env::var("ADAM_VIDEO_THREADS").is_ok_and(|v| v == "frame") { ff::threading::Type::Frame } else { ff::threading::Type::Slice };
+        let kind = if frames || std::env::var("GEAR_COMP_VIDEO_THREADS").is_ok_and(|v| v == "frame") { ff::threading::Type::Frame } else { ff::threading::Type::Slice };
         ctx.set_threading(ff::threading::Config { kind, count: 0 });
         let decoder = ctx.decoder().video().map_err(|e| anyhow!("{}: unsupported codec ({e})", path.display()))?;
         let fps = if rate.denominator() != 0 { rate.numerator() as f64 / rate.denominator() as f64 } else { 24.0 };
@@ -707,7 +707,7 @@ pub fn read_frame(path: &Path, frame: i32) -> Result<Frame> {
     let f = read_frame_raw(path, frame)?;
     let t = std::time::Instant::now();
     let rgba = f.to_rgba();
-    if std::env::var_os("ADAM_VIDEO_TIMING").is_some() {
+    if std::env::var_os("GEAR_COMP_VIDEO_TIMING").is_some() {
         eprintln!("YCbCr → RGB conversion: {:.0} ms", t.elapsed().as_secs_f64() * 1000.0);
     }
     Ok(Frame { width: f.width, height: f.height, rgba })

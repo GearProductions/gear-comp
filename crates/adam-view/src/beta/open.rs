@@ -251,9 +251,9 @@ impl Beta {
 
     fn start(&mut self) {
         self.started = true;
-        // ADAM_SHOW_BETA=report,form,update…: windows and states shown without any network
+        // GEAR_COMP_SHOW_BETA=report,form,update…: windows and states shown without any network
         // (test screenshots)
-        if let Ok(v) = std::env::var("ADAM_SHOW_BETA") {
+        if let Ok(v) = std::env::var("GEAR_COMP_SHOW_BETA") {
             if v.contains("report") {
                 self.report_open = true;
             }

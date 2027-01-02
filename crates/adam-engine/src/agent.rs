@@ -342,7 +342,7 @@ pub fn tool_specs() -> Vec<(&'static str, &'static str, Value)> {
         // Python scripting (script_host, python_api)
         (
             "run_python",
-            "Run Python code in Gear Comp's script host (Python 3, the `adam` package imported, numpy when Gear Comp's Python has it) and return {ok, stdout, stderr, value (the last expression's value, as JSON when it can be), repr, error, traceback (the lines of your code only), line}. The code shares one namespace with the Script Editor's runs (variables stay from one run to the next). It calls Gear Comp's tools as adam.tools.<tool>(…) or through adam.Scene() / Node objects: read scripting_reference first. Refused unless the user ticked Assistant > Let agents run Python scripts (off by default; only the user can tick it), because the code runs with the user's rights on this computer. The scene changes it makes are one undo step. `timeout_s`: default 60, at most 900; past it the script host is stopped and its variables are lost. Only in Gear Comp's window, or gear-comp --agent with --allow-python.",
+            "Run Python code in Gear Comp's script host (Python 3, the `gear_comp` package imported, numpy when Gear Comp's Python has it) and return {ok, stdout, stderr, value (the last expression's value, as JSON when it can be), repr, error, traceback (the lines of your code only), line}. The code shares one namespace with the Script Editor's runs (variables stay from one run to the next). It calls Gear Comp's tools as gear_comp.tools.<tool>(…) or through gear_comp.Scene() / Node objects: read scripting_reference first. Refused unless the user ticked Assistant > Let agents run Python scripts (off by default; only the user can tick it), because the code runs with the user's rights on this computer. The scene changes it makes are one undo step. `timeout_s`: default 60, at most 900; past it the script host is stopped and its variables are lost. Only in Gear Comp's window, or gear-comp --agent with --allow-python.",
             json!({"type": "object", "properties": {"code": {"type": "string"}, "timeout_s": {"type": "number"}}, "required": ["code"]}),
         ),
         (
@@ -352,7 +352,7 @@ pub fn tool_specs() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "scripting_reference",
-            "The Python scripting reference: calling the tools from Python (adam.tools.<tool>, adam.Scene / Node), pixels as numpy arrays (adam.pixels, adam.show), Scripts menu entries, panels and events (adam.menu, adam.panel, adam.on), startup scripts and render-farm hooks. `topic`: overview (default), scene, pixels, ui, host, tools (every tool as a Python signature) or all. Read-only.",
+            "The Python scripting reference: calling the tools from Python (gear_comp.tools.<tool>, gear_comp.Scene / Node), pixels as numpy arrays (gear_comp.pixels, gear_comp.show), Scripts menu entries, panels and events (gear_comp.menu, gear_comp.panel, gear_comp.on), startup scripts and render-farm hooks. `topic`: overview (default), scene, pixels, ui, host, tools (every tool as a Python signature) or all. Read-only.",
             json!({"type": "object", "properties": {"topic": {"type": "string"}}}),
         ),
         // --- add-ons (addon_commands.rs; the schemas are the shared crate's)

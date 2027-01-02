@@ -422,14 +422,14 @@ mod tests {
         assert_eq!(guided(&list(all)).map(|t| t.id.as_str()), Some("matte"));
     }
 
-    /// The add-on of `GEAR_ADDONS` on a real shot: `ADAM_EDGES` = its picture sequence, first and
+    /// The add-on of `GEAR_ADDONS` on a real shot: `GEAR_COMP_EDGES` = its picture sequence, first and
     /// last frame, the folder of the object's mattes (`<frame>.png`) and that of the results,
     /// separated by `|`.
     #[test]
     #[ignore = "needs an add-on that draws edges, and what it runs on"]
     fn an_add_on_draws_the_edges() {
-        let set = std::env::var("ADAM_EDGES").expect("ADAM_EDGES");
-        let [path, first, last, mattes, out] = set.split('|').collect::<Vec<_>>()[..] else { panic!("ADAM_EDGES: five parts") };
+        let set = std::env::var("GEAR_COMP_EDGES").expect("GEAR_COMP_EDGES");
+        let [path, first, last, mattes, out] = set.split('|').collect::<Vec<_>>()[..] else { panic!("GEAR_COMP_EDGES: five parts") };
         let (first, last): (i32, i32) = (first.parse().unwrap(), last.parse().unwrap());
         let matte = |f: i32| {
             let d = adam_engine::image_io::decode(&Path::new(mattes).join(format!("{f}.png"))).ok()?;

@@ -313,8 +313,8 @@ impl Engine {
         let nh = hash_words(&[iw0 as u64, ih0 as u64, hstr(&format!("{prof:?}")), pitch.to_bits(), fb(g.size), mono as u64, seed as u64, 0xDF_0A]);
         let mut hash = hash;
         // grain computed by the GPU, tile by tile (no wait, no provisional image);
-        // ADAM_GRAIN_C1: GearFilm's old grain, bit for bit (computed in one block on the CPU)
-        let gpu_grain = if grain_on && std::env::var_os("ADAM_GRAIN_C1").is_none() { grain::gpu_grain(&prof, pitch, 100.0, g.size as f64, mono, level) } else { None };
+        // GEAR_COMP_GRAIN_C1: GearFilm's old grain, bit for bit (computed in one block on the CPU)
+        let gpu_grain = if grain_on && std::env::var_os("GEAR_COMP_GRAIN_C1").is_none() { grain::gpu_grain(&prof, pitch, 100.0, g.size as f64, mono, level) } else { None };
         let wanted_grain = grain_on && gpu_grain.is_none();
         let mut grain_on = grain_on;
         if gpu_grain.is_some() {

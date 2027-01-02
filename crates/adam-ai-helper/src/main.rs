@@ -1,7 +1,7 @@
 //! The AI models' helper program: see Cargo.toml. One process serves one loaded model; the
 //! application starts as many as it has models loaded.
 //!
-//! `--stand-in` (or `ADAM_AI_STAND_IN=1`, for a program started by an application that passes
+//! `--stand-in` (or `GEAR_COMP_AI_STAND_IN=1`, for a program started by an application that passes
 //! no argument): answer with small arithmetic instead of the models, for the tests of the
 //! transport. `--version`: say what this is and leave, without touching a model.
 
@@ -18,7 +18,7 @@ fn main() {
         println!("gear-comp-masks {VERSION}, {runtime}");
         return;
     }
-    let stand_in = args.iter().any(|a| a == "--stand-in") || std::env::var("ADAM_AI_STAND_IN").is_ok_and(|v| v == "1");
+    let stand_in = args.iter().any(|a| a == "--stand-in") || std::env::var("GEAR_COMP_AI_STAND_IN").is_ok_and(|v| v == "1");
     if let Some(other) = args.iter().find(|a| *a != "--stand-in") {
         eprintln!("gear-comp-masks: unknown argument {other}");
         std::process::exit(2);

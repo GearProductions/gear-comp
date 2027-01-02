@@ -502,7 +502,7 @@ impl AddonsUi {
         title(ui, t("Format libraries outside add-ons"));
         let loose: Vec<_> = st.loaded.iter().filter(|l| l.addon.is_none()).collect();
         if loose.is_empty() {
-            ui.label(egui::RichText::new(t("None. A library put in the plugins folder beside the program, or named in ADAM_PLUGINS, shows here.")).color(pal.ink_muted));
+            ui.label(egui::RichText::new(t("None. A library put in the plugins folder beside the program, or named in GEAR_COMP_PLUGINS, shows here.")).color(pal.ink_muted));
         }
         for l in loose {
             card(ui, |ui| {

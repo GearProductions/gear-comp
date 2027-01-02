@@ -51,9 +51,9 @@ pub fn ram_mb() -> Option<[u64; 4]> {
 }
 
 /// RAM margin (MB) below which Gear Comp frees layers: 1/12 of the machine, at
-/// least 4 GB (8 GB out of 96). `ADAM_TEST_RAM_MARGIN_MB` forces it (tests).
+/// least 4 GB (8 GB out of 96). `GEAR_COMP_TEST_RAM_MARGIN_MB` forces it (tests).
 pub fn margin_mb(total: u64) -> u64 {
-    std::env::var("ADAM_TEST_RAM_MARGIN_MB").ok().and_then(|v| v.parse().ok()).unwrap_or((total / 12).max(4096))
+    std::env::var("GEAR_COMP_TEST_RAM_MARGIN_MB").ok().and_then(|v| v.parse().ok()).unwrap_or((total / 12).max(4096))
 }
 
 #[cfg(not(windows))]

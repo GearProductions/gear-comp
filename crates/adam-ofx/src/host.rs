@@ -968,10 +968,10 @@ pub(crate) fn mark_spawned(i: u32) {
     THREAD.with(|t| t.set((i, true)));
 }
 
-/// The machine's logical processors (`ADAM_OFX_THREADS` caps it, for tests and measurements).
+/// The machine's logical processors (`GEAR_COMP_OFX_THREADS` caps it, for tests and measurements).
 pub fn cpus() -> u32 {
     let n = std::thread::available_parallelism().map(|n| n.get() as u32).unwrap_or(1);
-    match std::env::var("ADAM_OFX_THREADS").ok().and_then(|v| v.parse::<u32>().ok()) {
+    match std::env::var("GEAR_COMP_OFX_THREADS").ok().and_then(|v| v.parse::<u32>().ok()) {
         Some(m) if m > 0 => n.min(m),
         _ => n,
     }

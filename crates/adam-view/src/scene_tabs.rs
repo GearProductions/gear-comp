@@ -417,7 +417,7 @@ pub fn new_session_command(exe: &Path) -> std::process::Command {
     adam_core::platform::no_console(&mut c);
     for (k, _) in std::env::vars_os() {
         let name = k.to_string_lossy();
-        if name.starts_with("ADAM_TEST") || matches!(name.as_ref(), "ADAM_OPEN" | "ADAM_GRAPH" | "ADAM_VIEW" | "ADAM_AUTOPLAY") {
+        if name.starts_with("GEAR_COMP_TEST") || matches!(name.as_ref(), "GEAR_COMP_OPEN" | "GEAR_COMP_GRAPH" | "GEAR_COMP_VIEW" | "GEAR_COMP_AUTOPLAY") {
             c.env_remove(&k);
         }
     }

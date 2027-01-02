@@ -5,8 +5,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("The window lost its software renderer during startup.", "启动时，窗口的软件渲染器停止了工作。"),
     ("The window lost its software renderer.", "窗口的软件渲染器已停止工作。"),
     (
-        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
-        "如果有显卡，请设置 ADAM_GPU=0 并启动 gear-comp。要在不打开窗口的情况下渲染 Write 节点，请尝试 gear-comp --gpu cpu。",
+        "If you have a graphics card, launch gear-comp with GEAR_COMP_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "如果有显卡，请设置 GEAR_COMP_GPU=0 并启动 gear-comp。要在不打开窗口的情况下渲染 Write 节点，请尝试 gear-comp --gpu cpu。",
     ),
     (
         "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",

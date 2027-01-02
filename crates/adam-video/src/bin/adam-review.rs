@@ -211,14 +211,14 @@ fn process_frames<T: Send>(
 // On shared storage the wait is in opening the PNGs. More concurrent header
 // reads need no extra decoded RGBA plates and leave the export budget alone.
 fn header_workers(fallback: usize) -> Result<usize> {
-    let Some(value) = std::env::var_os("ADAM_REVIEW_HEADER_WORKERS") else {
+    let Some(value) = std::env::var_os("GEAR_COMP_REVIEW_HEADER_WORKERS") else {
         return Ok(fallback);
     };
     value
         .to_str()
         .and_then(|s| s.parse::<usize>().ok())
         .filter(|&n| n <= 16)
-        .context("ADAM_REVIEW_HEADER_WORKERS must be in 0..=16")
+        .context("GEAR_COMP_REVIEW_HEADER_WORKERS must be in 0..=16")
 }
 
 #[path = "adam-review/pictures.rs"]

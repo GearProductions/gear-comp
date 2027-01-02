@@ -281,7 +281,7 @@ static LOOK: RwLock<Option<Look>> = RwLock::new(None);
 
 /// The look last applied (the default one before any `apply_style`).
 pub fn look() -> Look {
-    LOOK.read().ok().and_then(|l| *l).unwrap_or_else(|| resolve(&UiPrefs::default(), crate::theme::ADAM_ACCENT))
+    LOOK.read().ok().and_then(|l| *l).unwrap_or_else(|| resolve(&UiPrefs::default(), crate::theme::GEAR_COMP_ACCENT))
 }
 
 /// Sets egui's visuals, spacing and text sizes from the preferences; returns the look applied.
@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn the_default_is_dark_carbon_with_the_app_accent() {
-        let l = resolve(&UiPrefs::default(), crate::theme::ADAM_ACCENT);
+        let l = resolve(&UiPrefs::default(), crate::theme::GEAR_COMP_ACCENT);
         assert!(l.dark);
         assert_eq!((l.pal.ground, l.pal.surface), (hex(0x1e1b18), hex(0x2e2a26)));
         // Studio, offered: the identity's ink, tile and mark

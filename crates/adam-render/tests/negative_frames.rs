@@ -48,7 +48,7 @@ fn frames_before_0_are_rendered_each_to_its_own_file() {
     assert_eq!(adam_render::farm::run(&args(&["--frames", "-2"])), adam_render::farm::EXIT_OK);
     assert!(dir.join("out.-002.exr").is_file());
     let info = adam_exr::info(&dir.join("out.-002.exr")).unwrap();
-    let frame = info.parts[0].text_attributes.iter().find(|(k, _)| k == "adam/frame").map(|(_, v)| v.clone());
+    let frame = info.parts[0].text_attributes.iter().find(|(k, _)| k == "gear-comp/frame").map(|(_, v)| v.clone());
     assert_eq!(frame.as_deref(), Some("-2"));
     std::fs::remove_dir_all(&dir).ok();
 }

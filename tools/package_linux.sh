@@ -6,13 +6,13 @@
 #   tools/package_linux.sh [--python DIR] [--data DIR] [--out DIR]
 #
 #   --python DIR  the Python made by tools/package_python.py, copied as runtime/python. Without it,
-#                 USD, the Caustics bake and scripts need ADAM_PYTHON on the target machine.
+#                 USD, the Caustics bake and scripts need GEAR_COMP_PYTHON on the target machine.
 #   --data DIR    an Adam-install data folder to take the studio's extra data from (psf_lib), which
 #                 is not in the repository.
 #   --out DIR     where the folder and the archive go (default: the target dir).
 #
 # Builds first when the release exes are missing. Needs setup_dev.sh's environment
-# (source $ADAM_DEPS/env.sh).
+# (source $GEAR_COMP_DEPS/env.sh).
 set -euo pipefail
 
 PY=""
@@ -32,7 +32,7 @@ done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${CARGO_TARGET_DIR:?source the env.sh written by setup_dev.sh first}"
 REL="$TARGET/release"
-DEPS="${ADAM_DEPS:?source the env.sh written by setup_dev.sh first}"
+DEPS="${GEAR_COMP_DEPS:?source the env.sh written by setup_dev.sh first}"
 OUT="${OUT:-$TARGET}"
 VERSION="$(grep -m1 '^version' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
 ARCH="$(uname -m)"
@@ -68,11 +68,11 @@ cp "$REL/libgear_raw.so" "$PKG.part/lib/"
 cp "$DEPS/ocio/config.ocio" "$PKG.part/data/ocio/config.ocio"
 cp "$DEPS/cameras.xml" "$PKG.part/data/cameras.xml"
 cp -R "$ROOT/data/caustics" "$PKG.part/data/"
-# scene converters, when this tree has any (a studio can also point ADAM_IMPORTERS at its own)
+# scene converters, when this tree has any (a studio can also point GEAR_COMP_IMPORTERS at its own)
 if [ -d "$ROOT/data/importers" ]; then cp -R "$ROOT/data/importers" "$PKG.part/data/"; fi
 # the script host's Python package: the modules only (no tests, no __pycache__)
-mkdir -p "$PKG.part/python/adam"
-cp "$ROOT"/python/adam/*.py "$ROOT"/python/adam/*.pyi "$PKG.part/python/adam/"
+mkdir -p "$PKG.part/python/gear_comp"
+cp "$ROOT"/python/gear_comp/*.py "$ROOT"/python/gear_comp/*.pyi "$PKG.part/python/gear_comp/"
 if [ -n "$DATA" ]; then
     cp -R "$DATA/psf_lib" "$PKG.part/data/"
 fi
@@ -120,7 +120,7 @@ cat > "$PKG.part/install.sh" <<'EOF'
 # menu entry and .gcomp file type. Run it again to update; ./install.sh --remove to uninstall.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-APP="${ADAM_PREFIX:-$HOME/.local/opt/gear-comp}"
+APP="${GEAR_COMP_PREFIX:-$HOME/.local/opt/gear-comp}"
 BIN="$HOME/.local/bin"
 SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 if [ "${1:-}" = "--remove" ]; then

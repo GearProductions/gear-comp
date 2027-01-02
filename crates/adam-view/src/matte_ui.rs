@@ -210,7 +210,7 @@ pub struct MatteUi {
     pub last_ms: f64,
     /// Matte files to write once the work stops.
     unsaved: HashSet<std::path::PathBuf>,
-    /// ADAM_TEST_MATTE (tests): done.
+    /// GEAR_COMP_TEST_MATTE (tests): done.
     test_started: bool,
     /// Model asked to load ahead.
     warmed: String,
@@ -532,10 +532,10 @@ impl MatteUi {
             self.queue.retain(|p| !matches!(p.op, Op::Follow { .. }));
             self.status = t("Stopped.").to_string();
         }
-        // ADAM_TEST_MATTE=clicks: the clicks saved in the scene computed at opening; =all: then
+        // GEAR_COMP_TEST_MATTE=clicks: the clicks saved in the scene computed at opening; =all: then
         // the whole shot followed (tests, screenshots)
         if !self.test_started && range.is_some() {
-            if let Ok(v) = std::env::var("ADAM_TEST_MATTE") {
+            if let Ok(v) = std::env::var("GEAR_COMP_TEST_MATTE") {
                 let ids: Vec<usize> = e.graph.ids().filter(|&i| params(e, i).is_some()).collect();
                 if !ids.is_empty() {
                     self.test_started = true;
@@ -727,7 +727,7 @@ impl MatteUi {
         let Some(w) = &self.worker else { return };
         let mut changed = false;
         while let Ok(d) = w.rx.try_recv() {
-            if std::env::var_os("ADAM_MATTE_DEBUG").is_some() {
+            if std::env::var_os("GEAR_COMP_MATTE_DEBUG").is_some() {
                 note!("matte: frame {} of {:?} back in {:.0} ms: {:?}", d.frame, d.oid, d.ms, d.result.as_ref().map(|r| (r.w, r.h, r.present)));
             }
             self.in_flight.pop_front();

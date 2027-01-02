@@ -2,7 +2,7 @@
 
 The protocol is Gear Comp's bridge: a JSON line {"token", "tool", "args"} sent, a JSON line
 {"ok": true, "result": ...} or {"ok": false, "error": "..."} back. Which Gear Comp: the one given by
-ADAM_RELAY_PORT / ADAM_RELAY_TOKEN (scripts run by Gear Comp itself), else the open Gear Comp's live.json
+GEAR_COMP_RELAY_PORT / GEAR_COMP_RELAY_TOKEN (scripts run by Gear Comp itself), else the open Gear Comp's live.json
 (Assistant > Let external agents drive the scene).
 """
 
@@ -18,15 +18,15 @@ DEFAULT_TIMEOUT = 930.0
 HOW_TO_CONNECT = "open Gear Comp and tick Assistant > Let external agents drive the scene (scripts run inside Gear Comp need nothing)"
 
 
-class AdamError(Exception):
+class GearCompError(Exception):
     """Something went wrong talking to Gear Comp."""
 
 
-class NotConnected(AdamError):
+class NotConnected(GearCompError):
     """No Gear Comp to talk to: the message says what to do."""
 
 
-class ToolError(AdamError):
+class ToolError(GearCompError):
     """Gear Comp refused a tool call; `message` is Gear Comp's reason (it says what to do next)."""
 
     def __init__(self, tool, message):
@@ -35,18 +35,18 @@ class ToolError(AdamError):
         self.message = message
 
 
-# shown as adam.ToolError (where scripts catch them), not adam._bridge.ToolError
-for _cls in (AdamError, NotConnected, ToolError):
-    _cls.__module__ = "adam"
+# shown as gear_comp.ToolError (where scripts catch them), not gear_comp._bridge.ToolError
+for _cls in (GearCompError, NotConnected, ToolError):
+    _cls.__module__ = "gear_comp"
 
 
 def session_home():
-    """The isolated session's folder (`gear-comp --home <dir>`, ADAM_HOME), or None.
+    """The isolated session's folder (`gear-comp --home <dir>`, GEAR_COMP_HOME), or None.
 
     Its settings, data and caches are <dir>/config, <dir>/data and <dir>/cache, as in
     adam_core::platform: nothing of the user's own folders is read or written.
     """
-    return os.environ.get("ADAM_HOME") or None
+    return os.environ.get("GEAR_COMP_HOME") or None
 
 
 def data_dir():
@@ -67,7 +67,7 @@ def data_dir():
 
 def cache_dir():
     """Gear Comp's disk cache folder (same as adam_core::platform::cache_dir)."""
-    env = os.environ.get("ADAM_CACHE")
+    env = os.environ.get("GEAR_COMP_CACHE")
     session = session_home()
     if session:
         # an isolated session: its own cache (the one its settings name, which Gear Comp hands its
@@ -129,12 +129,12 @@ def _pid_alive(pid):
 
 def connection():
     """Where the calls go: {"port", "token", "source", "pid"}; NotConnected when nowhere."""
-    port = os.environ.get("ADAM_RELAY_PORT")
+    port = os.environ.get("GEAR_COMP_RELAY_PORT")
     if port:
         try:
-            return {"port": int(port), "token": os.environ.get("ADAM_RELAY_TOKEN", ""), "source": "ADAM_RELAY_PORT", "pid": None}
+            return {"port": int(port), "token": os.environ.get("GEAR_COMP_RELAY_TOKEN", ""), "source": "GEAR_COMP_RELAY_PORT", "pid": None}
         except ValueError:
-            raise NotConnected("ADAM_RELAY_PORT is not a port number ({!r})".format(port))
+            raise NotConnected("GEAR_COMP_RELAY_PORT is not a port number ({!r})".format(port))
     path = live_path()
     try:
         with open(path, encoding="utf-8") as f:
@@ -162,8 +162,8 @@ def connected():
 
 def _jsonable(o):
     # Node objects stand for their id; numpy values for their Python values
-    if hasattr(o, "_adam_id"):
-        return o._adam_id
+    if hasattr(o, "_gear_comp_id"):
+        return o._gear_comp_id
     if hasattr(o, "tolist"):
         return o.tolist()
     if hasattr(o, "item"):
@@ -179,7 +179,7 @@ def call(tool, args=None, timeout=None, **kwargs):
     """Runs tool `tool` in Gear Comp with `args` (a dict) and/or keyword arguments; returns its result.
 
     Raises ToolError when Gear Comp refuses (its message says why), NotConnected when there is no
-    Gear Comp, AdamError when the answer does not come within `timeout` seconds (default 930).
+    Gear Comp, GearCompError when the answer does not come within `timeout` seconds (default 930).
     """
     a = dict(args or {})
     a.update(kwargs)
@@ -199,17 +199,17 @@ def call(tool, args=None, timeout=None, **kwargs):
                 break
             buf += chunk
     except socket.timeout:
-        raise AdamError("{}: no answer from Gear Comp within {:.0f} s".format(tool, timeout or DEFAULT_TIMEOUT))
+        raise GearCompError("{}: no answer from Gear Comp within {:.0f} s".format(tool, timeout or DEFAULT_TIMEOUT))
     except OSError as e:
-        raise AdamError("{}: connection to Gear Comp lost ({})".format(tool, e))
+        raise GearCompError("{}: connection to Gear Comp lost ({})".format(tool, e))
     finally:
         s.close()
     if not buf:
-        raise AdamError("{}: Gear Comp closed the connection without answering".format(tool))
+        raise GearCompError("{}: Gear Comp closed the connection without answering".format(tool))
     try:
         reply = json.loads(buf.decode("utf-8"))
     except ValueError:
-        raise AdamError("{}: unreadable answer from Gear Comp".format(tool))
+        raise GearCompError("{}: unreadable answer from Gear Comp".format(tool))
     if reply.get("ok"):
         return reply.get("result")
     raise ToolError(tool, reply.get("error") or "error")

@@ -1,14 +1,14 @@
-"""adam.pixels / adam.show over export_pixels / import_pixels (needs numpy), and the panel checks."""
+"""gear_comp.pixels / gear_comp.show over export_pixels / import_pixels (needs numpy), and the panel checks."""
 
 import os
 import shutil
 import tempfile
 import unittest
 
-from fake_adam import Env, FakeAdam
+from fake_gear_comp import Env, FakeGearComp
 
-import adam
-from adam import ui
+import gear_comp
+from gear_comp import ui
 
 try:
     import numpy as np
@@ -19,7 +19,7 @@ except ImportError:
 @unittest.skipIf(np is None, "numpy not installed")
 class Pixels(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp(prefix="adam_py_pixels_")
+        self.dir = tempfile.mkdtemp(prefix="gear_comp_py_pixels_")
         self.imported = []
 
         def export(a):
@@ -40,8 +40,8 @@ class Pixels(unittest.TestCase):
             self.imported.append((a, np.load(a["path"])))
             return {"id": 42, "name": a.get("name", "Array1")}
 
-        self.fake = FakeAdam({"export_pixels": export, "import_pixels": imp})
-        self.env = Env(ADAM_CACHE=self.dir, ADAM_HOME=None, **self.fake.env())
+        self.fake = FakeGearComp({"export_pixels": export, "import_pixels": imp})
+        self.env = Env(GEAR_COMP_CACHE=self.dir, GEAR_COMP_HOME=None, **self.fake.env())
         self.env.__enter__()
 
     def tearDown(self):
@@ -50,7 +50,7 @@ class Pixels(unittest.TestCase):
         shutil.rmtree(self.dir, ignore_errors=True)
 
     def test_pixels(self):
-        a = adam.pixels(adam.Node(3))
+        a = gear_comp.pixels(gear_comp.Node(3))
         self.assertEqual(a.shape, (3, 4, 4))
         self.assertEqual(a.dtype, np.float32)
         self.assertEqual(a[0, 3, 0], 3.0)  # x = 3 on the top row
@@ -58,21 +58,21 @@ class Pixels(unittest.TestCase):
         self.assertEqual(self.fake.calls[-1], ("export_pixels", {"id": 3, "layer": "rgba"}))
         # the exchange file is removed once read
         self.assertFalse([f for f in os.listdir(self.dir) if f.startswith("px_")])
-        b = adam.pixels(3, rect=[1, 1, 3, 3], frame=5, layer="depth")
+        b = gear_comp.pixels(3, rect=[1, 1, 3, 3], frame=5, layer="depth")
         self.assertEqual(b.shape, (2, 2, 4))
         self.assertEqual(self.fake.calls[-1][1], {"id": 3, "rect": [1, 1, 3, 3], "frame": 5, "layer": "depth"})
         with self.assertRaises(ValueError):
-            adam.pixels(3, rect=[0, 0, 0, 4])
+            gear_comp.pixels(3, rect=[0, 0, 0, 4])
 
     def test_show(self):
-        n = adam.show(np.ones((5, 6)), name="ones")
+        n = gear_comp.show(np.ones((5, 6)), name="ones")
         self.assertEqual((n.id, n.name), (42, "ones"))
         args, arr = self.imported[-1]
         self.assertEqual(arr.shape, (5, 6, 1))
         self.assertEqual(arr.dtype, np.float32)
         self.assertTrue(args["path"].startswith(os.path.join(self.dir, "python")))
         with self.assertRaises(ValueError):
-            adam.show(np.ones((2, 2, 7)))
+            gear_comp.show(np.ones((2, 2, 7)))
 
 
 class PanelChecks(unittest.TestCase):
@@ -106,12 +106,12 @@ class PanelChecks(unittest.TestCase):
     def test_outside_the_host(self):
         self.assertIsNone(ui._HOST)
         with self.assertRaises(RuntimeError) as cm:
-            adam.menu("Tools/x", lambda: None)
+            gear_comp.menu("Tools/x", lambda: None)
         self.assertIn("script host", str(cm.exception))
         with self.assertRaises(ValueError):
-            adam.on("nope", print)
+            gear_comp.on("nope", print)
         with self.assertRaises(RuntimeError):
-            adam.panel("P", [{"type": "button", "id": "go"}])
+            gear_comp.panel("P", [{"type": "button", "id": "go"}])
 
 
 if __name__ == "__main__":

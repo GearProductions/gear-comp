@@ -24,7 +24,7 @@ fn main() {
 }
 
 /// The commit the program is built from, for what it writes about itself (a window capture's
-/// capture.json): ADAM_GIT_COMMIT when the build gives one, else asked of git, else none.
+/// capture.json): GEAR_COMP_GIT_COMMIT when the build gives one, else asked of git, else none.
 ///
 /// Built again whenever HEAD can have moved, without running on every build: cargo runs a build
 /// script again on every build while a file it watches is missing, so only paths that exist are
@@ -33,13 +33,13 @@ fn main() {
 /// Only without it (reflogs off) the whole `refs/heads` folder is watched: it is shared by every
 /// worktree of the repository, so a commit in any of them would build this crate again.
 fn commit() {
-    println!("cargo:rerun-if-env-changed=ADAM_GIT_COMMIT");
+    println!("cargo:rerun-if-env-changed=GEAR_COMP_GIT_COMMIT");
     let git = |args: &[&str]| {
         std::process::Command::new("git").args(args).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|s| !s.is_empty())
     };
-    let commit = std::env::var("ADAM_GIT_COMMIT").ok().filter(|c| !c.is_empty()).or_else(|| git(&["rev-parse", "--short=12", "HEAD"]));
+    let commit = std::env::var("GEAR_COMP_GIT_COMMIT").ok().filter(|c| !c.is_empty()).or_else(|| git(&["rev-parse", "--short=12", "HEAD"]));
     if let Some(c) = commit {
-        println!("cargo:rustc-env=ADAM_GIT_COMMIT={c}");
+        println!("cargo:rustc-env=GEAR_COMP_GIT_COMMIT={c}");
     }
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     // (a relative path is the repository's own, from this crate's folder)

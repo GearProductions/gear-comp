@@ -135,31 +135,34 @@ fn a_write_does_not_copy_the_name() {
 #[test]
 fn a_name_an_earlier_write_copied_does_not_convert() {
     let Ok((mut e, _, _)) = adam_render::headless_engine(256) else { return };
-    let dir = folder("ours");
-    let file = dir.join("precomp.exr");
-    let part = |layer: &str| {
-        let ch = SpecificChannels::rgba(|_p: Vec2<usize>| (PIXEL[0], PIXEL[1], PIXEL[2], PIXEL[3]));
-        Layer::new((300, 20), LayerAttributes::named(layer), Encoding::FAST_LOSSLESS, ch)
-    };
-    let mut at = ImageAttributes::new(IntegerBounds::from_dimensions((300, 20)));
-    for (k, v) in [("colorInteropID", "lin_rec709_scene"), ("adam/version", "0.9.0")] {
-        at.other.insert(k.into(), AttributeValue::Text(v.into()));
+    // the second name: files written before the program took its name
+    for written_by in ["gear-comp/version", "adam/version"] {
+        let dir = folder("ours");
+        let file = dir.join("precomp.exr");
+        let part = |layer: &str| {
+            let ch = SpecificChannels::rgba(|_p: Vec2<usize>| (PIXEL[0], PIXEL[1], PIXEL[2], PIXEL[3]));
+            Layer::new((300, 20), LayerAttributes::named(layer), Encoding::FAST_LOSSLESS, ch)
+        };
+        let mut at = ImageAttributes::new(IntegerBounds::from_dimensions((300, 20)));
+        for (k, v) in [("colorInteropID", "lin_rec709_scene"), (written_by, "0.9.0")] {
+            at.other.insert(k.into(), AttributeValue::Text(v.into()));
+        }
+        Image::from_layers(at, vec![part("beauty"), part("diffuse")]).write().to_file(&file).unwrap();
+        let id = read(&mut e, &file);
+        for layer in [RGBA, "diffuse"] {
+            let got = px(&mut e, id, layer);
+            assert!(near(got, PIXEL), "{layer}: {got:?}");
+        }
+        let told: Vec<String> = e.node_issues(id).into_iter().map(|i| i.text).collect();
+        assert!(told.len() == 1 && told[0].contains("Gear Comp") && told[0].contains("lin_rec709_scene"), "{told:?}");
+        choose(&mut e, id, "lin_rec709");
+        assert!(near(px(&mut e, id, RGBA), from_709(PIXEL)));
+        assert!(e.node_issues(id).is_empty());
+        // a scene made before the setting says nothing, as before
+        choose(&mut e, id, "");
+        assert!(near(px(&mut e, id, RGBA), PIXEL) && e.node_issues(id).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
     }
-    Image::from_layers(at, vec![part("beauty"), part("diffuse")]).write().to_file(&file).unwrap();
-    let id = read(&mut e, &file);
-    for layer in [RGBA, "diffuse"] {
-        let got = px(&mut e, id, layer);
-        assert!(near(got, PIXEL), "{layer}: {got:?}");
-    }
-    let told: Vec<String> = e.node_issues(id).into_iter().map(|i| i.text).collect();
-    assert!(told.len() == 1 && told[0].contains("Gear Comp") && told[0].contains("lin_rec709_scene"), "{told:?}");
-    choose(&mut e, id, "lin_rec709");
-    assert!(near(px(&mut e, id, RGBA), from_709(PIXEL)));
-    assert!(e.node_issues(id).is_empty());
-    // a scene made before the setting says nothing, as before
-    choose(&mut e, id, "");
-    assert!(near(px(&mut e, id, RGBA), PIXEL) && e.node_issues(id).is_empty());
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// The exact 32-bit image (maps, data) stays as it is in the file, 32-bit.

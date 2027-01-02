@@ -1341,12 +1341,12 @@ impl App {
 
     /// Windows: preferences, shortcuts, about, confirmation; title; closing.
     pub fn dialogs(&mut self, ctx: &egui::Context) {
-        // ADAM_SHOW_PREFS: preferences open at startup (test screenshots)
-        if self.dialogs.title.is_empty() && std::env::var_os("ADAM_SHOW_PREFS").is_some() {
+        // GEAR_COMP_SHOW_PREFS: preferences open at startup (test screenshots)
+        if self.dialogs.title.is_empty() && std::env::var_os("GEAR_COMP_SHOW_PREFS").is_some() {
             self.open_prefs();
         }
-        // ADAM_SHOW_BETA=about: the About window open at startup (test screenshots)
-        if self.dialogs.title.is_empty() && std::env::var("ADAM_SHOW_BETA").is_ok_and(|v| v.contains("about")) {
+        // GEAR_COMP_SHOW_BETA=about: the About window open at startup (test screenshots)
+        if self.dialogs.title.is_empty() && std::env::var("GEAR_COMP_SHOW_BETA").is_ok_and(|v| v.contains("about")) {
             self.dialogs.about = true;
         }
         // title: scene name, * if modified
@@ -1929,15 +1929,15 @@ impl App {
             ui.weak(t("Shared drives named differently on other systems, one per line: Windows=Linux (X:/=/mnt/share/)."));
             ui.weak(t("Each line opens the side that does not exist on this computer as the side that does. Empty: the studio's default, if any."));
             ui.add(egui::TextEdit::multiline(&mut p.path_map).id_salt("pathmap").desired_rows(3).desired_width(f32::INFINITY).hint_text(adam_engine::paths::DEFAULT_MAP));
-            if std::env::var_os("ADAM_PATH_MAP").is_some() {
-                ui.weak(t("ADAM_PATH_MAP is set: its entries come first."));
+            if std::env::var_os("GEAR_COMP_PATH_MAP").is_some() {
+                ui.weak(t("GEAR_COMP_PATH_MAP is set: its entries come first."));
             }
             // network machines a scene may reach (adam_engine::paths::trusted_hosts)
             ui.add_space(6.0);
             ui.weak(t("Trusted network machines, besides those of the table (names or addresses, one per line). A scene path to any other machine is not opened: a scene from outside could otherwise send your name or your Windows credentials to it."));
             ui.add(egui::TextEdit::multiline(&mut p.trusted_hosts).id_salt("trustedhosts").desired_rows(2).desired_width(f32::INFINITY).hint_text("nas01"));
-            if std::env::var_os("ADAM_TRUSTED_HOSTS").is_some() {
-                ui.weak(t("ADAM_TRUSTED_HOSTS is set: its machines are trusted too."));
+            if std::env::var_os("GEAR_COMP_TRUSTED_HOSTS").is_some() {
+                ui.weak(t("GEAR_COMP_TRUSTED_HOSTS is set: its machines are trusted too."));
             }
             });
             ui.add_space(12.0);

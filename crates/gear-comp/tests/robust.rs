@@ -363,7 +363,7 @@ fn device_loss_without_panic() {
 }
 
 /// The farm: a device lost during a frame prints `Error:` with the reason, renders the frame
-/// again on a new device and succeeds (`ADAM_TEST_DEVICE_LOSS=once`); lost again on the new
+/// again on a new device and succeeds (`GEAR_COMP_TEST_DEVICE_LOSS=once`); lost again on the new
 /// device (`always`): exit code 1.
 #[test]
 fn farm_retries_on_a_new_device() {
@@ -400,7 +400,7 @@ fn farm_retries_on_a_new_device() {
     g.save(&scene).unwrap();
     let farm = |mode: &str, json: bool| {
         let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_gear-comp"));
-        cmd.args(["--scene", &fwd(&scene), "--pool", "64", "--frames", "1-2"]).env("ADAM_TEST_DEVICE_LOSS", mode);
+        cmd.args(["--scene", &fwd(&scene), "--pool", "64", "--frames", "1-2"]).env("GEAR_COMP_TEST_DEVICE_LOSS", mode);
         if json {
             cmd.arg("--json");
         }
@@ -431,13 +431,13 @@ fn farm_retries_on_a_new_device() {
 }
 
 /// The farm's retry on a new device keeps the graph as the hooks left it: a hook script changes
-/// a setting before the first frame, the device is lost at that frame (`ADAM_TEST_DEVICE_LOSS=once`)
+/// a setting before the first frame, the device is lost at that frame (`GEAR_COMP_TEST_DEVICE_LOSS=once`)
 /// and the frame rendered again, and every later one, shows the change, not the file's value
-/// (skipped without a Python: set ADAM_PYTHON).
+/// (skipped without a Python: set GEAR_COMP_PYTHON).
 #[test]
 fn farm_retry_keeps_hook_changes() {
     if adam_engine::script_host::python().is_err() {
-        eprintln!("skipped: no Python (ADAM_PYTHON)");
+        eprintln!("skipped: no Python (GEAR_COMP_PYTHON)");
         return;
     }
     if adam_render::headless_engine(64).is_err() {
@@ -474,12 +474,12 @@ fn farm_retry_keeps_hook_changes() {
     let hook = dir.join("green.py");
     std::fs::write(
         &hook,
-        "import adam\nc = [n for n in adam.tools.scene_overview()['nodes'] if n['name'] == 'C'][0]['id']\nadam.tools.set_params(id=c, changes=[{'path': '/kind/Constant/color/1', 'value': 0.875}])\n",
+        "import gear_comp\nc = [n for n in gear_comp.tools.scene_overview()['nodes'] if n['name'] == 'C'][0]['id']\ngear_comp.tools.set_params(id=c, changes=[{'path': '/kind/Constant/color/1', 'value': 0.875}])\n",
     )
     .unwrap();
     let o = std::process::Command::new(env!("CARGO_BIN_EXE_gear-comp"))
         .args(["--scene", &fwd(&scene), "--pool", "64", "--frames", "1-2", "--script", &fwd(&hook)])
-        .env("ADAM_TEST_DEVICE_LOSS", "once")
+        .env("GEAR_COMP_TEST_DEVICE_LOSS", "once")
         .output()
         .unwrap();
     let err = String::from_utf8_lossy(&o.stderr);

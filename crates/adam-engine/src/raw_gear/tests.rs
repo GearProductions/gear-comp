@@ -189,23 +189,23 @@ fn the_lens_can_be_left_as_it_is() {
     }
 }
 
-/// The lens of a 2 × 2 file (`ADAM_TEST_RAW_BAYER`) measured and taken out, in a few
-/// seconds; with `ADAM_TEST_DUMP` (a folder) the classical demosaicing of the mosaic
+/// The lens of a 2 × 2 file (`GEAR_COMP_TEST_RAW_BAYER`) measured and taken out, in a few
+/// seconds; with `GEAR_COMP_TEST_DUMP` (a folder) the classical demosaicing of the mosaic
 /// corrected is written there (`lens.f32`: w, h as two u32, then camera RGB, not balanced),
 /// the field (`lens.txt`), the quads corrected (`quads.f32`) and the picture with the axial
 /// aberration next to the highlights taken out too (`axial.f32`), for the study's sheets.
 #[test]
 #[ignore = "needs a RAW file"]
 fn lens_of_a_real_bayer_file() {
-    let Some(path) = std::env::var_os("ADAM_TEST_RAW_BAYER").map(std::path::PathBuf::from) else { return };
+    let Some(path) = std::env::var_os("GEAR_COMP_TEST_RAW_BAYER").map(std::path::PathBuf::from) else { return };
     let raw::RawRead::Quads(meta, mut quads) = raw::read_raw_or_mosaic(&path).unwrap() else { panic!("not a 2 x 2 mosaic") };
     let (meta, q) = leaf::upright(meta, quads, &path);
     quads = q;
     let meta = camera_colour::corrected(meta);
     let (qw, qh) = (meta.width as usize / 2, meta.height as usize / 2);
     let t = std::time::Instant::now();
-    // ADAM_TEST_LENS_OFF: the same picture with the lens left as it is, for a sheet's "before"
-    let field = if std::env::var_os("ADAM_TEST_LENS_OFF").is_some() { None } else { take_out_lens(&mut quads, qw, qh, meta.pos) };
+    // GEAR_COMP_TEST_LENS_OFF: the same picture with the lens left as it is, for a sheet's "before"
+    let field = if std::env::var_os("GEAR_COMP_TEST_LENS_OFF").is_some() { None } else { take_out_lens(&mut quads, qw, qh, meta.pos) };
     let secs = t.elapsed().as_secs_f32();
     eprintln!("{} {}: {} x {}, lens in {secs:.1} s: {field:?}", meta.make, meta.model, 2 * qw, 2 * qh);
     if let Some(f) = field {
@@ -230,7 +230,7 @@ fn lens_of_a_real_bayer_file() {
             );
         }
     }
-    if let Some(dir) = std::env::var_os("ADAM_TEST_DUMP").map(std::path::PathBuf::from) {
+    if let Some(dir) = std::env::var_os("GEAR_COMP_TEST_DUMP").map(std::path::PathBuf::from) {
         let rgb = demosaic(&quads, qw, qh, meta.pos, meta.wb);
         let mut bytes = Vec::with_capacity(8 + rgb.len() * 12);
         bytes.extend_from_slice(&(2 * qw as u32).to_le_bytes());
@@ -283,15 +283,15 @@ largest {:.3}
     }
 }
 
-/// An X-T5 file through the learnt network on the card (`ADAM_TEST_RAW`): it is used, in
+/// An X-T5 file through the learnt network on the card (`GEAR_COMP_TEST_RAW`): it is used, in
 /// a few seconds, and the picture is the classical one's within what a noise reduction
-/// changes (the same means of red, green and blue within 2 %). With `ADAM_TEST_DUMP`
+/// changes (the same means of red, green and blue within 2 %). With `GEAR_COMP_TEST_DUMP`
 /// (a folder) both pictures are written there (`learnt.f32`, `classical.f32`: w, h as two u32,
 /// then camera RGB, not balanced, lens left), for the study's sheets, before the check.
 #[test]
 #[ignore = "needs a RAW file and the graphics card"]
 fn learnt_on_a_real_file() {
-    let Some(path) = std::env::var_os("ADAM_TEST_RAW").map(std::path::PathBuf::from) else { return };
+    let Some(path) = std::env::var_os("GEAR_COMP_TEST_RAW").map(std::path::PathBuf::from) else { return };
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
     desc.backends = wgpu::Backends::from_env().unwrap_or(desc.backends);
     let inst = wgpu::Instance::new(desc);
@@ -311,7 +311,7 @@ fn learnt_on_a_real_file() {
     eprintln!("{w} x {h} ISO {}, orientation {}: learnt in {:.1} s", meta.iso, meta.orientation, t.elapsed().as_secs_f32());
     assert!(by, "the network made the picture");
     let (classical, _) = demosaic_xtrans(&mosaic.values, w, h, p, meta.wb, Lens::Leave, None, &|_| {});
-    if let Some(dir) = std::env::var_os("ADAM_TEST_DUMP").map(std::path::PathBuf::from) {
+    if let Some(dir) = std::env::var_os("GEAR_COMP_TEST_DUMP").map(std::path::PathBuf::from) {
         for (name, v) in [("learnt.f32", &learnt), ("classical.f32", &classical)] {
             let mut bytes = Vec::with_capacity(8 + v.len() * 12);
             bytes.extend_from_slice(&(w as u32).to_le_bytes());
@@ -342,15 +342,15 @@ fn learnt_on_a_real_file() {
     }
 }
 
-/// A 2 × 2 file through the learnt network on the card (`ADAM_TEST_RAW_BAYER`): it is
+/// A 2 × 2 file through the learnt network on the card (`GEAR_COMP_TEST_RAW_BAYER`): it is
 /// used, and the picture is the classical one's within what a noise reduction changes (the same
-/// means of red, green and blue within 2 %). With `ADAM_TEST_DUMP` both pictures are
+/// means of red, green and blue within 2 %). With `GEAR_COMP_TEST_DUMP` both pictures are
 /// written there (`learnt_bayer.f32`, `classical_bayer.f32`, as above). With
-/// `ADAM_TEST_LENS` the lens is taken out of the mosaic first, as the app does.
+/// `GEAR_COMP_TEST_LENS` the lens is taken out of the mosaic first, as the app does.
 #[test]
 #[ignore = "needs a RAW file and the graphics card"]
 fn learnt_bayer_on_a_real_file() {
-    let Some(path) = std::env::var_os("ADAM_TEST_RAW_BAYER").map(std::path::PathBuf::from) else { return };
+    let Some(path) = std::env::var_os("GEAR_COMP_TEST_RAW_BAYER").map(std::path::PathBuf::from) else { return };
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
     desc.backends = wgpu::Backends::from_env().unwrap_or(desc.backends);
     let inst = wgpu::Instance::new(desc);
@@ -365,7 +365,7 @@ fn learnt_bayer_on_a_real_file() {
     assert!(!meta.linear, "a linear file");
     let (qw, qh) = (meta.width as usize / 2, meta.height as usize / 2);
     let (w, h) = (qw * 2, qh * 2);
-    if std::env::var_os("ADAM_TEST_LENS").is_some() {
+    if std::env::var_os("GEAR_COMP_TEST_LENS").is_some() {
         eprintln!("lens: {:?}", take_out_lens(&mut quads, qw, qh, meta.pos).map(|f| f.largest(w, h)));
     }
     let day = meta.wb_daylight();
@@ -388,7 +388,7 @@ fn learnt_bayer_on_a_real_file() {
         }
         std::fs::write(dir.join(name), bytes).unwrap();
     };
-    if let Some(dir) = std::env::var_os("ADAM_TEST_DUMP").map(std::path::PathBuf::from) {
+    if let Some(dir) = std::env::var_os("GEAR_COMP_TEST_DUMP").map(std::path::PathBuf::from) {
         write(&dir, "learnt_bayer.f32", &learnt);
         write(&dir, "classical_bayer.f32", &classical);
     }
@@ -464,19 +464,19 @@ fn rgb_of(src: &Source) -> Vec<[f32; 3]> {
     out
 }
 
-/// A real file (its path in ADAM_TEST_RAW, the decoding library beside the tests or in
+/// A real file (its path in GEAR_COMP_TEST_RAW, the decoding library beside the tests or in
 /// GEAR_RAW_DLL): opened both ways, the same picture size, the Gear one as RGB held in memory (a
 /// 2 × 2 or a 6 × 6 mosaic; a linear DNG: the engine's source both ways), its highlights rebuilt.
-/// With `ADAM_TEST_DUMP` (a folder) the picture is written there (`comp.f32`: w, h as two
-/// u32, then camera RGB, not balanced), to be compared with the photo editor's; `ADAM_TEST_LENS_OFF`
+/// With `GEAR_COMP_TEST_DUMP` (a folder) the picture is written there (`comp.f32`: w, h as two
+/// u32, then camera RGB, not balanced), to be compared with the photo editor's; `GEAR_COMP_TEST_LENS_OFF`
 /// leaves the lens as it is.
 #[test]
 #[ignore = "needs a RAW file"]
 fn real_file_opens_both_ways() {
-    let Some(path) = std::env::var_os("ADAM_TEST_RAW").map(std::path::PathBuf::from) else { return };
+    let Some(path) = std::env::var_os("GEAR_COMP_TEST_RAW").map(std::path::PathBuf::from) else { return };
     let a = open_as(&path, None).unwrap();
     let ma = a.raw.clone().unwrap();
-    let lens = std::env::var_os("ADAM_TEST_LENS_OFF").is_none();
+    let lens = std::env::var_os("GEAR_COMP_TEST_LENS_OFF").is_none();
     let opts = GearOptions { lateral: lens, purple: lens, deep: false };
     let t = std::time::Instant::now();
     let b = open_as(&path, Some(opts)).unwrap();
@@ -489,7 +489,7 @@ fn real_file_opens_both_ways() {
     assert_eq!(GearOptions::asked(a.file_stamp()), None);
     if b.is_memory() {
         assert!(rebuilt_highlights(&b) && !is_learnt(&b));
-        if let Some(dir) = std::env::var_os("ADAM_TEST_DUMP").map(std::path::PathBuf::from) {
+        if let Some(dir) = std::env::var_os("GEAR_COMP_TEST_DUMP").map(std::path::PathBuf::from) {
             let rgb = rgb_of(&b);
             let mut bytes = Vec::with_capacity(8 + rgb.len() * 12);
             bytes.extend_from_slice(&b.width.to_le_bytes());

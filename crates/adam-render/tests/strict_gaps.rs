@@ -158,8 +158,8 @@ fn the_renders_that_check_before_computing() {
     }
     let (dir, d) = folder("early");
     // (this test binary's own folder: the user's is never touched)
-    std::env::set_var("ADAM_NODE_CACHE", dir.join("nodes"));
-    std::env::set_var("ADAM_NODE_CACHE_GB", "1");
+    std::env::set_var("GEAR_COMP_NODE_CACHE", dir.join("nodes"));
+    std::env::set_var("GEAR_COMP_NODE_CACHE_GB", "1");
     for f in [1, 2, 3, 4, 7, 8] {
         png(&dir.join(format!("a.{f:04}.png")), 60);
     }

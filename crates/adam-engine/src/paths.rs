@@ -2,7 +2,7 @@
 //! as written (templates); every place that opens a file goes through `resolve`, which:
 //! 1. expands environment variables `$VAR`, `${VAR}` and `%VAR%` (unknown ones stay as
 //!    written; `$F`, `$F4` are frame numbers, never variables);
-//! 2. applies the share table (`ADAM_PATH_MAP`, then the Settings table; the build's default,
+//! 2. applies the share table (`GEAR_COMP_PATH_MAP`, then the Settings table; the build's default,
 //!    `DEFAULT_MAP`, when neither is set): each entry sends whichever side does not exist on this system to
 //!    the side that does, so `X:/a` opens as `/mnt/share/a` on Linux and the other way round
 //!    on Windows;
@@ -20,9 +20,9 @@ use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 
 /// The studio's share table used when none is configured, given when Gear Comp is built
-/// (`ADAM_DEFAULT_PATH_MAP`, as the Settings write it): none in a build without it, so no
+/// (`GEAR_COMP_DEFAULT_PATH_MAP`, as the Settings write it): none in a build without it, so no
 /// name of a studio's network is written in the source.
-pub const DEFAULT_MAP: &str = match option_env!("ADAM_DEFAULT_PATH_MAP") {
+pub const DEFAULT_MAP: &str = match option_env!("GEAR_COMP_DEFAULT_PATH_MAP") {
     Some(m) => m,
     None => "",
 };
@@ -86,7 +86,7 @@ pub fn network_host(p: &str, windows: bool) -> Option<String> {
 }
 
 /// Network machines a scene path may reach: those of the share table, `env_list`
-/// (`ADAM_TRUSTED_HOSTS`), `prefs_list` (the Settings), and this computer.
+/// (`GEAR_COMP_TRUSTED_HOSTS`), `prefs_list` (the Settings), and this computer.
 pub fn trusted_hosts_with(table: &[(String, String)], env_list: &str, prefs_list: &str, windows: bool) -> Vec<String> {
     let mut t: Vec<String> = vec!["localhost".into(), "127.0.0.1".into()];
     for (a, b) in table {
@@ -103,7 +103,7 @@ pub fn trusted_hosts_with(table: &[(String, String)], env_list: &str, prefs_list
 /// The trusted network machines in force (see `trusted_hosts_with`).
 pub fn trusted_hosts() -> Vec<String> {
     let prefs = PREFS_HOSTS.read().map(|s| s.clone()).unwrap_or_default();
-    let mut t = trusted_hosts_with(&map_table(), &std::env::var("ADAM_TRUSTED_HOSTS").unwrap_or_default(), &prefs, cfg!(windows));
+    let mut t = trusted_hosts_with(&map_table(), &std::env::var("GEAR_COMP_TRUSTED_HOSTS").unwrap_or_default(), &prefs, cfg!(windows));
     // this computer by its own name
     if let Ok(me) = std::env::var("COMPUTERNAME") {
         t.push(me.to_ascii_lowercase());
@@ -144,10 +144,10 @@ pub fn parse_map(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The share table in force: `ADAM_PATH_MAP` first, then the Settings; the default one when
+/// The share table in force: `GEAR_COMP_PATH_MAP` first, then the Settings; the default one when
 /// neither has an entry.
 pub fn map_table() -> Vec<(String, String)> {
-    let mut t = parse_map(&std::env::var("ADAM_PATH_MAP").unwrap_or_default());
+    let mut t = parse_map(&std::env::var("GEAR_COMP_PATH_MAP").unwrap_or_default());
     if let Ok(m) = PREFS_MAP.read() {
         t.extend(parse_map(&m));
     }

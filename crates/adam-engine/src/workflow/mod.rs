@@ -453,14 +453,14 @@ pub fn clip_hash(g: &Graph, root: usize, sources: &[Arc<Source>], range: Option<
 // -------------------------------------------------------------------------- the engine --
 
 /// May a farm render make a Workflow result? Only into a cache on shared storage, named by
-/// `ADAM_CACHE` (`var`): every render node then sees the one result, the first chunk makes it
+/// `GEAR_COMP_CACHE` (`var`): every render node then sees the one result, the first chunk makes it
 /// and the others wait for it (the result key's lock). On the local default cache each chunk
 /// would run the whole job, each with its own seed, and render what nobody looked at.
 pub fn farm_cache_check(var: Option<&str>) -> Result<(), String> {
     match var.map(str::trim).filter(|v| !v.is_empty()) {
         Some(_) => Ok(()),
         None => Err(format!(
-            "its result is not in the cache, and this render node's cache is local ({}): a farm needs the result where every node sees it. Run the node in Gear Comp with the cache on shared storage (ADAM_CACHE in the settings), or set ADAM_CACHE on the render nodes to that folder so that the first chunk makes it and the others wait for it",
+            "its result is not in the cache, and this render node's cache is local ({}): a farm needs the result where every node sees it. Run the node in Gear Comp with the cache on shared storage (GEAR_COMP_CACHE in the settings), or set GEAR_COMP_CACHE on the render nodes to that folder so that the first chunk makes it and the others wait for it",
             adam_core::platform::cache_dir().display()
         )),
     }
@@ -682,7 +682,7 @@ impl Engine {
         if let NodeKind::Read { frame_offset, path, .. } = &mut kind {
             // file frame 0 is the range's first frame
             *frame_offset = s.first;
-            // a cache on shared storage (ADAM_CACHE): the Read names it through the variable, so
+            // a cache on shared storage (GEAR_COMP_CACHE): the Read names it through the variable, so
             // the same scene opens the frames on a render node whose path to that storage differs
             *path = cache::portable_path(path);
         }
@@ -884,7 +884,7 @@ mod tests {
 
     #[test]
     fn a_farm_makes_a_result_only_where_every_machine_sees_it() {
-        assert!(farm_cache_check(None).unwrap_err().contains("ADAM_CACHE"));
+        assert!(farm_cache_check(None).unwrap_err().contains("GEAR_COMP_CACHE"));
         assert!(farm_cache_check(Some("  ")).is_err());
         assert!(farm_cache_check(Some("//server/cache")).is_ok());
     }

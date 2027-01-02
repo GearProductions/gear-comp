@@ -7,10 +7,10 @@
 //! part of the engine that uses it:
 //!
 //! - `format`: a library joins the ones [`crate::format_plugins`] loads, after the `plugins`
-//!   folder and `ADAM_PLUGINS`;
+//!   folder and `GEAR_COMP_PLUGINS`;
 //! - `ofx`: a bundle's folder joins the folders searched for OpenFX plug-ins, after
 //!   `OFX_PLUGIN_PATH` and the system's folder;
-//! - `scripts`: a folder joins the script folders, after the user's own and `ADAM_SCRIPTS`;
+//! - `scripts`: a folder joins the script folders, after the user's own and `GEAR_COMP_SCRIPTS`;
 //! - `helper`: a program that runs in a process of its own. Gear Comp uses the ones given for
 //!   the slots of [`HELPER_SLOTS`] (the AI models). This module only lists them
 //!   ([`helpers`]): the engine does not know the models, and the window hands each program to
@@ -28,9 +28,9 @@
 //! swapped under a running program. What is installed, removed or switched afterwards shows in
 //! [`rows_of`] as "at the next start".
 //!
-//! `ADAM_NO_ADDONS=1` leaves add-ons out. So does running as a test program of a build (an
+//! `GEAR_COMP_NO_ADDONS=1` leaves add-ons out. So does running as a test program of a build (an
 //! executable in a `deps` folder): a test suite must not depend on what the computer's user
-//! installed, in this crate or in another. `ADAM_NO_ADDONS=0` brings them back there, for the
+//! installed, in this crate or in another. `GEAR_COMP_NO_ADDONS=0` brings them back there, for the
 //! tests that are about add-ons.
 
 use gear_addon::{App, DataFile, DataFiles, Installed, Kind, Origin, Problem, Scan, Store};
@@ -41,9 +41,9 @@ pub use gear_addon;
 
 /// The id add-ons name in `apps` and `[requires]`.
 pub const APP_ID: &str = "gear-comp";
-/// `ADAM_NO_ADDONS=1`: no add-on is looked for. `0`: add-ons are looked for even in a test
+/// `GEAR_COMP_NO_ADDONS=1`: no add-on is looked for. `0`: add-ons are looked for even in a test
 /// program.
-pub const NONE_ENV: &str = "ADAM_NO_ADDONS";
+pub const NONE_ENV: &str = "GEAR_COMP_NO_ADDONS";
 /// The address of an index of published add-ons. Nothing is fetched without it: there is no
 /// address of our own here.
 pub const INDEX_ENV: &str = "GEAR_ADDON_INDEX";

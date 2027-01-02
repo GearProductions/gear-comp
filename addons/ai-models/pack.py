@@ -15,7 +15,7 @@ Run from the repository root (or anywhere: the script finds the workspace). Thre
    Gear Comp. Otherwise pack it and check the package, with the example pack_addon of adam-ai-helper.
 
 --stand-in packs a program built without ONNX Runtime, which answers with small arithmetic
-when ADAM_AI_STAND_IN=1: for trying the add-on's plumbing in the window with no model and no
+when GEAR_COMP_AI_STAND_IN=1: for trying the add-on's plumbing in the window with no model and no
 graphics card. Never ship that one.
 
 The package is written in <target dir>/addons. Nothing here is committed: no program, no

@@ -5,8 +5,8 @@ pub const PAIRS: &[(&str, &str)] = &[
     ("The window lost its software renderer during startup.", "啟動時，視窗的軟體算圖器停止運作。"),
     ("The window lost its software renderer.", "視窗的軟體算圖器已停止運作。"),
     (
-        "If you have a graphics card, launch gear-comp with ADAM_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
-        "如果有顯示卡，請設定 ADAM_GPU=0 並啟動 gear-comp。若要在不開啟視窗的情況下為 Write 節點算圖，請嘗試 gear-comp --gpu cpu。",
+        "If you have a graphics card, launch gear-comp with GEAR_COMP_GPU=0. To render Write nodes without a window, try gear-comp --gpu cpu.",
+        "如果有顯示卡，請設定 GEAR_COMP_GPU=0 並啟動 gear-comp。若要在不開啟視窗的情況下為 Write 節點算圖，請嘗試 gear-comp --gpu cpu。",
     ),
     (
         "The graphics driver reported an unexpected error. The session log identifies the active device and driver.",

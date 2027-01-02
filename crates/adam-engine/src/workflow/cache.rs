@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
-/// Root of the results: `ADAM_CACHE` or the platform's cache folder, `workflows/` inside.
+/// Root of the results: `GEAR_COMP_CACHE` or the platform's cache folder, `workflows/` inside.
 pub fn root() -> PathBuf {
     adam_core::platform::cache_dir().join("workflows")
 }
@@ -20,11 +20,11 @@ pub fn dir(key: &str) -> PathBuf {
     root().join(key)
 }
 
-/// A path into the cache as a scene should name it: through `$ADAM_CACHE` when the cache is the
+/// A path into the cache as a scene should name it: through `$GEAR_COMP_CACHE` when the cache is the
 /// one that variable names (shared storage reached by another path on a render node), the path
 /// itself otherwise. Scene paths expand the variable when opened (`paths::resolve`).
 pub fn portable_path(path: &str) -> String {
-    portable_path_under(path, std::env::var("ADAM_CACHE").ok().as_deref())
+    portable_path_under(path, std::env::var("GEAR_COMP_CACHE").ok().as_deref())
 }
 
 /// `portable_path` for a given value of the variable (None: not set).
@@ -35,7 +35,7 @@ pub fn portable_path_under(path: &str, var: Option<&str>) -> String {
     let base = base.trim_end_matches('/');
     let p = path.replace('\\', "/");
     if p.len() > base.len() && crate::paths::same(&p[..base.len()], base) && p[base.len()..].starts_with('/') {
-        format!("$ADAM_CACHE{}", &p[base.len()..])
+        format!("$GEAR_COMP_CACHE{}", &p[base.len()..])
     } else {
         path.to_string()
     }
@@ -403,20 +403,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// A result path is written through `$ADAM_CACHE` when the cache is the folder that variable
+    /// A result path is written through `$GEAR_COMP_CACHE` when the cache is the folder that variable
     /// names (whatever the slashes and the case on Windows), as it is otherwise.
     #[test]
     fn portable_paths_name_the_shared_cache_through_the_variable() {
         let p = r"\\server\cache\workflows\abc\f####.exr";
-        assert_eq!(portable_path_under(p, Some(r"\\server\cache")), "$ADAM_CACHE/workflows/abc/f####.exr");
-        assert_eq!(portable_path_under(p, Some("//server/cache/")), "$ADAM_CACHE/workflows/abc/f####.exr");
+        assert_eq!(portable_path_under(p, Some(r"\\server\cache")), "$GEAR_COMP_CACHE/workflows/abc/f####.exr");
+        assert_eq!(portable_path_under(p, Some("//server/cache/")), "$GEAR_COMP_CACHE/workflows/abc/f####.exr");
         assert_eq!(portable_path_under(p, None), p, "no variable: the path as it is");
         assert_eq!(portable_path_under(p, Some("  ")), p);
         assert_eq!(portable_path_under(p, Some("D:/other")), p, "another folder: the path as it is");
         assert_eq!(portable_path_under("//server/cache", Some("//server/cache")), "//server/cache", "the folder itself is not inside it");
         assert_eq!(portable_path_under("//server/cache2/x.exr", Some("//server/cache")), "//server/cache2/x.exr", "a longer name is not inside it");
         if cfg!(windows) {
-            assert_eq!(portable_path_under("C:/Adam-Cache/workflows/k/f0001.exr", Some("c:/adam-cache")), "$ADAM_CACHE/workflows/k/f0001.exr");
+            assert_eq!(portable_path_under("C:/Adam-Cache/workflows/k/f0001.exr", Some("c:/adam-cache")), "$GEAR_COMP_CACHE/workflows/k/f0001.exr");
         }
     }
 

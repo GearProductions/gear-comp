@@ -333,7 +333,7 @@ impl Scripts {
 
     fn load_state(&mut self) {
         let v: Value = std::fs::read_to_string(state_path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-        self.code = v["code"].as_str().unwrap_or("import adam\n\nscene = adam.Scene()\nprint(len(scene), 'nodes')\n").to_string();
+        self.code = v["code"].as_str().unwrap_or("import gear_comp\n\nscene = gear_comp.Scene()\nprint(len(scene), 'nodes')\n").to_string();
         self.path = v["path"].as_str().map(PathBuf::from);
         self.recent = v["recent"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
         self.saved_state = self.state_text();
@@ -1095,7 +1095,7 @@ impl App {
             }
             let reload = {
                 let _py = guide_ui::RunsPython::scope();
-                guide_ui::button(ui, "Reload scripts").on_hover_text(t("Starts the script host again and runs the startup scripts (startup.py of your scripts folder and of the ADAM_SCRIPTS folders)."))
+                guide_ui::button(ui, "Reload scripts").on_hover_text(t("Starts the script host again and runs the startup scripts (startup.py of your scripts folder and of the GEAR_COMP_SCRIPTS folders)."))
             };
             if reload.clicked() {
                 self.scripts.reload();
@@ -1247,7 +1247,7 @@ impl App {
         egui::ScrollArea::vertical().id_salt("script_output").stick_to_bottom(true).auto_shrink([false, false]).show_gutter(ui, |ui| {
             ui.set_max_width(ui.available_width());
             if self.scripts.out.is_empty() {
-                ui.weak(t("Output of the scripts: print, the value of the last line, errors with their line numbers. Scripts call Gear Comp's tools: adam.tools.<tool>(…), adam.Scene() (help: scripting_reference)."));
+                ui.weak(t("Output of the scripts: print, the value of the last line, errors with their line numbers. Scripts call Gear Comp's tools: gear_comp.tools.<tool>(…), gear_comp.Scene() (help: scripting_reference)."));
             }
             let weak = ui.visuals().weak_text_color();
             for (kind, text) in &self.scripts.out {
@@ -1630,9 +1630,9 @@ mod tests {
     fn agent_writes_the_editor() {
         let mut s = Scripts { code: "print('mine')\n".into(), path: Some(PathBuf::from("mine.py")), ..Default::default() };
         // replace: an unsaved script, the user's code and file kept for Restore
-        s.agent_write("import adam\nadam.Scene()", false);
-        assert_eq!((s.code.as_str(), s.path.is_none()), ("import adam\nadam.Scene()", true));
-        assert!(s.out.iter().any(|(k, l)| *k == Out::Info && (l.contains("import adam") && (l.contains("not run") || l.contains("non exécuté")))), "{:?}", s.out);
+        s.agent_write("import gear_comp\ngear_comp.Scene()", false);
+        assert_eq!((s.code.as_str(), s.path.is_none()), ("import gear_comp\ngear_comp.Scene()", true));
+        assert!(s.out.iter().any(|(k, l)| *k == Out::Info && (l.contains("import gear_comp") && (l.contains("not run") || l.contains("non exécuté")))), "{:?}", s.out);
         // a second agent version over the first, untouched: the user's code is still the one kept
         s.agent_write("v2", false);
         s.agent_write("more", true);
@@ -1704,7 +1704,7 @@ mod tests {
         // a single run larger than the cap is still kept
         h.push(&"y".repeat(HISTORY_BYTES + 1), None);
         assert_eq!(h.runs.len(), 1);
-        assert_eq!(history_label("\n  import adam\nx = 1\n\nprint(x)\n"), "import adam  … (+2)");
+        assert_eq!(history_label("\n  import gear_comp\nx = 1\n\nprint(x)\n"), "import gear_comp  … (+2)");
         assert_eq!(history_label("x"), "x");
     }
 
@@ -1738,12 +1738,12 @@ mod tests {
         assert!(!s.python_box(false));
     }
 
-    /// With a Python (ADAM_PYTHON): every host start has a bridge of its own, the previous one
+    /// With a Python (GEAR_COMP_PYTHON): every host start has a bridge of its own, the previous one
     /// closed; unticking after an agent's code stops the running host.
     #[test]
     fn fresh_bridge_per_host() {
         if sh::python().is_err() || sh::package_dir().is_none() {
-            eprintln!("skipped: no Python (ADAM_PYTHON)");
+            eprintln!("skipped: no Python (GEAR_COMP_PYTHON)");
             return;
         }
         let mut s = Scripts::default();

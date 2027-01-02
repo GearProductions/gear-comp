@@ -1594,12 +1594,12 @@ pub(crate) mod tests {
     }
 
     /// A real file's layers, composed as in the file against its flattened image, then without
-    /// its top layer: ADAM_TEST_PSD=path [ADAM_TEST_PSD_PNG=preview.png] cargo test --release -p
+    /// its top layer: GEAR_COMP_TEST_PSD=path [GEAR_COMP_TEST_PSD_PNG=preview.png] cargo test --release -p
     /// adam-engine --lib psd::layers::tests::real_layers -- --ignored --nocapture
     #[test]
     #[ignore]
     fn real_layers() {
-        let path = std::env::var("ADAM_TEST_PSD").expect("ADAM_TEST_PSD");
+        let path = std::env::var("GEAR_COMP_TEST_PSD").expect("GEAR_COMP_TEST_PSD");
         let t = std::time::Instant::now();
         let list = layers_of_file(std::path::Path::new(&path)).unwrap();
         println!("list {:.2} s", t.elapsed().as_secs_f32());
@@ -1625,7 +1625,7 @@ pub(crate) mod tests {
             }
         }
         println!("against the flattened image: max {:.4}, mean {:.6}, {} samples off by more than 2/255", max, sum / (w * h.div_ceil(7) * 4) as f64, off);
-        if let (Ok(out), Some(top)) = (std::env::var("ADAM_TEST_PSD_PNG"), list.first()) {
+        if let (Ok(out), Some(top)) = (std::env::var("GEAR_COMP_TEST_PSD_PNG"), list.first()) {
             let Pixels::Packed(p) = compose(&b, &v(&[(top.id, !top.visible)])).unwrap() else { panic!() };
             let (tw, step) = (800usize, w / 800);
             let th = h / step;
