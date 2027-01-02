@@ -237,7 +237,9 @@ jobs:
           $accepted = if ($env:REHEARSAL -eq "true") { "UnknownError", "NotTrusted" } else { "Valid" }
           $publisher = (Get-AuthenticodeSignature (Get-Item C:\signed\*GearComp-Setup.exe)).SignerCertificate.Subject
           New-Item -ItemType Directory "$env:RUNNER_TEMP\un packed" | Out-Null
-          tar -xf (Get-Item C:\signed\*.zip) -C "$env:RUNNER_TEMP\un packed"
+          # (a release's run holds the macOS archives too, under names that start the same)
+          tar -xf (Get-Item C:\signed\*-windows-x86_64.zip) -C "$env:RUNNER_TEMP\un packed"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           powershell -ExecutionPolicy Bypass -File tools\ci_vulkan_windows.ps1 -Folder (Get-Item "$env:RUNNER_TEMP\un packed\*").FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/check_package.py (Get-Item "$env:RUNNER_TEMP\un packed\*\gear-comp.exe") --gpu cpu
