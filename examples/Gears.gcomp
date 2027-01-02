@@ -1,0 +1,193 @@
+(format_version: 2, nodes: [
+    Some((name: "Sky", kind: Kernel((source: "// Evening clouds\n// @input none\n// @param cover: f32 = 0.55 [0, 1]\n// @param scale: f32 = 1.9 [1, 8]\n// @param sun: vec2 = (0.72, 0.72)\n// @param light: color = (1, 0.66, 0.5, 1)\n// @param shade: color = (0.016, 0.075, 0.14, 1)\n// @param seed: int = 4 [0, 99]\nfn noise(q: vec2<f32>) -> f32 {\n    let i = vec2<i32>(floor(q));\n    let f = fract(q);\n    let w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);\n    let s = u32(P.seed);\n    return mix(mix(random(i, s), random(i + vec2<i32>(1, 0), s), w.x),\n               mix(random(i + vec2<i32>(0, 1), s), random(i + vec2<i32>(1, 1), s), w.x), w.y);\n}\nfn clouds(at: vec2<f32>) -> f32 {\n    var q = at;\n    var sum = 0.0;\n    var amp = 0.5;\n    for (var i = 0; i < 7; i++) {\n        sum += amp * noise(q);\n        q = mat2x2<f32>(1.6, 1.2, -1.2, 1.6) * q + 7.3;\n        amp *= 0.5;\n    }\n    return sum;\n}\nfn kernel(p: vec2<i32>) -> vec4<f32> {\n    let wide = G.width / G.height;\n    let uv = vec2<f32>(G.u * wide, G.v);\n    let sun = vec2<f32>(P.sun.x * wide, P.sun.y);\n    let q = uv * P.scale;\n    let bend = vec2<f32>(clouds(q + 3.1), clouds(q + 11.7));\n    let here = clouds(q + 1.5 * bend);\n    let to_sun = normalize(sun - uv + 1e-4);\n    let nearer = clouds(q + 0.13 * to_sun + 1.5 * bend);\n    // a bank of cloud on the shaded side, open sky towards the sun\n    let side = 1.0 - distance(uv, sun) * (0.6 + 1.5 * P.cover);\n    let bank = side - 0.1 + 2.6 * (here - 0.5);\n    let open = smoothstep(-0.16, 0.3, bank);\n    let relief = smoothstep(0.0, 1.0, 0.5 + 7.5 * (here - nearer));\n    let rim = exp(-9.0 * (bank - 0.02) * (bank - 0.02)) * relief;\n    var c = mix(P.shade.rgb * (0.3 + 1.9 * relief * smoothstep(-1.3, 0.2, bank)), P.light.rgb * (0.46 + 0.4 * side + 0.2 * relief), open);\n    c += P.light.rgb * (0.3 * rim + 0.9 * exp(-7.0 * distance(uv, sun)));\n    return vec4<f32>(c, 1.0);\n}\n", values: {
+        "cover": [
+            0.55,
+        ],
+        "light": [
+            1.0,
+            0.66,
+            0.5,
+            1.0,
+        ],
+        "scale": [
+            1.9,
+        ],
+        "seed": [
+            4.0,
+        ],
+        "shade": [
+            0.016,
+            0.075,
+            0.14,
+            1.0,
+        ],
+        "sun": [
+            0.72,
+            0.72,
+        ],
+    }, inputs: 0, mix: 1.0, mask_invert: false, width: 2048, height: 1152)), inputs: [
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (0.0, 0.0), thumb: true, hide_input: false, uid: 13107323900269041739)),
+    Some((name: "Gears_far", kind: Kernel((source: "// Three gears that stay in mesh, whatever their number of teeth\n// @input none\n// @param teeth: int = 26 [14, 60]\n// @param speed: f32 = 0.9 [-6, 6]\n// @param thickness: f32 = 0.13 [0.03, 0.4]\n// @param view: vec2 = (-0.5, 0.42)\n// @param size: f32 = 1 [0.3, 3]\n// @param paint: color = (0.013, 0.07, 0.078, 1)\n// @param metal: color = (0.62, 0.3, 0.13, 1)\n// @param wear: f32 = 0.5 [0, 1]\n// @param haze: f32 = 0 [0, 1]\n// @param air: color = (0.05, 0.1, 0.16, 1)\nconst RADIUS: f32 = 0.82;   // of the largest gear\n\nstruct Hit { d: f32, edge: f32, gear: f32, at: vec2<f32> }\n\nfn turn(q: vec2<f32>, a: f32) -> vec2<f32> {\n    return vec2<f32>(q.x * cos(a) + q.y * sin(a), q.y * cos(a) - q.x * sin(a));\n}\n// a gear\'s outline: below zero inside\nfn outline(q: vec2<f32>, teeth: f32, spokes: f32) -> f32 {\n    let pitch = RADIUS / f32(P.teeth);\n    let tall = 1.08 * pitch;\n    let r = teeth * pitch;\n    let len = length(q);\n    let step = TAU / teeth;\n    let a = atan2(q.y, q.x);\n    let t = a - step * round(a / step);\n    let side = len * abs(sin(t)) - (0.25 * step * r - 0.42 * (len - r));\n    let tooth = max(side * 0.9, len - r - tall);\n    var d = min(len - r + tall, tooth);\n    d = max(d, 0.1 * r + 0.02 - len);\n    let gap = TAU / spokes;\n    let b = a - gap * round(a / gap);\n    let arm = len * abs(sin(b)) - 0.075 * r - 0.01;\n    let window = max(max(0.3 * r - len, len - min(0.76 * r, r - 1.9 * tall)), 0.02 - arm);\n    return max(d, -window);\n}\nfn solid(at: vec3<f32>, teeth: f32, spokes: f32) -> vec2<f32> {\n    let flat_d = outline(at.xy, teeth, spokes);\n    let r = teeth * RADIUS / f32(P.teeth);\n    let len = length(at.xy);\n    // rim and hub stand out from the plate\n    let raised = select(0.55, 1.0, len > 0.8 * r || len < 0.27 * r);\n    let high = abs(at.z) - P.thickness * raised * 0.5;\n    let w = vec2<f32>(flat_d, high) + 0.009;\n    return vec2<f32>(min(max(w.x, w.y), 0.0) + length(max(w, vec2<f32>(0.0))) - 0.009, min(flat_d, high));\n}\nfn nearest(at: vec3<f32>) -> Hit {\n    let n = vec3<f32>(f32(P.teeth), round(f32(P.teeth) * 0.54), round(f32(P.teeth) * 0.35));\n    let pitch = RADIUS / n.x;\n    let a0 = radians(P.speed) * G.frame;\n    // each next gear sits at the sum of the radii, half a tooth out of step\n    let f1 = 0.62;\n    let c1 = (n.x + n.y) * pitch * vec2<f32>(cos(f1), sin(f1));\n    let a1 = f1 + PI + PI / n.y - (a0 - f1) * n.x / n.y;\n    let f2 = -0.72;\n    let c2 = (n.x + n.z) * pitch * vec2<f32>(cos(f2), sin(f2));\n    let a2 = f2 + PI + PI / n.z - (a0 - f2) * n.x / n.z;\n    let p0 = turn(at.xy, a0);\n    let g0 = solid(vec3<f32>(p0, at.z), n.x, 6.0);\n    var hit = Hit(g0.x, g0.y, 0.0, p0);\n    let p1 = turn(at.xy - c1, a1);\n    let g1 = solid(vec3<f32>(p1, at.z), n.y, 5.0);\n    if (g1.x < hit.d) { hit = Hit(g1.x, g1.y, 1.0, p1); }\n    let p2 = turn(at.xy - c2, a2);\n    let g2 = solid(vec3<f32>(p2, at.z), n.z, 3.0);\n    if (g2.x < hit.d) { hit = Hit(g2.x, g2.y, 2.0, p2); }\n    return hit;\n}\nfn soft(q: vec2<f32>) -> f32 {\n    let i = vec2<i32>(floor(q));\n    let f = fract(q);\n    let w = f * f * (3.0 - 2.0 * f);\n    return mix(mix(random(i, 7u), random(i + vec2<i32>(1, 0), 7u), w.x),\n               mix(random(i + vec2<i32>(0, 1), 7u), random(i + vec2<i32>(1, 1), 7u), w.x), w.y);\n}\nfn sky(d: vec3<f32>) -> vec3<f32> {\n    let s = max(dot(d, normalize(vec3<f32>(0.62, 0.62, 0.48))), 0.0);\n    return mix(vec3<f32>(0.012, 0.05, 0.095), vec3<f32>(0.8, 0.5, 0.37), smoothstep(-0.25, 1.1, d.y + 0.6 * d.x)) + vec3<f32>(3.2, 1.9, 1.2) * pow(s, 24.0);\n}\nfn spin(v: vec3<f32>) -> vec3<f32> {\n    let y = vec3<f32>(v.x * cos(P.view.x) + v.z * sin(P.view.x), v.y, v.z * cos(P.view.x) - v.x * sin(P.view.x));\n    return vec3<f32>(y.x, y.y * cos(P.view.y) - y.z * sin(P.view.y), y.z * cos(P.view.y) + y.y * sin(P.view.y));\n}\nfn kernel(p: vec2<i32>) -> vec4<f32> {\n    let px = 3.1 / (P.size * G.height);\n    let s = vec2<f32>(G.x - 0.5 * G.width, G.y - 0.5 * G.height) * px;\n    let dir = spin(normalize(vec3<f32>(s, -5.2)));\n    let eye = spin(vec3<f32>(0.0, 0.0, 5.2)) + vec3<f32>(0.42, 0.0, 0.0);\n    // the gears fill a thin slab: march only inside it\n    let half_t = 0.5 * P.thickness + 0.01;\n    let t0 = (half_t - eye.z) / dir.z;\n    let t1 = (-half_t - eye.z) / dir.z;\n    var t = max(min(t0, t1), 0.0);\n    let end = max(t0, t1);\n    var hit = Hit(1e3, 0.0, 0.0, vec2<f32>(0.0));\n    var miss = 1e3;\n    for (var i = 0; i < 72 && t < end; i++) {\n        hit = nearest(eye + dir * t);\n        miss = min(miss, hit.d);\n        if (hit.d < 0.0012) { break; }\n        t += hit.d * 0.8;\n    }\n    let width = px * G.scale;\n    let cover = 1.0 - smoothstep(0.0012, 0.0012 + width, miss);\n    if (cover <= 0.0) { return vec4<f32>(0.0); }\n    let at = eye + dir * min(t, end);\n    let e = vec2<f32>(0.0022, -0.0022);\n    let n = normalize(e.xyy * nearest(at + e.xyy).d + e.yyx * nearest(at + e.yyx).d + e.yxy * nearest(at + e.yxy).d + e.xxx * nearest(at + e.xxx).d);\n    let sun = normalize(vec3<f32>(0.62, 0.62, 0.48));\n    var shadow = 1.0;\n    var open = 0.0;\n    for (var i = 1; i <= 10; i++) {\n        let far = 0.018 * f32(i * i) * 0.35 + 0.012;\n        let d = nearest(at + n * 0.006 + sun * far).d;\n        shadow = min(shadow, clamp(0.5 + 10.0 * d / far, 0.0, 1.0));\n    }\n    for (var i = 1; i <= 4; i++) {\n        let far = 0.03 * f32(i);\n        open += (far - max(nearest(at + n * far).d, 0.0)) / far * 0.25;\n    }\n    let ao = clamp(1.0 - 0.9 * open, 0.06, 1.0);\n    // bare metal where hands and teeth rub: the edges, and in scratches\n    let here = nearest(at);\n    let spot = soft(here.at * 9.0) * 0.6 + soft(here.at * 31.0) * 0.4;\n    let worn = smoothstep(-0.05 * P.wear, -0.004, here.edge + 0.035 * (spot - 0.62)) * step(0.01, P.wear);\n    let bare = clamp(worn + select(0.0, 0.9, here.gear == 1.0) + 0.9 * smoothstep(0.8, 0.84, soft(here.at * 23.0) * 0.55 + soft(here.at * 61.0) * 0.45) * step(0.01, P.wear), 0.0, 1.0);\n    let base = mix(P.paint.rgb * (0.75 + 0.5 * spot), P.metal.rgb * (0.55 + 0.7 * spot), bare);\n    // turned on a lathe: fine rings catch the light\n    let ring = soft(vec2<f32>(length(here.at) * 130.0, 3.0)) - 0.5;\n    let m = normalize(n + 0.16 * ring * vec3<f32>(normalize(at.xy + 1e-4), 0.0) + 0.1 * (spot - 0.5));\n    let r = reflect(normalize(dir + vec3<f32>(0.35 * at.xy, 0.0)), m);\n    let edge = pow(1.0 - clamp(dot(-dir, m), 0.0, 1.0), 5.0);\n    // the light falls off across the gears\n    let key = max(dot(m, sun), 0.0) * shadow * clamp(0.75 + 0.55 * dot(at.xy, vec2<f32>(0.6, 0.8)), 0.25, 1.9);\n    var c = base * (1.0 - 0.8 * bare) * (key * vec3<f32>(3.2, 2.1, 1.5) + ao * sky(m) * 0.8);\n    c += mix(vec3<f32>(0.05), base, bare) * sky(r) * ao * mix(0.9, 1.5, bare) * mix(0.35, 1.0, shadow);\n    c += edge * sky(r) * ao * 0.25;\n    c = mix(c, P.air.rgb, P.haze);\n    return vec4<f32>(c, 1.0) * cover;\n}\n", values: {
+        "air": [
+            0.05,
+            0.1,
+            0.16,
+            1.0,
+        ],
+        "haze": [
+            0.7,
+        ],
+        "metal": [
+            0.62,
+            0.3,
+            0.13,
+            1.0,
+        ],
+        "paint": [
+            0.013,
+            0.07,
+            0.078,
+            1.0,
+        ],
+        "size": [
+            1.3,
+        ],
+        "speed": [
+            -0.35,
+        ],
+        "teeth": [
+            34.0,
+        ],
+        "thickness": [
+            0.13,
+        ],
+        "view": [
+            0.55,
+            -0.3,
+        ],
+        "wear": [
+            0.2,
+        ],
+    }, inputs: 0, mix: 1.0, mask_invert: false, width: 1280, height: 1024)), inputs: [
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (190.0, 0.0), thumb: true, hide_input: false, uid: 13262584878535277042)),
+    Some((name: "Gears", kind: Kernel((source: "// Three gears that stay in mesh, whatever their number of teeth\n// @input none\n// @param teeth: int = 26 [14, 60]\n// @param speed: f32 = 0.9 [-6, 6]\n// @param thickness: f32 = 0.13 [0.03, 0.4]\n// @param view: vec2 = (-0.5, 0.42)\n// @param size: f32 = 1 [0.3, 3]\n// @param paint: color = (0.013, 0.07, 0.078, 1)\n// @param metal: color = (0.62, 0.3, 0.13, 1)\n// @param wear: f32 = 0.5 [0, 1]\n// @param haze: f32 = 0 [0, 1]\n// @param air: color = (0.05, 0.1, 0.16, 1)\nconst RADIUS: f32 = 0.82;   // of the largest gear\n\nstruct Hit { d: f32, edge: f32, gear: f32, at: vec2<f32> }\n\nfn turn(q: vec2<f32>, a: f32) -> vec2<f32> {\n    return vec2<f32>(q.x * cos(a) + q.y * sin(a), q.y * cos(a) - q.x * sin(a));\n}\n// a gear\'s outline: below zero inside\nfn outline(q: vec2<f32>, teeth: f32, spokes: f32) -> f32 {\n    let pitch = RADIUS / f32(P.teeth);\n    let tall = 1.08 * pitch;\n    let r = teeth * pitch;\n    let len = length(q);\n    let step = TAU / teeth;\n    let a = atan2(q.y, q.x);\n    let t = a - step * round(a / step);\n    let side = len * abs(sin(t)) - (0.25 * step * r - 0.42 * (len - r));\n    let tooth = max(side * 0.9, len - r - tall);\n    var d = min(len - r + tall, tooth);\n    d = max(d, 0.1 * r + 0.02 - len);\n    let gap = TAU / spokes;\n    let b = a - gap * round(a / gap);\n    let arm = len * abs(sin(b)) - 0.075 * r - 0.01;\n    let window = max(max(0.3 * r - len, len - min(0.76 * r, r - 1.9 * tall)), 0.02 - arm);\n    return max(d, -window);\n}\nfn solid(at: vec3<f32>, teeth: f32, spokes: f32) -> vec2<f32> {\n    let flat_d = outline(at.xy, teeth, spokes);\n    let r = teeth * RADIUS / f32(P.teeth);\n    let len = length(at.xy);\n    // rim and hub stand out from the plate\n    let raised = select(0.55, 1.0, len > 0.8 * r || len < 0.27 * r);\n    let high = abs(at.z) - P.thickness * raised * 0.5;\n    let w = vec2<f32>(flat_d, high) + 0.009;\n    return vec2<f32>(min(max(w.x, w.y), 0.0) + length(max(w, vec2<f32>(0.0))) - 0.009, min(flat_d, high));\n}\nfn nearest(at: vec3<f32>) -> Hit {\n    let n = vec3<f32>(f32(P.teeth), round(f32(P.teeth) * 0.54), round(f32(P.teeth) * 0.35));\n    let pitch = RADIUS / n.x;\n    let a0 = radians(P.speed) * G.frame;\n    // each next gear sits at the sum of the radii, half a tooth out of step\n    let f1 = 0.62;\n    let c1 = (n.x + n.y) * pitch * vec2<f32>(cos(f1), sin(f1));\n    let a1 = f1 + PI + PI / n.y - (a0 - f1) * n.x / n.y;\n    let f2 = -0.72;\n    let c2 = (n.x + n.z) * pitch * vec2<f32>(cos(f2), sin(f2));\n    let a2 = f2 + PI + PI / n.z - (a0 - f2) * n.x / n.z;\n    let p0 = turn(at.xy, a0);\n    let g0 = solid(vec3<f32>(p0, at.z), n.x, 6.0);\n    var hit = Hit(g0.x, g0.y, 0.0, p0);\n    let p1 = turn(at.xy - c1, a1);\n    let g1 = solid(vec3<f32>(p1, at.z), n.y, 5.0);\n    if (g1.x < hit.d) { hit = Hit(g1.x, g1.y, 1.0, p1); }\n    let p2 = turn(at.xy - c2, a2);\n    let g2 = solid(vec3<f32>(p2, at.z), n.z, 3.0);\n    if (g2.x < hit.d) { hit = Hit(g2.x, g2.y, 2.0, p2); }\n    return hit;\n}\nfn soft(q: vec2<f32>) -> f32 {\n    let i = vec2<i32>(floor(q));\n    let f = fract(q);\n    let w = f * f * (3.0 - 2.0 * f);\n    return mix(mix(random(i, 7u), random(i + vec2<i32>(1, 0), 7u), w.x),\n               mix(random(i + vec2<i32>(0, 1), 7u), random(i + vec2<i32>(1, 1), 7u), w.x), w.y);\n}\nfn sky(d: vec3<f32>) -> vec3<f32> {\n    let s = max(dot(d, normalize(vec3<f32>(0.62, 0.62, 0.48))), 0.0);\n    return mix(vec3<f32>(0.012, 0.05, 0.095), vec3<f32>(0.8, 0.5, 0.37), smoothstep(-0.25, 1.1, d.y + 0.6 * d.x)) + vec3<f32>(3.2, 1.9, 1.2) * pow(s, 24.0);\n}\nfn spin(v: vec3<f32>) -> vec3<f32> {\n    let y = vec3<f32>(v.x * cos(P.view.x) + v.z * sin(P.view.x), v.y, v.z * cos(P.view.x) - v.x * sin(P.view.x));\n    return vec3<f32>(y.x, y.y * cos(P.view.y) - y.z * sin(P.view.y), y.z * cos(P.view.y) + y.y * sin(P.view.y));\n}\nfn kernel(p: vec2<i32>) -> vec4<f32> {\n    let px = 3.1 / (P.size * G.height);\n    let s = vec2<f32>(G.x - 0.5 * G.width, G.y - 0.5 * G.height) * px;\n    let dir = spin(normalize(vec3<f32>(s, -5.2)));\n    let eye = spin(vec3<f32>(0.0, 0.0, 5.2)) + vec3<f32>(0.42, 0.0, 0.0);\n    // the gears fill a thin slab: march only inside it\n    let half_t = 0.5 * P.thickness + 0.01;\n    let t0 = (half_t - eye.z) / dir.z;\n    let t1 = (-half_t - eye.z) / dir.z;\n    var t = max(min(t0, t1), 0.0);\n    let end = max(t0, t1);\n    var hit = Hit(1e3, 0.0, 0.0, vec2<f32>(0.0));\n    var miss = 1e3;\n    for (var i = 0; i < 72 && t < end; i++) {\n        hit = nearest(eye + dir * t);\n        miss = min(miss, hit.d);\n        if (hit.d < 0.0012) { break; }\n        t += hit.d * 0.8;\n    }\n    let width = px * G.scale;\n    let cover = 1.0 - smoothstep(0.0012, 0.0012 + width, miss);\n    if (cover <= 0.0) { return vec4<f32>(0.0); }\n    let at = eye + dir * min(t, end);\n    let e = vec2<f32>(0.0022, -0.0022);\n    let n = normalize(e.xyy * nearest(at + e.xyy).d + e.yyx * nearest(at + e.yyx).d + e.yxy * nearest(at + e.yxy).d + e.xxx * nearest(at + e.xxx).d);\n    let sun = normalize(vec3<f32>(0.62, 0.62, 0.48));\n    var shadow = 1.0;\n    var open = 0.0;\n    for (var i = 1; i <= 10; i++) {\n        let far = 0.018 * f32(i * i) * 0.35 + 0.012;\n        let d = nearest(at + n * 0.006 + sun * far).d;\n        shadow = min(shadow, clamp(0.5 + 10.0 * d / far, 0.0, 1.0));\n    }\n    for (var i = 1; i <= 4; i++) {\n        let far = 0.03 * f32(i);\n        open += (far - max(nearest(at + n * far).d, 0.0)) / far * 0.25;\n    }\n    let ao = clamp(1.0 - 0.9 * open, 0.06, 1.0);\n    // bare metal where hands and teeth rub: the edges, and in scratches\n    let here = nearest(at);\n    let spot = soft(here.at * 9.0) * 0.6 + soft(here.at * 31.0) * 0.4;\n    let worn = smoothstep(-0.05 * P.wear, -0.004, here.edge + 0.035 * (spot - 0.62)) * step(0.01, P.wear);\n    let bare = clamp(worn + select(0.0, 0.9, here.gear == 1.0) + 0.9 * smoothstep(0.8, 0.84, soft(here.at * 23.0) * 0.55 + soft(here.at * 61.0) * 0.45) * step(0.01, P.wear), 0.0, 1.0);\n    let base = mix(P.paint.rgb * (0.75 + 0.5 * spot), P.metal.rgb * (0.55 + 0.7 * spot), bare);\n    // turned on a lathe: fine rings catch the light\n    let ring = soft(vec2<f32>(length(here.at) * 130.0, 3.0)) - 0.5;\n    let m = normalize(n + 0.16 * ring * vec3<f32>(normalize(at.xy + 1e-4), 0.0) + 0.1 * (spot - 0.5));\n    let r = reflect(normalize(dir + vec3<f32>(0.35 * at.xy, 0.0)), m);\n    let edge = pow(1.0 - clamp(dot(-dir, m), 0.0, 1.0), 5.0);\n    // the light falls off across the gears\n    let key = max(dot(m, sun), 0.0) * shadow * clamp(0.75 + 0.55 * dot(at.xy, vec2<f32>(0.6, 0.8)), 0.25, 1.9);\n    var c = base * (1.0 - 0.8 * bare) * (key * vec3<f32>(3.2, 2.1, 1.5) + ao * sky(m) * 0.8);\n    c += mix(vec3<f32>(0.05), base, bare) * sky(r) * ao * mix(0.9, 1.5, bare) * mix(0.35, 1.0, shadow);\n    c += edge * sky(r) * ao * 0.25;\n    c = mix(c, P.air.rgb, P.haze);\n    return vec4<f32>(c, 1.0) * cover;\n}\n", values: {
+        "air": [
+            0.05,
+            0.1,
+            0.16,
+            1.0,
+        ],
+        "haze": [
+            0.0,
+        ],
+        "metal": [
+            0.62,
+            0.3,
+            0.13,
+            1.0,
+        ],
+        "paint": [
+            0.013,
+            0.07,
+            0.078,
+            1.0,
+        ],
+        "size": [
+            1.0,
+        ],
+        "speed": [
+            0.9,
+        ],
+        "teeth": [
+            26.0,
+        ],
+        "thickness": [
+            0.13,
+        ],
+        "view": [
+            -0.5,
+            0.42,
+        ],
+        "wear": [
+            0.5,
+        ],
+    }, inputs: 0, mix: 1.0, mask_invert: false, width: 1600, height: 1280)), inputs: [
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (380.0, 0.0), thumb: true, hide_input: false, uid: 13438069764765077396)),
+    Some((name: "Mist", kind: Kernel((source: "// Thin mist in front of the lens\n// @input none\n// @param amount: f32 = 0.4 [0, 1]\n// @param stretch: f32 = 3 [1, 8]\n// @param tint: color = (0.2, 0.2, 0.25, 1)\n// @param seed: int = 21 [0, 99]\nfn noise(q: vec2<f32>) -> f32 {\n    let i = vec2<i32>(floor(q));\n    let f = fract(q);\n    let w = f * f * (3.0 - 2.0 * f);\n    let s = u32(P.seed);\n    return mix(mix(random(i, s), random(i + vec2<i32>(1, 0), s), w.x),\n               mix(random(i + vec2<i32>(0, 1), s), random(i + vec2<i32>(1, 1), s), w.x), w.y);\n}\nfn kernel(p: vec2<i32>) -> vec4<f32> {\n    var q = vec2<f32>(G.u * 6.0 / P.stretch * G.width / G.height, G.v * 6.0);\n    q += 0.9 * vec2<f32>(noise(q * 0.8), noise(q * 0.8 + 9.0));\n    var sum = 0.0;\n    var amp = 0.5;\n    for (var i = 0; i < 6; i++) {\n        sum += amp * noise(q);\n        q = mat2x2<f32>(1.6, 1.2, -1.2, 1.6) * q + 4.1;\n        amp *= 0.5;\n    }\n    let low = 1.0 - smoothstep(0.05, 0.62, G.v);\n    let sides = smoothstep(0.0, 0.18, G.u) * smoothstep(0.0, 0.18, 1.0 - G.u) * smoothstep(0.0, 0.1, G.v);\n    let a = clamp(P.amount * smoothstep(0.34, 0.8, sum) * 2.0 * low * sides, 0.0, 0.96);\n    return vec4<f32>(P.tint.rgb * a, a);\n}\n", values: {
+        "amount": [
+            0.4,
+        ],
+        "seed": [
+            21.0,
+        ],
+        "stretch": [
+            3.0,
+        ],
+        "tint": [
+            0.2,
+            0.2,
+            0.25,
+            1.0,
+        ],
+    }, inputs: 0, mix: 1.0, mask_invert: false, width: 1920, height: 1080)), inputs: [
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (570.0, 0.0), thumb: true, hide_input: false, uid: 17154054087434139327)),
+    Some((name: "Sky_card", kind: Card((translate: (0.0, 0.0, -420.0), rotate: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0), uniform_scale: 1150.0, rot_order: "ZXY", pivot: (0.0, 0.0, 0.0))), inputs: [
+        Some(0),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (0.0, 115.0), thumb: false, hide_input: false, uid: 2038447249233959804)),
+    Some((name: "Far_card", kind: Card((translate: (-118.0, 62.0, -190.0), rotate: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0), uniform_scale: 250.0, rot_order: "ZXY", pivot: (0.0, 0.0, 0.0))), inputs: [
+        Some(1),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (190.0, 115.0), thumb: false, hide_input: false, uid: 2292311928728988845)),
+    Some((name: "Gears_card", kind: Card((translate: (34.0, 4.0, 0.0), rotate: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0), uniform_scale: 250.0, rot_order: "ZXY", pivot: (0.0, 0.0, 0.0))), inputs: [
+        Some(2),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (380.0, 115.0), thumb: false, hide_input: false, uid: 3638523808852588177)),
+    Some((name: "Mist_card", kind: Card((translate: (0.0, -34.0, 95.0), rotate: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0), uniform_scale: 300.0, rot_order: "ZXY", pivot: (0.0, 0.0, 0.0))), inputs: [
+        Some(3),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (570.0, 115.0), thumb: false, hide_input: false, uid: 4344948756884722799)),
+    Some((name: "Shot", kind: Scene, inputs: [
+        Some(4),
+        Some(5),
+        Some(6),
+        Some(7),
+        None,
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (285.0, 200.0), thumb: false, hide_input: false, uid: 12306536638204935091)),
+    Some((name: "Camera", kind: Camera((translate: (-16.0, -7.0, 292.0), rotate: (0.0, -3.2, 0.0), rot_order: "ZXY", focal: 35.0, haperture: 36.0, vaperture: 20.25, hoffset: 0.0, voffset: 0.0, near: 0.1, far: 10000.0, fstop: 0.0, focus_distance: 0.0, win_translate: (0.0, 0.0), win_scale: (1.0, 1.0), fit: "horizontal", file: "", prim: "", samples: {}, use_file: false)), inputs: [
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (570.0, 285.0), thumb: false, hide_input: false, uid: 14203394699056191743, anim: {
+        "/kind/Camera/rotate/1": (keys: [
+            (frame: 0.0, value: -3.2, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+            (frame: 95.0, value: 3.6, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+        ]),
+        "/kind/Camera/translate/0": (keys: [
+            (frame: 0.0, value: -16.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+            (frame: 95.0, value: 20.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+        ]),
+        "/kind/Camera/translate/1": (keys: [
+            (frame: 0.0, value: -7.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+            (frame: 95.0, value: 5.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+        ]),
+        "/kind/Camera/translate/2": (keys: [
+            (frame: 0.0, value: 292.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+            (frame: 95.0, value: 262.0, interp: Ease, slope_in: 0.0, slope_out: 0.0, auto: true),
+        ]),
+    })),
+    Some((name: "Format", kind: Constant((color: (0.0, 0.0, 0.0, 1.0), width: 1920, height: 1080)), inputs: [], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (0.0, 285.0), thumb: false, hide_input: false, uid: 15531971053186963010)),
+    Some((name: "Render3D", kind: Render3D((filter: "Cubic", antialiasing: 4, motion_samples: 1, shutter: 0.5, shutter_mode: "centred", shutter_offset: -0.25, depth_style: "real", lighting: false, ambient: 0.1, shadows: true)), inputs: [
+        Some(10),
+        Some(8),
+        Some(9),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (285.0, 285.0), thumb: false, hide_input: false, uid: 11742466834099590497)),
+    Some((name: "Glow", kind: Glow((threshold: 1.1, knee: 0.6, saturation: 1.0, size: 12.0, falloff: 0.55, octaves: 7, intensity: 0.16, tint: (1.0, 0.85, 0.65), chroma: 0.35, merge: Plus, glow_only: false, mix: 1.0, mask_invert: false)), inputs: [
+        Some(11),
+        None,
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (285.0, 365.0), thumb: false, hide_input: false, uid: 17126153528528355095)),
+    Some((name: "Render", kind: Write(path: "renders/gears.####.png", format: "png8", display: "Rec.1886 Rec.709 - Display", view: "ACES 2.0 - SDR 100 nits (Rec.709)", extra: "", proj_id: 0, cam_id: 2, follow_viewer: true, range: 3, exr_compression: "", custom_last: 95), inputs: [
+        Some(12),
+    ], params: (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), disabled: false, pos: (285.0, 445.0), thumb: false, hide_input: false, show_file: true, uid: 7242208390743025629)),
+], viewer: (Some(11), None, None, None, None, None, None, None, None), viewer_active: 0, viewer_locked: (false, false, false, false, false, false, false, false, false), fps: 24.0, in_out: None, anim_range: Some((0, 95)), notes: [
+    (pos: (-330.0, 0.0), size: (300.0, 272.0), text: "No file to download: every picture here is made by code.\n\nIn the viewer, press Tab to step into the 3D.\n\nSelect Gears and change its teeth: they stay in mesh.\n\nOr ask the Assistant.", color: (250, 214, 110), font: "Segoe UI", font_size: 16.0, strokes: [], backdrop: false),
+], annotations: [])
