@@ -89,6 +89,7 @@ fn mask_source(engine: &Engine, id: usize) -> Option<(usize, bool)> {
         NodeKind::Sharpen(sp) => n.inputs.get(1).copied().flatten().map(|m| (m, sp.mask_invert)),
         NodeKind::Dissolve(dp) => n.inputs.get(2).copied().flatten().map(|m| (m, dp.mask_invert)),
         NodeKind::Median(mp) => n.inputs.get(1).copied().flatten().map(|m| (m, mp.mask_invert)),
+        NodeKind::MaskEdge(_) => n.inputs.get(1).copied().flatten().map(|m| (m, false)),
         NodeKind::TemporalSmooth(tp) => n.inputs.get(1).copied().flatten().map(|m| (m, tp.mask_invert)),
         NodeKind::Text(tp) => n.inputs.get(1).copied().flatten().map(|m| (m, tp.mask_invert)),
         _ => None,

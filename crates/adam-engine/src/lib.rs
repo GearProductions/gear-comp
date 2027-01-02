@@ -51,6 +51,7 @@ pub mod morph;
 pub mod raw;
 pub mod raw_gear;
 pub mod mask;
+pub mod mask_edge;
 mod photo_bc;
 mod photo_vibrance;
 pub use photo_vibrance::vibrance_table;
@@ -160,6 +161,7 @@ pub use caustics::{CausticsBake, CausticsParams};
 pub use dfilm::DigitalFilmParams;
 pub use decal::DecalParams;
 pub use texture::TextureParams;
+pub use mask_edge::MaskEdgeParams;
 pub use morph::ErodeParams;
 pub use bokeh::BokehParams;
 pub use zmerge::ZMergeParams;
@@ -4687,6 +4689,8 @@ pub enum NodeKind {
     Constant(Box<ConstantParams>),
     /// Erode: "filter" (FilterErode) or "fast" (min / max).
     Erode(Box<ErodeParams>),
+    /// MaskEdge: a soft edge mixed again from its two sides, after a grade through its mask.
+    MaskEdge(Box<MaskEdgeParams>),
     /// Bokeh: lens blur driven by depth (real lens or multiplier).
     Bokeh(Box<BokehParams>),
     /// Physical flare and bloom (Gear Render's): ghosts traced through a real lens.
@@ -4966,6 +4970,7 @@ impl NodeKind {
             NodeKind::CropFactor(_) => "Crop Factor",
             NodeKind::Constant(_) => "Constant",
             NodeKind::Erode(_) => "Erode",
+            NodeKind::MaskEdge(_) => "MaskEdge",
             NodeKind::Bokeh(_) => "Bokeh",
             NodeKind::PhysicalFlare(_) => "Physical Flare",
             NodeKind::VectorBlur(_) => "VectorBlur",
@@ -5068,7 +5073,7 @@ impl NodeKind {
             NodeKind::VectorGenerator(_) | NodeKind::Retime(_) => &[""],
             NodeKind::Switch(_) => &["0", "1", "2", "3", "4", "5"],
             NodeKind::Dissolve(_) => &["0", "1", "mask"],
-            NodeKind::Keyer(_) | NodeKind::Sharpen(_) | NodeKind::Median(_) | NodeKind::TemporalSmooth(_) => &["", "mask"],
+            NodeKind::Keyer(_) | NodeKind::Sharpen(_) | NodeKind::Median(_) | NodeKind::MaskEdge(_) | NodeKind::TemporalSmooth(_) => &["", "mask"],
             NodeKind::Unknown { inputs, .. } => &UNKNOWN_INPUTS[..(*inputs).clamp(1, UNKNOWN_INPUTS.len())],
             NodeKind::Text(_) => &["", "mask"],
             NodeKind::CameraTracker(_) => &["", "mask"],
@@ -8749,8 +8754,9 @@ enum Kernel {
     PhotoAdjust = 77,
     AddMix = 78,
     ZMerge = 79,
+    MaskEdge = 80,
 }
-const KERNELS: [&str; 80] = [
+const KERNELS: [&str; 81] = [
     "k_mip", "k_mip_point", "k_tohalf", "k_grade", "k_merge", "k_blur", "k_crypto", "k_lobe_light", "k_lobe_rebuild", "k_cgrade", "k_roto",
     "k_rpaint", "k_ramp", "k_datamask", "k_glow_extract", "k_glow", "k_mask_combine", "k_flare", "k_caus_mix", "k_caus_disp", "k_caus_ripple",
     "k_caus_xform", "k_caus_final", "k_df_gauss", "k_df_area", "k_df_linup", "k_df_in", "k_df_src", "k_df_add", "k_df_film", "k_df_out",
@@ -8758,7 +8764,7 @@ const KERNELS: [&str; 80] = [
     "k_chan_mask", "k_hshuffle", "k_chromatic", "k_cop", "k_ngrade", "k_invert", "k_grain", "k_hueshift", "k_noise", "k_gridwarp", "k_chromakey",
     "k_grid", "k_clamp", "k_vectorblur", "k_expr", "k_lens", "k_stmap", "k_render3d", "k_retime", "k_relight",
     "k_premult", "k_dissolve", "k_keyer", "k_sharpen", "k_median", "k_merge_layer", "k_ocio", "k_light_mix", "k_bokeh_depth", "k_matte",
-    "k_saturation", "k_layer_blend", "k_photo_adjust", "k_addmix", "k_zmerge",
+    "k_saturation", "k_layer_blend", "k_photo_adjust", "k_addmix", "k_zmerge", "k_mask_edge",
 ];
 
 /// Merge: params[3] = 1 merges every layer (A's layers onto B's, same mode), not only rgba.
@@ -15214,6 +15220,11 @@ impl Engine {
             NodeKind::Erode(ep) => {
                 let Some(inp) = pass_input else { return out };
                 self.erode_eval(&ep, inp, hash, level, &missing, &key_of, &mut out);
+            }
+            NodeKind::MaskEdge(mp) => {
+                let Some(inp) = pass_input else { return out };
+                let mask = node.inputs.get(1).copied().flatten();
+                self.mask_edge_eval(&mp, &node.mask_ch, inp, mask, hash, level, &missing, &key_of, &mut out);
             }
             NodeKind::Constant(cp) => fill(self, cp.color, &mut out),
             NodeKind::Decal(dp) => {

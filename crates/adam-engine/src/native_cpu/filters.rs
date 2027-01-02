@@ -1,4 +1,5 @@
-//! `k_erode`, `k_median`: the Erode and Median nodes (morph.rs, utility.rs), and the padded
+//! `k_erode`, `k_mask_edge`, `k_median`: the Erode, MaskEdge and Median nodes (morph.rs,
+//! mask_edge.rs, utility.rs), and the padded
 //! neighbourhoods the filters of this family read.
 use super::px::*;
 use super::Cx;
@@ -153,6 +154,90 @@ pub(super) fn erode_tile(j: &Job, cx: &Cx, out: &mut [u32]) {
             }
         }
         o
+    });
+}
+
+/// `k_mask_edge` (mask_edge.rs): the average of one side of the mask, across (p[0] 0) then down (1),
+/// and the edge mixed again from both sides (2).
+pub(super) fn mask_edge_tile(j: &Job, cx: &Cx, out: &mut [u32]) {
+    let masks: [Option<&[u32]>; 9] = std::array::from_fn(|k| cx.tile(j.b[k]));
+    let mask = |x: i32, y: i32| clampf(sample_nb(&masks, j.tx, j.ty, j.w, j.h, x, y)[3], 0.0, 1.0);
+    let (x0, y0) = ((j.tx * TILE) as i32, (j.ty * TILE) as i32);
+    if j.p[0] > 1.5 {
+        let (image, object, behind) = (cx.tile(j.a[4]), cx.tile(j.a[0]), cx.tile(j.a[1]));
+        let r = j.p[4] as i32;
+        let d = (j.p[4] * 0.7071).round_ties_even() as i32;
+        let ring = [(r, 0), (d, d), (0, r), (-d, d), (-r, 0), (-d, -d), (0, -r), (d, -d)];
+        let patch = Patch::new(j, r, r, mask);
+        per_pixel(out, |x, y| {
+            let (gx, gy) = (x0 + x as i32, y0 + y as i32);
+            let src = load_or(image, x, y, [0.0; 4]);
+            let m = patch.at(gx, gy);
+            let band = sstep(0.0, 0.02, m.min(1.0 - m));
+            if band <= 0.0 {
+                return src;
+            }
+            let (mut lo, mut hi) = (m, m);
+            for (dx, dy) in ring {
+                let q = patch.at(gx + dx, gy + dy);
+                lo = lo.min(q);
+                hi = hi.max(q);
+            }
+            let soft = 1.0 - sstep(0.45, 0.85, hi - lo);
+            let (o, b) = (load_or(object, x, y, [0.0; 4]), load_or(behind, x, y, [0.0; 4]));
+            let known = sstep(0.03, 0.1, o[3].min(b[3]));
+            let t = j.p[3] * band * soft * known;
+            if t <= 0.0 {
+                return src;
+            }
+            std::array::from_fn(|c| if c < 3 { src[c] + (o[c] * m + b[c] * (1.0 - m) - src[c]) * t } else { src[c] })
+        });
+        return;
+    }
+    let nb = nb_a(j, cx);
+    let down = j.p[0] > 0.5;
+    let sigma = j.p[1];
+    let r = ((3.0 * sigma).ceil() as i32).min(255);
+    let taps: Vec<(i32, f32)> = (-r..=r)
+        .map(|d| {
+            let u = d as f32 / sigma;
+            (d, (-0.5 * u * u).exp())
+        })
+        .collect();
+    let (w, h) = (j.w as i32, j.h as i32);
+    // the colour and its weight on this side; None outside the image
+    let (mx, my) = if down { (0, r) } else { (r, 0) };
+    let patch = Patch::new(j, mx, my, |sx, sy| {
+        if sx < 0 || sy < 0 || sx >= w || sy >= h {
+            return None;
+        }
+        let c = sample_nb(&nb, j.tx, j.ty, j.w, j.h, sx, sy);
+        let s = if down {
+            c[3] * c[3]
+        } else {
+            let m = mask(sx, sy);
+            let s = if j.p[2] > 0.5 { 1.0 - m } else { m };
+            let s = s * s * s;
+            s * s
+        };
+        Some([c[0], c[1], c[2], s])
+    });
+    per_pixel(out, |x, y| {
+        let (gx, gy) = (x0 + x as i32, y0 + y as i32);
+        let (mut sum, mut weight, mut total) = ([0f32; 3], 0f32, 0f32);
+        for &(d, wg) in &taps {
+            let Some(c) = (if down { patch.at(gx, gy + d) } else { patch.at(gx + d, gy) }) else { continue };
+            let w = wg * c[3] * c[3];
+            for k in 0..3 {
+                sum[k] += c[k] * w;
+            }
+            weight += w;
+            total += wg;
+        }
+        if weight <= 1e-12 {
+            return [0.0; 4];
+        }
+        [sum[0] / weight, sum[1] / weight, sum[2] / weight, (weight / total).sqrt().sqrt()]
     });
 }
 
