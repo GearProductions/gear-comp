@@ -31,6 +31,14 @@ The agent uses the same nodes you do, so what it builds is an ordinary comp.
 - **The model never sees your images.** The Assistant sends it text and measurements.
 - **Your choice of model.** Claude, an OpenAI-compatible service, or a local one.
 
+## Missing a node? Ask for one.
+
+<img src="docs/images/ask-a-node.webp" alt="Typed in the Assistant panel: make me a node that lets snow fall in front of this shot, with knobs for amount, size and wind. The agent writes it, snow appears in the picture and the three knobs in Properties. Then a hand turns up the amount." width="100%">
+
+<sub>47 seconds from the request to the answer, sped up. Then a hand turns up the snow.</sub>
+
+The agent writes it as GPU code, tests it and puts it in your scene while Gear Comp stays open. No build, no restart.
+
 ## Built for real shots
 
 <table>
@@ -42,8 +50,8 @@ Cameras and geometry from USD, cards, projections, lights, motion blur and depth
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/kernel.webp" alt="A lens written as a Kernel node: its WGSL code, and the knobs it declares.">
-<br><b>Write a node, get its knobs</b><br>
-This lens is a page of WGSL. Each parameter it declares becomes a knob.
+<br><b>Edit the node yourself</b><br>
+Its code is a page of WGSL in the panel, and each parameter becomes a knob. Change a line and the picture follows.
 </td>
 </tr>
 <tr>
