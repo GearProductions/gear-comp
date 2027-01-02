@@ -7,6 +7,8 @@
 
 # Gear Comp
 
+Part of [Production Gears](https://productiongears.com)
+
 **The GPU-native node compositor for VFX that your agents can drive.**<br>
 Ask for the shot. Edit every node by hand.
 
