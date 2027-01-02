@@ -268,7 +268,7 @@ mod tests {
     fn the_publisher_is_the_running_programs_signer() {
         use std::path::Path;
         let a = Asset { name: INSTALLER_NAME.into(), url: String::new(), size: 1, sha256: None };
-        let (exe, dir) = (Path::new("C:/Users/u/AppData/Local/Adam/gear-comp.exe"), Path::new("C:/Users/u/AppData/Local/Adam"));
+        let (exe, dir) = (Path::new("C:/Users/u/AppData/Local/Programs/GearComp/gear-comp.exe"), Path::new("C:/Users/u/AppData/Local/Programs/GearComp"));
         let gear = || Ok(sign::Signer { subject: vec![1, 2, 3], name: "Gear".into() });
         let got = publisher(Some(&a), exe, Some(dir), |_| gear());
         if !cfg!(windows) {

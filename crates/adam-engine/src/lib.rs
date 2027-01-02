@@ -456,7 +456,7 @@ impl DiskCache {
         Self { dir, budget_bytes, writers: Mutex::new(Vec::new()) }
     }
 
-    /// Directory `ADAM_CACHE`, else the platform cache folder (`%LOCALAPPDATA%/Adam/cache`, `~/.cache/adam`),
+    /// Directory `ADAM_CACHE`, else the platform cache folder (`%LOCALAPPDATA%/GearComp/cache`, `~/.cache/gear-comp`),
     /// budget `ADAM_CACHE_GB` (default 30).
     pub fn from_env() -> Option<Arc<DiskCache>> {
         let dir = std::env::var("ADAM_CACHE").unwrap_or_else(|_| adam_core::platform::cache_root().to_string_lossy().into_owned());

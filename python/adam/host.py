@@ -14,8 +14,8 @@ Editor) kills the host, which starts again fresh at the next run.
 - run_python {code, timeout_s?} (agent tool): the same, for an agent, answered with {ok, stdout,
   stderr, value, repr, error, traceback, line}. Off until the user ticks Assistant > Let agents run
   Python scripts. `gear-comp --agent scene.gcomp steps.json --allow-python` runs it headless.
-- Startup scripts: startup.py of the user's script folder (<config>/scripts: %APPDATA%\\Adam\\
-  scripts, ~/.config/adam/scripts, ~/Library/Application Support/Adam/scripts) then of each
+- Startup scripts: startup.py of the user's script folder (<config>/scripts: %APPDATA%\\GearComp\\
+  scripts, ~/.config/gear-comp/scripts, ~/Library/Application Support/GearComp/scripts) then of each
   folder of ADAM_SCRIPTS (a list like PATH), run when Gear Comp starts, each in its own namespace
   (`__file__` is set). They register menus, panels and event handlers. Scripts > Reload scripts
   starts the host again and runs them again. A scene file never runs Python.

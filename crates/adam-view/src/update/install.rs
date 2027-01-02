@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 /// The installer's identity in Windows' list of installed programs: `AppId` of
 /// `installer/adam.iss`, with the suffix Inno Setup adds.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub const UNINSTALL_KEY: &str = "{6B0C2B53-3F7E-4E0B-9C1D-ADA4C0A0E001}_is1";
+pub const UNINSTALL_KEY: &str = "{F7F23573-4C7F-443C-BB36-DF9241D082D8}_is1";
 
 /// What the installer is run with.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -296,13 +296,13 @@ mod tests {
 
     #[test]
     fn the_installed_copy_is_told_from_another() {
-        let dir = Path::new(r"C:\Users\u\AppData\Local\Adam\");
-        assert!(runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Adam\gear-comp.exe"), Some(dir)));
-        assert!(runs_installed_copy(Path::new("c:/users/u/appdata/local/adam/gear-comp.exe"), Some(dir)));
+        let dir = Path::new(r"C:\Users\u\AppData\Local\Programs\GearComp\");
+        assert!(runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Programs\GearComp\gear-comp.exe"), Some(dir)));
+        assert!(runs_installed_copy(Path::new("c:/users/u/appdata/local/programs/gearcomp/gear-comp.exe"), Some(dir)));
         assert!(!runs_installed_copy(Path::new(r"D:\portable\GearComp\gear-comp.exe"), Some(dir)));
-        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Adam\bin\gear-comp.exe"), Some(dir)));
-        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Adam\gear-comp.exe"), None));
-        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Adam\gear-comp.exe"), Some(Path::new(""))));
+        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Programs\GearComp\bin\gear-comp.exe"), Some(dir)));
+        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Programs\GearComp\gear-comp.exe"), None));
+        assert!(!runs_installed_copy(Path::new(r"C:\Users\u\AppData\Local\Programs\GearComp\gear-comp.exe"), Some(Path::new(""))));
     }
 
     /// The command is fixed text: the paths never enter it, only the names of the two

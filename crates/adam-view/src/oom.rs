@@ -1,6 +1,6 @@
 //! Out of memory: Rust stops the program without going through the crash report.
 //! Gear Comp's allocator first records the refused size, the memory state and the call
-//! stack in `%LOCALAPPDATA%\Adam\crash.txt`, then warns (error window).
+//! stack in `%LOCALAPPDATA%\GearComp\crash.txt`, then warns (error window).
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, Ordering};

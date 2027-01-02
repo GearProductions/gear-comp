@@ -62,7 +62,7 @@ const ABSENT_TTL: Duration = Duration::from_millis(1500);
 
 // --------------------------------------------------------------------------------- folder --
 
-/// Default folder: `nodes` in the platform's cache folder (`%LOCALAPPDATA%\Adam\cache\nodes`).
+/// Default folder: `nodes` in the platform's cache folder (`%LOCALAPPDATA%\GearComp\cache\nodes`).
 pub fn default_dir() -> PathBuf {
     adam_core::platform::cache_root().join("nodes")
 }

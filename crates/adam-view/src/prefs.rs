@@ -1,5 +1,5 @@
 //! Gear Comp's preferences: memory, caches, playback, recent scenes. File
-//! `%APPDATA%\Adam\preferences.ron`; an environment variable (`ADAM_RAM_CACHE_GB`…)
+//! `%APPDATA%\GearComp\preferences.ron`; an environment variable (`ADAM_RAM_CACHE_GB`…)
 //! takes precedence over the setting (tests).
 
 use serde::{Deserialize, Serialize};
