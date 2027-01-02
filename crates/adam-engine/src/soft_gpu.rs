@@ -251,9 +251,9 @@ mod tests {
 
     #[test]
     fn manifest_names_the_library_by_its_absolute_path() {
-        let t = manifest_text(Path::new(r"C:\Users\a b\AppData\Local\Adam\runtime\lavapipe\vulkan_lvp.dll"));
+        let t = manifest_text(Path::new(r"C:\Users\a b\AppData\Local\Programs\GearComp\runtime\lavapipe\vulkan_lvp.dll"));
         let v: serde_json::Value = serde_json::from_str(&t).unwrap();
-        assert_eq!(v["ICD"]["library_path"], "C:/Users/a b/AppData/Local/Adam/runtime/lavapipe/vulkan_lvp.dll");
+        assert_eq!(v["ICD"]["library_path"], "C:/Users/a b/AppData/Local/Programs/GearComp/runtime/lavapipe/vulkan_lvp.dll");
         assert_eq!(v["file_format_version"], "1.0.1");
         assert_eq!(strip_verbatim(PathBuf::from(r"\\?\C:\x\y.dll")), PathBuf::from(r"C:\x\y.dll"));
         assert_eq!(strip_verbatim(PathBuf::from(r"\\?\UNC\srv\s\y.dll")), PathBuf::from(r"\\?\UNC\srv\s\y.dll"));

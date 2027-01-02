@@ -36,5 +36,5 @@ fi
 SIZE=$(stat -c %s "$PNG")
 echo "capture: $PNG ($SIZE bytes)"
 [ "$SIZE" -gt 20000 ] || { echo "FAILED: the capture looks empty"; exit 1; }
-[ -f "$HOME_TMP/.config/adam/layout.ron" ] || echo "note: no layout saved in ~/.config/adam"
+[ -f "$HOME_TMP/.config/gear-comp/layout.ron" ] || echo "note: no layout saved in ~/.config/gear-comp"
 echo "OK"

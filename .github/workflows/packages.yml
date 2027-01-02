@@ -105,7 +105,7 @@ jobs:
         shell: pwsh
         run: |
           Start-Process -Wait "$env:RUNNER_TEMP\pkg\GearComp-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
-          python tools/check_package.py "$env:LOCALAPPDATA\Adam\gear-comp.exe" --gpu cpu
+          python tools/check_package.py "$env:LOCALAPPDATA\Programs\GearComp\gear-comp.exe" --gpu cpu
       # what the next job signs says so in its name: only the signed files are called Gear Comp's own
       - name: Names of the files
         shell: pwsh
@@ -246,11 +246,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Start-Process -Wait (Get-Item C:\signed\*GearComp-Setup.exe) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
           foreach ($f in "gear-comp.exe", "unins000.exe") {
-            $s = Get-AuthenticodeSignature "$env:LOCALAPPDATA\Adam\$f"
+            $s = Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\GearComp\$f"
             "installed $f`: $($s.Status), $($s.SignerCertificate.Subject)"
             if ($s.Status -notin $accepted -or $s.SignerCertificate.Subject -ne $publisher) { exit 1 }
           }
-          python tools/check_package.py "$env:LOCALAPPDATA\Adam\gear-comp.exe" --gpu cpu
+          python tools/check_package.py "$env:LOCALAPPDATA\Programs\GearComp\gear-comp.exe" --gpu cpu
 
   linux:
     name: Linux ${{ matrix.arch }}

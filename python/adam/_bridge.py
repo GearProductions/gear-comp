@@ -57,12 +57,12 @@ def data_dir():
     home = os.path.expanduser("~")
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA")
-        return os.path.join(base, "Adam") if base else os.path.join(tempfile.gettempdir(), "Adam")
+        return os.path.join(base, "GearComp") if base else os.path.join(tempfile.gettempdir(), "GearComp")
     if sys.platform == "darwin":
-        return os.path.join(home, "Library", "Application Support", "Adam")
+        return os.path.join(home, "Library", "Application Support", "GearComp")
     xdg = os.environ.get("XDG_DATA_HOME", "")
     base = xdg if os.path.isabs(xdg) else os.path.join(home, ".local", "share")
-    return os.path.join(base, "adam")
+    return os.path.join(base, "gear-comp")
 
 
 def cache_dir():
@@ -79,12 +79,12 @@ def cache_dir():
     home = os.path.expanduser("~")
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA")
-        return os.path.join(base, "Adam", "cache") if base else os.path.join(tempfile.gettempdir(), "adam-cache")
+        return os.path.join(base, "GearComp", "cache") if base else os.path.join(tempfile.gettempdir(), "gear-comp-cache")
     if sys.platform == "darwin":
-        return os.path.join(home, "Library", "Caches", "Adam")
+        return os.path.join(home, "Library", "Caches", "GearComp")
     xdg = os.environ.get("XDG_CACHE_HOME", "")
     base = xdg if os.path.isabs(xdg) else os.path.join(home, ".cache")
-    return os.path.join(base, "adam")
+    return os.path.join(base, "gear-comp")
 
 
 def live_path():

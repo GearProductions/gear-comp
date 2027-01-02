@@ -52,16 +52,16 @@ function Assert-Free([int[]]$Own = @()) {
 
 function New-Home([string]$Name) {
     $h = Join-Path $Out $Name
-    New-Item -ItemType Directory -Force "$h\roam", "$h\local\Adam" | Out-Null
+    New-Item -ItemType Directory -Force "$h\roam", "$h\local\GearComp" | Out-Null
     # external agents allowed to drive this Gear Comp (live.json in this data folder only)
     '{"live":true,"python":false}' |
-        Set-Content -Encoding ascii "$h\local\Adam\assistant.json"
+        Set-Content -Encoding ascii "$h\local\GearComp\assistant.json"
     Copy-Item $Scene "$h\scene.gcomp"
     return $h
 }
 
 function Log([string]$H) {
-    $f = Get-ChildItem "$H\local\Adam\logs\*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+    $f = Get-ChildItem "$H\local\GearComp\logs\*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
     if ($f) { return Get-Content $f.FullName -Raw } else { return "" }
 }
 

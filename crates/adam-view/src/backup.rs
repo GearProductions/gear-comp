@@ -68,7 +68,7 @@ fn session_label(s: &str) -> String {
     }
 }
 
-/// Folder of the untitled scenes' backups (`%LOCALAPPDATA%\Adam\backup`).
+/// Folder of the untitled scenes' backups (`%LOCALAPPDATA%\GearComp\backup`).
 pub fn untitled_dir() -> PathBuf {
     adam_core::platform::data_dir().join("backup")
 }

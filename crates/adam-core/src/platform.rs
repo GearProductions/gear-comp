@@ -3,9 +3,9 @@
 //!
 //! | | Windows | Linux | macOS |
 //! |---|---|---|---|
-//! | `config_dir` (settings, layouts) | `%APPDATA%\Adam` | `$XDG_CONFIG_HOME/adam` (`~/.config/adam`) | `~/Library/Application Support/Adam` |
-//! | `data_dir` (backups, logs, live link) | `%LOCALAPPDATA%\Adam` | `$XDG_DATA_HOME/adam` (`~/.local/share/adam`) | `~/Library/Application Support/Adam` |
-//! | `cache_root` (tiles, sequences, USD, AI results) | `%LOCALAPPDATA%\Adam\cache` | `$XDG_CACHE_HOME/adam` (`~/.cache/adam`) | `~/Library/Caches/Adam` |
+//! | `config_dir` (settings, layouts) | `%APPDATA%\GearComp` | `$XDG_CONFIG_HOME/gear-comp` (`~/.config/gear-comp`) | `~/Library/Application Support/GearComp` |
+//! | `data_dir` (backups, logs, live link) | `%LOCALAPPDATA%\GearComp` | `$XDG_DATA_HOME/gear-comp` (`~/.local/share/gear-comp`) | `~/Library/Application Support/GearComp` |
+//! | `cache_root` (tiles, sequences, USD, AI results) | `%LOCALAPPDATA%\GearComp\cache` | `$XDG_CACHE_HOME/gear-comp` (`~/.cache/gear-comp`) | `~/Library/Caches/GearComp` |
 //!
 //! When the variables they come from are missing, the folders fall back to the system's
 //! temporary folder, so callers always get a path.
@@ -50,12 +50,12 @@ pub fn config_dir() -> PathBuf {
         return config;
     }
     #[cfg(windows)]
-    let d = std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("Adam"));
+    let d = std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("GearComp"));
     #[cfg(target_os = "macos")]
-    let d = home().map(|h| h.join("Library/Application Support/Adam"));
+    let d = home().map(|h| h.join("Library/Application Support/GearComp"));
     #[cfg(not(any(windows, target_os = "macos")))]
-    let d = xdg("XDG_CONFIG_HOME", ".config").map(|d| d.join("adam"));
-    d.unwrap_or_else(|| std::env::temp_dir().join("Adam"))
+    let d = xdg("XDG_CONFIG_HOME", ".config").map(|d| d.join("gear-comp"));
+    d.unwrap_or_else(|| std::env::temp_dir().join("GearComp"))
 }
 
 /// Folder of the machine's own data: backups, crash reports, logs, the live link file for
@@ -66,12 +66,12 @@ pub fn data_dir() -> PathBuf {
         return data;
     }
     #[cfg(windows)]
-    let d = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("Adam"));
+    let d = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("GearComp"));
     #[cfg(target_os = "macos")]
-    let d = home().map(|h| h.join("Library/Application Support/Adam"));
+    let d = home().map(|h| h.join("Library/Application Support/GearComp"));
     #[cfg(not(any(windows, target_os = "macos")))]
-    let d = xdg("XDG_DATA_HOME", ".local/share").map(|d| d.join("adam"));
-    d.unwrap_or_else(|| std::env::temp_dir().join("Adam"))
+    let d = xdg("XDG_DATA_HOME", ".local/share").map(|d| d.join("gear-comp"));
+    d.unwrap_or_else(|| std::env::temp_dir().join("GearComp"))
 }
 
 /// Default root of the disk caches when neither the settings nor `ADAM_CACHE` give one: a folder
@@ -82,12 +82,12 @@ pub fn cache_root() -> PathBuf {
         return cache;
     }
     #[cfg(windows)]
-    let d = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("Adam").join("cache"));
+    let d = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("GearComp").join("cache"));
     #[cfg(target_os = "macos")]
-    let d = home().map(|h| h.join("Library/Caches/Adam"));
+    let d = home().map(|h| h.join("Library/Caches/GearComp"));
     #[cfg(not(any(windows, target_os = "macos")))]
-    let d = xdg("XDG_CACHE_HOME", ".cache").map(|d| d.join("adam"));
-    d.unwrap_or_else(|| std::env::temp_dir().join("adam-cache"))
+    let d = xdg("XDG_CACHE_HOME", ".cache").map(|d| d.join("gear-comp"));
+    d.unwrap_or_else(|| std::env::temp_dir().join("gear-comp-cache"))
 }
 
 /// Extension of a dynamic library on this system, without the dot (format plugins).
@@ -130,7 +130,7 @@ pub fn cache_dir() -> PathBuf {
 /// Whether `data_dir()` is the temporary-folder fallback (no home folder): a folder every account
 /// of the machine can reach, where nothing secret is read or written. Always false on Windows.
 pub fn data_dir_is_temp() -> bool {
-    !cfg!(windows) && data_dir() == std::env::temp_dir().join("Adam")
+    !cfg!(windows) && data_dir() == std::env::temp_dir().join("GearComp")
 }
 
 /// Makes `dir` private to the user's account: 0700 on Linux and macOS, created with those rights
@@ -712,10 +712,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn folders_are_absolute_and_named_for_adam() {
+    fn folders_are_absolute_and_named_for_the_program() {
         for d in [config_dir(), data_dir(), cache_root()] {
             assert!(d.is_absolute(), "{d:?}");
-            assert!(d.to_string_lossy().to_lowercase().contains("adam"), "{d:?}");
+            let name = if cfg!(any(windows, target_os = "macos")) { "GearComp" } else { "gear-comp" };
+            assert!(d.components().any(|c| c.as_os_str() == name), "{d:?}");
         }
     }
 

@@ -187,7 +187,7 @@ fn an_old_assistant_json_readable_by_all_is_closed_off_as_soon_as_adam_starts() 
     use std::os::unix::fs::PermissionsExt;
     let (tmp, home) = (fresh_dir("launch_tmp"), fresh_dir("launch_home"));
     // a data folder open to all, with an assistant.json readable by all, as a previous version left them
-    let data = home.join(if cfg!(target_os = "macos") { "Library/Application Support/Adam" } else { ".local/share/adam" });
+    let data = home.join(if cfg!(target_os = "macos") { "Library/Application Support/GearComp" } else { ".local/share/gear-comp" });
     std::fs::create_dir_all(&data).unwrap();
     std::fs::set_permissions(&data, std::fs::Permissions::from_mode(0o755)).unwrap();
     let file = data.join("assistant.json");

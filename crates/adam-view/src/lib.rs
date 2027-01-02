@@ -227,8 +227,8 @@ static ALLOC: oom::Alloc = oom::Alloc;
 /// Running a command-line mode (no window): a crash is reported without a dialog.
 static HEADLESS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Crash: message and call stack in `crash.txt` of the data folder (`%LOCALAPPDATA%\Adam`,
-/// `~/.local/share/adam`), and a window saying so (otherwise Gear Comp disappears silently); then the
+/// Crash: message and call stack in `crash.txt` of the data folder (`%LOCALAPPDATA%\GearComp`,
+/// `~/.local/share/gear-comp`), and a window saying so (otherwise Gear Comp disappears silently); then the
 /// process ends. A panic inside `adam_core::panics::recoverable` is only a line of the session log
 /// (no call stack, no crash.txt: nothing crashed, and it may happen once per file a decoder chokes on).
 fn install_crash_report() {
@@ -6527,6 +6527,8 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
                 .with_decorations(false)
                 .with_drag_and_drop(true)
                 .with_title("Gear Comp")
+                // (Linux: the menu entry it belongs to, gear-comp.desktop)
+                .with_app_id("gear-comp")
                 .with_icon(window_icon()),
         ),
         // display without waiting for vsync: with a detached window (Node Graph on a 2nd screen),
@@ -6560,7 +6562,7 @@ pub fn run(args: &[String]) -> anyhow::Result<()> {
     let launched = capture::Live::new(&launch);
     trace("source read, opening the window");
     eframe::run_native(
-        "Adam",
+        "Gear Comp",
         options,
         Box::new(move |cc| {
             theme::apply(&cc.egui_ctx);
@@ -7644,7 +7646,7 @@ fn unix_now() -> u64 {
 
 /// Progress of the Write render in progress, read by
 /// other tools on this PC (LorasMaker's worker shows it in its Machines tab, with the end time).
-/// File: LOCALAPPDATA/Adam/render_status.json.
+/// File: LOCALAPPDATA/GearComp/render_status.json.
 fn render_status_path() -> Option<std::path::PathBuf> {
     // (the data folder: an isolated session's own under --home)
     std::env::var_os("LOCALAPPDATA").map(|_| adam_core::platform::data_dir().join("render_status.json"))
@@ -12375,7 +12377,7 @@ impl App {
         self.scopes.ui(ui, has_image);
     }
 
-    /// Window layout: saved (%APPDATA%\Adam\layout.ron) as soon as it changes.
+    /// Window layout: saved (%APPDATA%\GearComp\layout.ron) as soon as it changes.
     fn save_layout(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         if now - self.dock_check_at < 1.0 {

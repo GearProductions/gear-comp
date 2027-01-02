@@ -84,7 +84,7 @@ fn node_inv(i: usize) -> f32 {
     u * u * u * u * INV_HI
 }
 
-/// `build` kept on disk (`%LOCALAPPDATA%\Adam\cache`): the first Digital Film of
+/// `build` kept on disk (`%LOCALAPPDATA%\GearComp\cache`): the first Digital Film of
 /// each session reloads the tables instead of recomputing them (~1 s). Key: content of the
 /// OCIO config, display, view and table grids; a damaged file is recomputed.
 pub fn build_cached(config: &str, display: &str, view: &str) -> anyhow::Result<DisplayLuts> {

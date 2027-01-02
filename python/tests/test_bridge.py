@@ -106,11 +106,11 @@ class LiveFile(unittest.TestCase):
     def test_data_folder_matches_adam(self):
         d = _bridge.data_dir()
         if sys.platform == "win32":
-            self.assertEqual(d, os.path.join(self.dir, "Adam"))
+            self.assertEqual(d, os.path.join(self.dir, "GearComp"))
         elif sys.platform == "darwin":
-            self.assertTrue(d.endswith(os.path.join("Library", "Application Support", "Adam")))
+            self.assertTrue(d.endswith(os.path.join("Library", "Application Support", "GearComp")))
         else:
-            self.assertEqual(d, os.path.join(self.dir, "adam"))
+            self.assertEqual(d, os.path.join(self.dir, "gear-comp"))
 
     def test_no_live_file(self):
         with self.assertRaises(adam.NotConnected) as cm:

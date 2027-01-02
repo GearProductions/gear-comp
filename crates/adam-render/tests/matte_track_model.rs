@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 static DATA: OnceLock<PathBuf> = OnceLock::new();
 
 fn data_with_the_model() -> Option<PathBuf> {
-    let usual = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local").join("Adam"));
+    let usual = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local").join("GearComp"));
     [Some(adam_core::platform::data_dir()), std::env::var_os("ADAM_TEST_MATTE_DATA").map(PathBuf::from), usual]
         .into_iter()
         .flatten()

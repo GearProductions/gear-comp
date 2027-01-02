@@ -77,9 +77,9 @@ endless loop in a script cannot take Gear Comp down (Stop restarts the host).
 |---|---|
 | The Python that runs scripts | `ADAM_PYTHON`, otherwise the bundled `runtime\python` |
 | The `adam` package | `ADAM_PYTHON_PACKAGE`, otherwise `python\adam` next to the exe (staged by `setup_dev`), otherwise the source tree's `python` |
-| User scripts | `%APPDATA%\Adam\scripts` (`~/.config/adam/scripts`): `startup.py`, `menu\…\Name.py` |
+| User scripts | `%APPDATA%\GearComp\scripts` (`~/.config/gear-comp/scripts`): `startup.py`, `menu\…\Name.py` |
 | Studio scripts | each folder of `ADAM_SCRIPTS` (a PATH-style list): `startup.py`, `menu\`, `farm.py` |
-| Script Editor state, panels | `%LOCALAPPDATA%\Adam\script_editor.json`, `script_panels.json` |
+| Script Editor state, panels | `%LOCALAPPDATA%\GearComp\script_editor.json`, `script_panels.json` |
 | Images exchanged with scripts | `<cache>\exchange\` (`.npy`) |
 
 `adam.pixels` and `adam.show` need numpy (the bundled Python has it). A development machine
@@ -496,7 +496,7 @@ installer; written to move to a crate shared with the other Gear applications) a
 
 What happens on *Update now*:
 
-1. The installer is downloaded into `%LOCALAPPDATA%\Adam\cache\update`, 8 MB at a time. The
+1. The installer is downloaded into `%LOCALAPPDATA%\GearComp\cache\update`, 8 MB at a time. The
    notice shows the progress and a Cancel button; a connection that drops, a cancel or Gear
    Comp closed half-way keep what was received, and the next try goes on from there.
 2. The file is checked, in this order: its size, its SHA-256 when the release gives one, that
@@ -572,8 +572,8 @@ Two things in `installer\adam.iss` that the update relies on or works around:
 | `LINK : fatal error LNK1104: cannot open file ...gear-comp.exe` | Gear Comp is running, Windows locks the exe | Close Gear Comp, or build elsewhere: `$env:CARGO_TARGET_DIR="C:\adam-target2"` then `setup_dev.ps1 -Build` |
 | Double-clicking the exe does nothing | FFmpeg DLLs not next to it | `setup_dev.ps1` (no `-Build` needed) |
 
-**Session log.** Gear Comp keeps a log per day in `logs\adam-YYYY-MM-DD.log` of the data folder
-(`%LOCALAPPDATA%\Adam`, `~/.local/share/adam`, `~/Library/Application Support/Adam`; *Help > Open
+**Session log.** Gear Comp keeps a log per day in `logs\gear-comp-YYYY-MM-DD.log` of the data folder
+(`%LOCALAPPDATA%\GearComp`, `~/.local/share/gear-comp`, `~/Library/Application Support/GearComp`; *Help > Open
 log folder*): version, system, GPU and OCIO config at startup, every status-bar message, file read
 errors, renders with their timings, and the path of crash and out-of-memory reports (`crash.txt`).
 The last 14 days are kept. Attach the day's file when reporting a problem.
@@ -684,12 +684,12 @@ into a folder literally named `C:/adam-target` at the repository root and the FF
 
 | | Linux | macOS |
 |---|---|---|
-| Settings, layouts (`preferences.ron`, `layout.ron`) | `~/.config/adam` | `~/Library/Application Support/Adam` |
-| Backups, crash reports, `live.json` for external agents | `~/.local/share/adam` | `~/Library/Application Support/Adam` |
-| Disk caches (tiles, sequences, USD) | `~/.cache/adam` | `~/Library/Caches/Adam` |
+| Settings, layouts (`preferences.ron`, `layout.ron`) | `~/.config/gear-comp` | `~/Library/Application Support/GearComp` |
+| Backups, crash reports, `live.json` for external agents | `~/.local/share/gear-comp` | `~/Library/Application Support/GearComp` |
+| Disk caches (tiles, sequences, USD) | `~/.cache/gear-comp` | `~/Library/Caches/GearComp` |
 
-The `XDG_*` variables are honoured. On Windows: `%APPDATA%\Adam`, `%LOCALAPPDATA%\Adam`, and
-`%LOCALAPPDATA%\Adam\cache` for the caches (until November 2026 they were in `C:\adam-cache`,
+The `XDG_*` variables are honoured. On Windows: `%APPDATA%\GearComp`, `%LOCALAPPDATA%\GearComp`, and
+`%LOCALAPPDATA%\GearComp\cache` for the caches (until November 2026 they were in `C:\adam-cache`,
 which settings saved before then still name).
 
 **Run-time files.** The exe finds the FFmpeg libraries through its rpath (`lib/` beside it, then
@@ -762,12 +762,12 @@ stays a person's decision. A pull request's run makes and tries the same package
 | File | For |
 |---|---|
 | `GearComp-<version>-windows-x86_64.zip` | Windows 10 / 11: unpack, run `gear-comp.exe` |
-| `GearComp-Setup.exe` | the same files, installed per user, with shortcuts and the `.gcomp` file type |
+| `GearComp-Setup.exe` | the same files, installed per user in `%LOCALAPPDATA%\Programs\GearComp`, with shortcuts and the `.gcomp` file type |
 | `GearComp-<version>-linux-x86_64.tar.gz`, `…-linux-aarch64.tar.gz` | Linux with glibc 2.34 or newer (Enterprise Linux 9, Ubuntu 22.04, Debian 12): unpack, run `gear-comp`, or `install.sh` for a menu entry and the file type |
 | `GearComp-<version>-macos-aarch64.zip`, `…-macos-x86_64.zip` | macOS 12 or newer, Apple silicon and Intel: `Gear Comp.app` |
 
 A portable copy needs no installation, but keeps its settings and caches where an installed one does
-(`%APPDATA%\Adam`, `~/.config/adam`…).
+(`%APPDATA%\GearComp`, `~/.config/gear-comp`…).
 
 On your own machine, after `setup_dev` with its build option and `cargo build --release -p gear-raw`:
 
