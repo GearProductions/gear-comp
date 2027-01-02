@@ -547,8 +547,8 @@ Two things in `installer\adam.iss` that the update relies on or works around:
   runs the installer through a one-line command that starts `gear-comp.exe` after an installer
   that ended with success (`update/install.rs`, `command_line`). An installer that started the
   program itself after a silent update would let that command go.
-- `AppPublisher=Studio` is what Windows shows in its list of installed programs; the name on
-  the signature is what the security prompts show.
+- `AppPublisher=Gear Productions` is what Windows shows in its list of installed programs; the
+  name on the signature is what the security prompts show.
 
 ## Things that look broken but are not
 
@@ -793,8 +793,8 @@ What to know:
 - **macOS**: the application is not signed by a known developer nor notarised, so its first opening is
   refused, and *System Settings > Privacy & Security > Open Anyway* lets it through once.
   A double-click on a scene opens Gear Comp without the scene: use *File > Open*.
-- **Windows**: the programs and the installer are not signed, so Windows warns before the first start, and
-  *Update now* is not offered ([Updating from the program](#updating-from-the-program)).
+- **Windows**: a package that is not signed makes Windows warn before the first start, and has no
+  *Update now* ([Updating from the program](#updating-from-the-program)). The next section signs them.
 - **Not in the packages**: the PSF library (Flare without it), and the model files of Matte, Auto Cryptomatte, HD
   edges and the trackers' guide, which their panels download into the user's data folder. A
   `models\matte` folder put in the portable folder (`small`, `base_plus`, made by
@@ -803,3 +803,29 @@ What to know:
 - The AI models' add-on is in the Windows packages only
   ([The AI models as an add-on](#the-ai-models-as-an-add-on)).
 - `installer\adam.iss` (Inno Setup 6) is given the portable folder by `package_windows.ps1`.
+
+### Signing the Windows packages
+
+The *Packages* workflow signs them for a version tag, and for a run by hand on `main` with *Sign the Windows
+packages* ticked, once the repository has a signing account. Without one it makes them unsigned, as before.
+
+1. `windows` builds and tries the packages, and hands on an archive named `unsigned-…`.
+2. `windows-signed` waits for an approval, then signs every program and library no maker signed, the
+   uninstaller and the installer (`tools\sign_windows.ps1`), and stops unless Windows accepts all of them,
+   with a time stamp. It compiles and starts nothing of Gear Comp.
+3. `windows-signed-try` installs and runs the signed files on another machine. Take the files only when
+   this job is green too.
+
+The certificate stays with [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/overview):
+GitHub vouches for the job and the service signs, so no key and no password is stored here. The repository
+needs:
+
+- an environment named `signing`, with required reviewers, for the branch `main` and the tags `v*` only;
+- an application in Microsoft Entra whose federated credential names this repository and that environment,
+  with the role *Artifact Signing Certificate Profile Signer* on the certificate profile and nothing else;
+- the variables (none is a secret) `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`,
+  `SIGNING_ENDPOINT`, `SIGNING_ACCOUNT` and `SIGNING_PROFILE`. `SIGNING_ACCOUNT` switches the signing on.
+
+A pull request that changes how the packages are made rehearses all of it with a certificate made on the spot,
+without an approval and without reaching the service. A new publisher starts without a reputation, so Windows
+can still warn about the first downloads of signed files.
