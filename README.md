@@ -70,15 +70,19 @@ There is no installer yet. You need Rust, a C++ toolchain and a GPU with Vulkan,
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup_dev.ps1 -Build
-C:\adam-target\release\gear-comp.exe
+C:\adam-target\release\gear-comp.exe examples\Gears.gcomp
 ```
 
 **Linux and macOS**
 
 ```sh
 tools/setup_dev.sh --system --build
-./run.sh
+./run.sh examples/Gears.gcomp
 ```
+
+<img src="docs/images/gears.webp" alt="Three meshed gears turning above evening clouds, and three more far behind them." width="100%">
+
+That opens `examples/Gears.gcomp`: clouds, gears and mist made by code, on cards in 3D, with a moving camera. It needs no other file.
 
 USD files and Python scripts also need a Python with `usd-core`. [BUILDING.md](BUILDING.md) has the details.
 
@@ -103,7 +107,7 @@ The same program renders without its window.
 gear-comp --scene shot.gcomp --frames 1001-1100
 
 # without a graphics card (Windows and Linux)
-gear-comp --scene shot.gcomp --gpu cpu
+gear-comp --scene examples/Gears.gcomp --gpu cpu
 
 # a new version of the plate
 gear-comp --scene shot.gcomp --set Read1.path=plates/v02.####.exr --save shot_v02.gcomp --render
